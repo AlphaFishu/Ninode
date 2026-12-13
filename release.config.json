@@ -1,0 +1,11 @@
+{
+  "product": "ninode-studio",
+  "version": "0.1.0",
+  "contract": 1,
+  "projectSchema": 1,
+  "upstream": {
+    "provider": "github",
+    "repository": "AlphaFishu/Ninode",
+    "branch": "main"
+  }
+}

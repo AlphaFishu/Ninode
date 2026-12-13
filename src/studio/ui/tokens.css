@@ -1,0 +1,171 @@
+/* Workbench-owned tokens. Product surfaces resolve their own tokens. */
+@scope (.saas-ui) to (.app-ui) {
+  :scope {
+    /* Type families: crisp Sans for workbench UI & documents, Mono for technical readouts & flow charts */
+    --studio-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --studio-font: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    /* Fixed typographic scale (no viewport-shrunk vw chrome) */
+    --studio-text-2xs: 10px;
+    --studio-text-xs: 11px;
+    --studio-text-sm: 12px;
+    --studio-text-md: 13px;
+    --studio-text-base: 14px;
+    --studio-text-lg: 15px;
+    --studio-text-xl: 18px;
+    --studio-text-2xl: 24px;
+    --studio-text-3xl: 30px;
+    --studio-leading-tight: 1.25;
+    --studio-leading: 1.48;
+
+    /* Surfaces: quiet daylight architectural stone so the phone stays the hero */
+    --studio-background: #f4f3ef;
+    --studio-canvas: #ecebe8; /* phone stage: neutral grey so product colours read true */
+    --studio-canvas-dot: #dcd8ce;
+    --studio-surface: #ffffff;
+    --studio-surface-subtle: #f9f8f5;
+    --studio-surface-sunken: #eceae3;
+    --studio-surface-hover: #eae7df;
+    --studio-ghost-hover: rgb(23 22 20 / 6%);
+    --studio-ghost-active: rgb(23 22 20 / 10%);
+    /* A darkening, not a flat grey: a control's track (segmented) stays visible on whatever grey
+       it sits on, the canvas included (owner, 2026-12-11). */
+    --studio-track: rgb(23 22 20 / 7%);
+    --studio-track-border: rgb(23 22 20 / 5%);
+
+    /* Borders */
+    --studio-border-subtle: #ece9e1;
+    --studio-border: #e1ded5;
+    --studio-border-strong: #c8c3b7;
+
+    /* Text: WCAG AA >= 4.5:1 across all workbench surfaces */
+    --studio-text-strong: #171614;
+    --studio-text: #2c2a26;
+    --studio-text-muted: #59554d;
+    --studio-text-faint: #6c675d;
+
+    /* Primary Ink */
+    --studio-ink: #1c1b18;
+    --studio-ink-hover: #0d0c0a;
+    --studio-on-ink: #ffffff;
+
+    /* Accent: grey-yellow solar earth tone, a muted khaki from the stone neutrals, for active state,
+       focus and highlights. Not blue (fought the warm palette), not clay or brown bronze (owner,
+       2026-12-07). White on accent 4.9:1; accent-text on pale 6.4:1. */
+    --studio-accent: #7d7142;
+    --studio-accent-pressed: #675d36;
+    --studio-accent-pale: #f1efe4;
+    --studio-accent-border: #dad5be;
+    --studio-accent-text: #5e5531;
+    /* The solar accent under a name the grey flow panels do not turn grey: for the few words in them
+       meant to stand out, such as "Switch to:". The accent itself, not its darker text shade, which
+       read too strong (owner, 2026-12-10); 4.9:1 on white. */
+    --studio-solar-text: #7d7142;
+    /* A khaki wash at the depth of accent-border, in the accent's own muted tone, for hovers
+       that lead to another view; the grey flow panels do not turn it grey (owner, 2026-12-10). */
+    --studio-solar-wash: #dbd5bc;
+    /* The lighter step of it, on a row that is not picked (white behind), so the hover stays a step
+       up from its row rather than one tone everywhere. */
+    --studio-solar-wash-soft: #e9e5d2;
+    /* The picked tint of a Ready-style card, laid over what is behind it instead of a flat colour:
+       on white it reads as accent-pale, on the grey canvas it darkens the grey by the same step,
+       like a multiply (owner, 2026-12-11). */
+    --studio-solar-tint: rgb(125 113 66 / 11%);
+    --studio-focus: rgb(125 113 66 / 38%);
+
+    /* Semantic Status (AA contrast) */
+    --studio-positive: #157347;
+    --studio-positive-pale: #e6f6ed;
+    --studio-negative: #b91c1c;
+    --studio-negative-pale: #feeceb;
+    --studio-warning: #9a5800;
+    --studio-warning-pale: #fef3d6;
+    --studio-note: #0e6b74;
+    --studio-note-pale: #e2f4f6;
+    /* A value the studio reports, such as the phone's zoom: a soft purple (owner, 2026-12-11). */
+    --studio-readout: #5b4a8b;
+    --studio-readout-pale: #ece8f6;
+    --studio-contrast-stage: #4d4a44;
+
+    /* Spacing scale (4px rhythm) */
+    --studio-space-1: 2px;
+    --studio-space-2: 4px;
+    --studio-space-3: 6px;
+    --studio-space-4: 8px;
+    --studio-space-5: 12px;
+    --studio-space-6: 16px;
+    --studio-space-7: 24px;
+    --studio-space-8: 32px;
+    --studio-space-9: 48px;
+
+    /* Radii */
+    --studio-radius-xs: 5px;
+    --studio-radius-sm: 7px;
+    --studio-radius-md: 10px;
+    --studio-radius-lg: 14px;
+    --studio-radius-pill: 999px;
+
+    /* Elevation */
+    --studio-shadow-xs: 0 1px 1px rgb(23 22 20 / 4%);
+    --studio-shadow-1: 0 1px 2px rgb(23 22 20 / 6%), 0 0 0 1px rgb(23 22 20 / 3%);
+    --studio-shadow-2: 0 14px 36px rgb(23 22 20 / 14%), 0 2px 6px rgb(23 22 20 / 6%);
+    /* Fades out within 24px below and 14px beside the phone: the stage leaves exactly that room. */
+    --studio-shadow-phone: 0 10px 24px -10px rgb(23 22 20 / 30%), 0 2px 6px -2px rgb(23 22 20 / 14%), inset 0 0 0 1px rgb(255 255 255 / 14%);
+
+    /* Motion */
+    --studio-ease: cubic-bezier(0.2, 0, 0, 1);
+    --studio-t-fast: 140ms;
+    --studio-t-med: 200ms;
+
+    /* Control dimensions */
+    --studio-control-sm: 30px;
+    --studio-control-md: 36px;
+    --studio-topbar-h: 38px;
+    --studio-subbar-h: 36px;
+  }
+
+  /* Flow things are true neutral grey, not the warm stone of the rest of the studio (flow map,
+     Flows page, flow rows, journey map, branches and outcomes); the khaki accent is for controls
+     only (owner, 2026-12-07). Status colours (decision, event, gap, happy path) are unchanged. */
+  .fc,
+  .mm,
+  .flows-doc,
+  .studio-map-panel,
+  .studio-flow-row,
+  .studio-flow-drill,
+  .studio-branch-btn,
+  .studio-branch-target,
+  .studio-trigger-head,
+  .studio-trigger-connectors,
+  .studio-outcome-row {
+    --studio-background: #f4f4f4;
+    --studio-canvas-dot: #d9d9d9;
+    --studio-surface-subtle: #f8f8f8;
+    --studio-surface-sunken: #ebebeb;
+    --studio-surface-hover: #e7e7e7;
+    --studio-ghost-hover: rgb(20 20 20 / 6%);
+    --studio-ghost-active: rgb(20 20 20 / 10%);
+    --studio-track: rgb(20 20 20 / 7%);
+    --studio-track-border: rgb(20 20 20 / 5%);
+    --studio-border-subtle: #ebebeb;
+    --studio-border: #e0e0e0;
+    --studio-border-strong: #c4c4c4;
+    --studio-text-strong: #171717;
+    --studio-text: #2b2b2b;
+    --studio-text-muted: #575757;
+    --studio-text-faint: #6b6b6b;
+    --studio-ink: #1c1c1c;
+    --studio-accent: var(--studio-text-muted);
+    --studio-accent-pressed: var(--studio-text);
+    --studio-accent-pale: var(--studio-surface-sunken);
+    --studio-accent-border: var(--studio-border-strong);
+    --studio-accent-text: var(--studio-text-strong);
+  }
+
+  @media (max-width: 767px), (pointer: coarse) {
+    :scope {
+      --studio-control-sm: 36px;
+      --studio-control-md: 44px;
+    }
+  }
+}

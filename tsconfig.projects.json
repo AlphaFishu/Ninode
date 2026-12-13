@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [],
+  "include": [
+    "workspace/*/*/projects/**/*.ts",
+    "workspace/*/*/projects/**/*.vue",
+    "src/**/*.d.ts",
+    "src/studio/projects/pages.ts"
+  ]
+}

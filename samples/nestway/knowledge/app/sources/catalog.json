@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "nestway-explore",
+      "title": "Explore, Search, Filters & Wishlists",
+      "record": "samples/nestway/knowledge/app/sources/features/explore.md",
+      "codePaths": [
+        "samples/nestway/app/pages/ExplorePage.vue",
+        "samples/nestway/app/pages/SearchPage.vue",
+        "samples/nestway/app/pages/WishlistsPage.vue"
+      ]
+    },
+    {
+      "id": "nestway-booking",
+      "title": "Listing Detail & Confirm and Pay",
+      "record": "samples/nestway/knowledge/app/sources/features/booking.md",
+      "codePaths": [
+        "samples/nestway/app/pages/ListingDetailPage.vue",
+        "samples/nestway/app/pages/ConfirmPayPage.vue",
+        "samples/nestway/app/pages/BookingConfirmedPage.vue"
+      ]
+    },
+    {
+      "id": "nestway-trips-inbox",
+      "title": "Trips, Host Messages & OS Alerts",
+      "record": "samples/nestway/knowledge/app/sources/features/trips-inbox.md",
+      "codePaths": [
+        "samples/nestway/app/pages/TripsPage.vue",
+        "samples/nestway/app/pages/MessagesPage.vue",
+        "samples/nestway/app/pages/MessageThreadPage.vue",
+        "samples/nestway/app/pages/ProfilePage.vue",
+        "samples/nestway/app/pages/NotificationsPage.vue"
+      ]
+    }
+  ]
+}

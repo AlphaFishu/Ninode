@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "CE66",
+      "entryCode": 1,
+      "route": "explore",
+      "flow": "root",
+      "file": "samples/nestway/app/pages/ExplorePage.vue"
+    },
+    {
+      "id": "31A7",
+      "entryCode": 2,
+      "route": "wishlists",
+      "flow": "root",
+      "file": "samples/nestway/app/pages/WishlistsPage.vue"
+    },
+    {
+      "id": "DBC3",
+      "entryCode": 3,
+      "route": "trips",
+      "flow": "root",
+      "file": "samples/nestway/app/pages/TripsPage.vue"
+    },
+    {
+      "id": "D8F3",
+      "entryCode": 4,
+      "route": "messages",
+      "flow": "root",
+      "file": "samples/nestway/app/pages/MessagesPage.vue"
+    },
+    {
+      "id": "C1AD",
+      "entryCode": 5,
+      "route": "profile",
+      "flow": "root",
+      "file": "samples/nestway/app/pages/ProfilePage.vue"
+    },
+    {
+      "id": "E898",
+      "entryCode": 6,
+      "route": "search",
+      "flow": "discovery",
+      "file": "samples/nestway/app/pages/SearchPage.vue"
+    },
+    {
+      "id": "9A0F",
+      "entryCode": 7,
+      "route": "listing-detail",
+      "flow": "booking",
+      "file": "samples/nestway/app/pages/ListingDetailPage.vue"
+    },
+    {
+      "id": "C1EA",
+      "entryCode": 8,
+      "route": "confirm-pay",
+      "flow": "booking",
+      "file": "samples/nestway/app/pages/ConfirmPayPage.vue"
+    },
+    {
+      "id": "18F1",
+      "entryCode": 9,
+      "route": "booking-confirmed",
+      "flow": "booking",
+      "file": "samples/nestway/app/pages/BookingConfirmedPage.vue"
+    },
+    {
+      "id": "86D7",
+      "entryCode": 10,
+      "route": "message-thread",
+      "flow": "messaging",
+      "file": "samples/nestway/app/pages/MessageThreadPage.vue"
+    },
+    {
+      "id": "A9AF",
+      "entryCode": 11,
+      "route": "notifications",
+      "flow": "account",
+      "file": "samples/nestway/app/pages/NotificationsPage.vue"
+    }
+  ]
+}

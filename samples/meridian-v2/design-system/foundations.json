@@ -1,0 +1,467 @@
+{
+  "font": {
+    "text": "\"SF Pro Text\", -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", system-ui, sans-serif",
+    "display": "\"SF Pro Display\", -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", system-ui, sans-serif",
+    "mono": "\"SF Mono\", ui-monospace, Menlo, Monaco, Consolas, monospace"
+  },
+  "palette": {
+    "white": "#FFFFFF",
+    "stone-50": "#FBFAF8",
+    "stone-100": "#F6F4F0",
+    "stone-150": "#F1EFEA",
+    "stone-200": "#EFEDE8",
+    "stone-250": "#ECE9E3",
+    "stone-300": "#E7E5E0",
+    "stone-350": "#E7E4DE",
+    "stone-400": "#DAD6CE",
+    "stone-500": "#CFCBC2",
+    "stone-600": "#BDB9B0",
+    "ink-500": "#6F747C",
+    "ink-600": "#4C5159",
+    "ink-900": "#14171C",
+    "ink-950": "#05070A",
+    "midnight-800": "#17233F",
+    "midnight-900": "#0D1422",
+    "midnight-950": "#0A0E16",
+    "sky-100": "#EEF1F4",
+    "sky-200": "#DCE3EC",
+    "azure-100": "#CFE6F8",
+    "azure-300": "#A9D3F2",
+    "leaf-200": "#D5E8C2",
+    "sand-200": "#F0E8D6",
+    "frost-100": "#F2F5F4",
+    "orchid-400": "#B993B4",
+    "champagne-100": "#F5EEDD",
+    "champagne-300": "#EBD9AE",
+    "champagne-400": "#D2BF93",
+    "champagne-800": "#7B5E22",
+    "clay-50": "#F7ECE7",
+    "clay-700": "#94492B",
+    "green-50": "#E9F6EF",
+    "green-400": "#4FD39A",
+    "green-700": "#177A4C",
+    "red-50": "#FCEFF0",
+    "red-600": "#C22F3E",
+    "amber-50": "#FDF4E4",
+    "amber-700": "#A85A0B"
+  },
+  "color": {
+    "surface-page": "{palette.stone-50}",
+    "surface": "{palette.white}",
+    "surface-sunken": "{palette.stone-150}",
+    "surface-inverse": {
+      "$value": "{palette.ink-900}",
+      "$description": "A dark surface in the text colour: the dark button, the dark parts of the aircraft drawing"
+    },
+    "surface-immersive": {
+      "$value": "{palette.midnight-900}",
+      "$description": "A full-bleed night surface: the boarding pass, the scanner, Home's night header"
+    },
+    "surface-immersive-raised": {
+      "$value": "{palette.midnight-800}",
+      "$description": "The lighter end of a night surface: its gradients and the panels that sit on it"
+    },
+    "background-brand": "{palette.ink-900}",
+    "background-brand-pressed": "{palette.ink-950}",
+    "background-brand-subtle": "{palette.stone-200}",
+    "background-neutral": {
+      "$value": "{palette.stone-150}",
+      "$description": "The default fill of a neutral element: a badge, a pill"
+    },
+    "background-neutral-strong": "{palette.stone-600}",
+    "background-neutral-bold": "{palette.ink-900}",
+    "background-selected": {
+      "$value": "{palette.midnight-800}",
+      "$description": "What is chosen: a radio, a switch that is on, the chosen day"
+    },
+    "background-selected-subtle": {
+      "$value": "{color.background-highlight}",
+      "$description": "The tint behind a chosen option"
+    },
+    "background-highlight": {
+      "$value": "{palette.champagne-100}",
+      "$description": "What is included, extra or picked: a tag, the chosen pill, an icon tile"
+    },
+    "background-accent-subtle": {
+      "$value": "{palette.sky-100}",
+      "$description": "A quiet cool tint: the Light fare tag, the boarded panel"
+    },
+    "background-scarce-subtle": {
+      "$value": "{palette.clay-50}",
+      "$description": "The tag behind 'few seats left'"
+    },
+    "background-inverse": {
+      "$value": "{palette.white}",
+      "$description": "A solid light mark on a dark surface: the scanner's corner dots, a knob"
+    },
+    "background-inverse-subtle": {
+      "$value": "color-mix(in srgb, {palette.white} 10%, transparent)",
+      "$description": "A faint fill on a dark surface: a chip on the scanner"
+    },
+    "background-live": {
+      "$value": "{palette.green-400}",
+      "$description": "The live dot: boarding now, a scan that passed"
+    },
+    "background-success": "{palette.green-700}",
+    "background-success-subtle": "{palette.green-50}",
+    "background-danger-subtle": "{palette.red-50}",
+    "background-warning-subtle": "{palette.amber-50}",
+    "text": "{palette.ink-900}",
+    "text-secondary": "{palette.ink-600}",
+    "text-tertiary": "{palette.ink-500}",
+    "text-disabled": "{palette.stone-600}",
+    "text-brand": "{palette.ink-900}",
+    "text-on-brand": "{palette.white}",
+    "text-on-brand-subtle": {
+      "$value": "{palette.ink-900}",
+      "$description": "Text on a tinted brand fill: a badge's label"
+    },
+    "text-selected": {
+      "$value": "{palette.midnight-800}",
+      "$description": "Text and icons that mark the chosen option"
+    },
+    "text-highlight": {
+      "$value": "{palette.champagne-800}",
+      "$description": "Text and icons on a highlight fill"
+    },
+    "text-scarce": {
+      "$value": "{palette.clay-700}",
+      "$description": "'Few seats left'"
+    },
+    "text-inverse": {
+      "$value": "{palette.white}",
+      "$description": "Text and icons on a dark surface"
+    },
+    "text-inverse-secondary": {
+      "$value": "color-mix(in srgb, {palette.white} 72%, transparent)",
+      "$description": "Supporting text on a dark surface"
+    },
+    "text-live": {
+      "$value": "{palette.green-400}",
+      "$description": "The tick beside 'Payment successful' on a photograph"
+    },
+    "text-success": "{palette.green-700}",
+    "text-danger": "{palette.red-600}",
+    "text-warning": "{palette.amber-700}",
+    "border-subtle": "{palette.stone-350}",
+    "border": {
+      "$value": "{palette.stone-400}",
+      "$description": "The default outline of a card, a chip or a field"
+    },
+    "border-strong": "{palette.stone-600}",
+    "border-bold": "{palette.ink-900}",
+    "border-brand": "{palette.ink-900}",
+    "border-selected": {
+      "$value": "{palette.midnight-800}",
+      "$description": "The outline or underline of the chosen option"
+    },
+    "border-highlight": {
+      "$value": "{palette.champagne-400}",
+      "$description": "The edge of a highlight fill"
+    },
+    "border-inverse": {
+      "$value": "color-mix(in srgb, {palette.white} 18%, transparent)",
+      "$description": "A hairline on a dark surface"
+    },
+    "border-inverse-bold": {
+      "$value": "{palette.white}",
+      "$description": "A solid light line on a dark surface: the scanner's frame"
+    },
+    "border-live": {
+      "$value": "{palette.green-400}",
+      "$description": "The ring of a frame that has read its code"
+    },
+    "border-danger": "{palette.red-600}",
+    "border-danger-subtle": {
+      "$value": "color-mix(in srgb, {color.text-danger} 24%, transparent)",
+      "$description": "The edge of an error message"
+    },
+    "overlay": "color-mix(in srgb, {palette.midnight-900} 52%, transparent)",
+    "overlay-loading": {
+      "$value": "color-mix(in srgb, {palette.stone-50} 80%, transparent)",
+      "$description": "The wash behind a full-screen wait"
+    },
+    "skeleton": {
+      "$value": "{palette.stone-250}",
+      "$description": "The resting tone of a loading shape"
+    },
+    "skeleton-highlight": {
+      "$value": "{palette.stone-100}",
+      "$description": "The light that moves across a loading shape"
+    }
+  },
+  "component": {
+    "seat": {
+      "seat-background-available": {
+        "$value": "{palette.stone-150}",
+        "$description": "A seat that can be chosen"
+      },
+      "seat-border-available": {
+        "$value": "{palette.stone-500}",
+        "$description": "The outline of a seat that can be chosen"
+      },
+      "seat-background-extra": {
+        "$value": "{color.background-highlight}",
+        "$description": "A seat with extra legroom"
+      },
+      "seat-border-extra": {
+        "$value": "{color.border-highlight}",
+        "$description": "The outline of an extra-legroom seat"
+      },
+      "seat-background-occupied": {
+        "$value": "{palette.stone-300}",
+        "$description": "A seat that is taken"
+      },
+      "seat-border-selected": {
+        "$value": "color-mix(in srgb, {color.text-inverse} 30%, {color.background-selected})",
+        "$description": "The edge of the chosen seat"
+      },
+      "seat-text-selected": {
+        "$value": "{palette.champagne-300}",
+        "$description": "The letter on the chosen seat"
+      }
+    },
+    "cabin": {
+      "cabin-background-wing": {
+        "$value": "{color.surface-sunken}",
+        "$description": "The wings and tail drawn around the seat map"
+      }
+    },
+    "aircraft-art": {
+      "aircraft-art-accent": {
+        "$value": "{palette.sky-200}",
+        "$description": "The cool tint in the aircraft and route drawings"
+      }
+    },
+    "route-map": {
+      "route-map-background-sea": {
+        "$value": "{palette.azure-300}",
+        "$description": "Sea on the route map"
+      },
+      "route-map-background-sea-shore": {
+        "$value": "{palette.azure-100}",
+        "$description": "The pale line of the shore, and lakes"
+      },
+      "route-map-background-land": {
+        "$value": "{palette.leaf-200}",
+        "$description": "Land"
+      },
+      "route-map-background-land-dry": {
+        "$value": "{palette.sand-200}",
+        "$description": "Dry land towards the desert"
+      },
+      "route-map-background-land-ice": {
+        "$value": "{palette.frost-100}",
+        "$description": "Ice: Greenland and the far north-west"
+      },
+      "route-map-border-country": {
+        "$value": "{palette.orchid-400}",
+        "$description": "The border between two countries"
+      },
+      "route-map-border-route": {
+        "$value": "{palette.midnight-800}",
+        "$description": "The line of the flight, and the aircraft at its start"
+      }
+    },
+    "photo": {
+      "photo-overlay": {
+        "$value": "color-mix(in srgb, {palette.midnight-950} 62%, transparent)",
+        "$description": "The shade laid over a photograph so text on it can be read"
+      },
+      "photo-text-secondary": {
+        "$value": "color-mix(in srgb, {palette.ink-900} 62%, transparent)",
+        "$description": "Supporting text on a light photograph"
+      },
+      "photo-background-glass": {
+        "$value": "color-mix(in srgb, {palette.white} 58%, transparent)",
+        "$description": "The frosted strip that sits on a photograph"
+      },
+      "photo-border-glass": {
+        "$value": "color-mix(in srgb, {palette.white} 60%, transparent)",
+        "$description": "The edge of that frosted strip"
+      }
+    },
+    "pass": {
+      "pass-shadow": {
+        "$value": "color-mix(in srgb, {palette.ink-900} 16%, transparent)",
+        "$description": "The shadow under a pass in the stack"
+      },
+      "pass-text-logo": {
+        "$value": "{palette.ink-950}",
+        "$description": "The airline's mark on the pass"
+      }
+    }
+  },
+  "type": {
+    "display": {
+      "size": 40,
+      "line": 42,
+      "weight": 300,
+      "tracking": -0.035,
+      "family": "display"
+    },
+    "title-1": {
+      "size": 32,
+      "line": 36,
+      "weight": 600,
+      "tracking": -0.025,
+      "family": "display"
+    },
+    "title-2": {
+      "size": 26,
+      "line": 30,
+      "weight": 500,
+      "tracking": -0.025,
+      "family": "display"
+    },
+    "title-3": {
+      "size": 17,
+      "line": 22,
+      "weight": 600,
+      "tracking": -0.01,
+      "family": "text"
+    },
+    "body": {
+      "size": 15,
+      "line": 21,
+      "weight": 400,
+      "tracking": -0.006,
+      "family": "text"
+    },
+    "body-strong": {
+      "size": 15,
+      "line": 21,
+      "weight": 600,
+      "tracking": -0.006,
+      "family": "text"
+    },
+    "subhead": {
+      "size": 14,
+      "line": 19,
+      "weight": 400,
+      "family": "text"
+    },
+    "label": {
+      "size": 15,
+      "line": 20,
+      "weight": 600,
+      "family": "text"
+    },
+    "caption": {
+      "size": 12,
+      "line": 16,
+      "weight": 400,
+      "family": "text"
+    },
+    "caption-small": {
+      "size": 11,
+      "line": 14,
+      "weight": 500,
+      "family": "text"
+    },
+    "price": {
+      "size": 24,
+      "line": 28,
+      "weight": 400,
+      "tracking": -0.02,
+      "family": "display"
+    },
+    "price-lg": {
+      "size": 26,
+      "line": 30,
+      "weight": 400,
+      "tracking": -0.02,
+      "family": "display"
+    }
+  },
+  "space": [
+    0,
+    2,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "layout": {
+    "screen-margin": 16,
+    "section-gap": 24,
+    "group-gap": 12,
+    "inline-gap": 8,
+    "card-padding": 16
+  },
+  "radius": {
+    "xs": 8,
+    "sm": 14,
+    "md": 18,
+    "lg": 24,
+    "full": 999,
+    "control": 24,
+    "card": "{radius.lg}",
+    "sheet": 28
+  },
+  "shadow": {
+    "raised": "0 14px 30px -22px rgb(20 23 28 / 40%)",
+    "floating": "0 8px 22px -14px rgb(20 23 28 / 30%)",
+    "search": "0 8px 22px -14px rgb(20 23 28 / 30%)",
+    "overlay": "0 -8px 28px rgb(20 23 28 / 16%)",
+    "toast": "0 12px 28px -10px rgb(20 23 28 / 30%), 0 0 0 1px rgb(20 23 28 / 6%)",
+    "bar": "0 -1px 0 rgb(20 23 28 / 5%), 0 -10px 22px -14px rgb(20 23 28 / 26%)"
+  },
+  "duration": {
+    "fast": 140,
+    "base": 200,
+    "slow": 320
+  },
+  "size": {
+    "touch": 44,
+    "control-sm": 36,
+    "control-md": 48,
+    "control-lg": 54,
+    "icon-sm": 16,
+    "icon-md": 20,
+    "icon-lg": 24
+  },
+  "notes": {
+    "color.background-brand": "Ink #14171C for the one main action per screen; no brand blue, so the photographs carry the colour (owner picked look M1 Horizon, 2026-12-08).",
+    "color.surface-page": "Warm white #FBFAF8 with white cards and hairlines; deep night #0D1422 only for the boarding pass and scanner (owner, 2026-12-08).",
+    "color.photo-background-glass": "Frosted white strip set on the hero photograph for live flight facts or the search form (owner, 2026-12-08).",
+    "type.display": "Large light (300) headline set on photographs; airport codes use the same light weight. One family, no serif, no uppercase kickers (owner, 2026-12-08).",
+    "color.seat-background-available": "Seat-map colours are quiet neutrals; a chosen seat takes the select colour (see color.select).",
+    "color.seat-background-extra": "A seat with more legroom is champagne with a champagne edge: the premium seats read as premium (owner picked L1, 2026-12-09).",
+    "color.cabin-background-wing": "The aircraft is drawn in the app's own warm neutrals; it had a cool grey of its own, a second temperature on the page (owner, 2026-12-09: colour tone not set up).",
+    "color.background-selected": "Midnight: what the traveller has chosen (a seat, a radio, a switch that is on), the airline's mark on a flight and the line under the chosen day. It is the night of the boarding pass made a shade bluer. The main button stays ink. Owner picked this pairing, 'L1 midnight & champagne', on 2026-12-09 after rejecting quieter and brighter rounds as not premium.",
+    "color.photo-overlay": "Dark fade under text set on a photograph (trip and route cards) (local decision, 2026-12-08).",
+    "color.background-live": "Bright green dot for a live state on a dark or photographic background (local decision, 2026-12-08).",
+    "color.pass-shadow": "Shadow colour for shapes with real cut-outs (a pass with notches), where the shadow has to follow the cut shape (owner, 2026-12-08).",
+    "shadow.toast": "The toast's edge is a faint dark ring inside its shadow, never a light border: a light border shows as a pale line on a dark screen (owner, 2026-12-08).",
+    "color.seat-border-selected": "The lines of a chosen seat: the seat's own midnight with white mixed over it at 30%, as one opaque line at the same width as every other seat's border. Never a see-through line: its outer half vanishes on a white page and the seat looks smaller than its neighbours (owner, 2026-12-09).",
+    "color.seat-text-selected": "The tick on a chosen seat: champagne on midnight (owner kept it with L1, 2026-12-09).",
+    "color.background-highlight": "The pale precious tint: what costs more or is worth noticing (seats with more legroom, the Lowest fare tag) and the fill of a chosen pill or a chosen row's tile. champagne-line is its edge, champagne-ink the words and icons set on it. Nothing midnight or ink is drawn as an edge or an icon on champagne: 'yellow and black doesnt go together' (owner, 2026-12-09).",
+    "color.text-scarce": "Few seats left: a muted terracotta, kept apart from champagne so the two tags never look alike (local decision, 2026-12-09).",
+    "shadow.bar": "A bar pinned to the bottom of a screen casts a small shadow upwards onto what scrolls under it, with a faint line at its edge (owner, 2026-12-09: 'this type of sticky normally should have small shadow'). Set once for every pinned bar in styles.css.",
+    "type.price": "A price set large uses the app's display figures in regular weight, never bold and squeezed: price (24) on a flight and as the total on Review, price-lg (26) on a fare and in the bottom bar. Owner picked light over a bold 26, then asked for one weight heavier and a smaller bar price (2026-12-09).",
+    "palette": "Every colour is written once here, by family and step, light to dark. Semantic tokens and component colours point at these; nothing else in this file writes a colour (the contract refuses it). stone-150/stone-200 and stone-300/stone-350 are near twins kept apart only so no screen changed when the record was made (2026-12-10); merge each pair when the look is next reviewed.",
+    "component": "Colours that belong to one component sit under it, named <component>-<element>-<variant> (seat-border-selected). A colour two components share is a semantic token in color, never a component colour.",
+    "palette.stone": "The ground: page, cards, hairlines and outlines.",
+    "palette.ink": "Text and the one main action.",
+    "palette.midnight": "What is chosen, and the night surfaces of the pass and scanner.",
+    "palette.sky": "The cool tint beside midnight, for route art and quiet tags.",
+    "palette.azure": "Water on a map. A map keeps the colours people know from the map on their phone, kept soft so the flight line leads (owner, 2026-12-10); only the flight line and markers are Meridian's.",
+    "palette.leaf": "Land on a map.",
+    "palette.sand": "Dry land on a map.",
+    "palette.frost": "Ice on a map.",
+    "palette.orchid": "Country borders on a map.",
+    "palette.champagne": "The highlight: what is included, extra or picked.",
+    "palette.clay": "Few seats left.",
+    "palette.green": "Success, and the live dot.",
+    "palette.red": "Errors and what cannot be undone.",
+    "palette.amber": "Caution.",
+    "color": "Semantic tokens: named for what they colour first (surface, background, text, border, overlay, skeleton), then for their role, emphasis and state. A token of this system's own carries a $description. Renamed 2026-12-10 from one flat name per colour (champagne, select, night, scarce…) to names that say what the colour is for; the values did not change. Old names still resolve for saved projects only."
+  }
+}

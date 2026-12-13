@@ -1,0 +1,17 @@
+{
+  "smallBelow": 13,
+  "steps": [
+    { "id": "regular", "label": "Regular", "add": 0, "addSmall": 0, "line": 0 },
+    { "id": "large", "label": "L", "add": 2, "addSmall": 1, "line": 3 },
+    { "id": "xlarge", "label": "XL", "add": 4, "addSmall": 2, "line": 6 }
+  ],
+  "fixed": [
+    "components/NavHeader.vue",
+    "components/TabBar.vue",
+    "catalog/FoundationsGallery.vue",
+    "catalog/ControlsGallery.vue",
+    "catalog/ComponentsGallery.vue",
+    "catalog/AppPatternsGallery.vue",
+    "catalog/OsPatternsGallery.vue"
+  ]
+}

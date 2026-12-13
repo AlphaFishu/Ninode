@@ -1,0 +1,7 @@
+dist/
+node_modules/
+projects/
+work/
+local/
+.ninode/
+package-lock.json

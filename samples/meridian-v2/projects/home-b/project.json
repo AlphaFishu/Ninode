@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "home-b",
+  "name": "A/B · Home B",
+  "product": "meridian-v2",
+  "base": "meridian-v2@1.0.0",
+  "createdAt": "2026-12-10T05:50:17.859Z",
+  "pages": [
+    {
+      "id": "book",
+      "kind": "fork",
+      "file": "pages/forks/book.vue",
+      "forkedFrom": {
+        "file": "samples/meridian-v2/app/pages/BookPage.vue",
+        "masterVersion": "1.0.0",
+        "sha256": "b821398ad2c82594ac01eb75663edaa960f9c7fbfefcf768d5371495f75e5a50"
+      },
+      "title": "Home B"
+    }
+  ]
+}

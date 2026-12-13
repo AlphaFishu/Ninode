@@ -1,0 +1,1155 @@
+/*
+ * The start page (owner, 2026-12-12: J1.33 finalized): a light bento that fits one window.
+ * Built up in layers as the owner curated it: the light wall (J1.3), the hover of J1.31, the
+ * material pictures (J1.32), his final notes (J1.33). Kept in that order: later layers override.
+ */
+/* Registered so it is measured where it is set (the glass parts' box, against the tile) and
+   passed down as a length. */
+/* A hundredth of the bento's own width, measured on .sk3 against its stage and passed down as a
+   length: the bento's sizes follow the width it is laid out at, not the window, so it scales as one
+   picture between 600 px and BENTO_WIDTH (StartPage). */
+@property --sk3-vw {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --tile-cqw {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@scope (.saas-ui) to (.app-ui) {
+  /* ---- StartPhone: our own phone body, the screen inset ---- */
+  /* The width comes from --w set on a parent; --pw lets a design scale one phone from it. */
+  .sp-phone {
+    --pw: var(--w, 260px);
+    display: block;
+    flex: none;
+    width: var(--pw);
+    padding: calc(var(--pw) * 0.028);
+    border-radius: calc(var(--pw) * 0.168);
+    background: linear-gradient(145deg, #3a3833, #121110 55%, #2a2925);
+    box-shadow:
+      0 40px 70px -30px rgb(23 22 20 / 45%),
+      0 14px 26px -16px rgb(23 22 20 / 35%),
+      inset 0 0 0 1px rgb(255 255 255 / 10%);
+  }
+
+  .sp-screen {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: 100%;
+    aspect-ratio: 393 / 852;
+    overflow: hidden;
+    border-radius: 14% / 6.46%;
+    background: var(--studio-surface);
+  }
+
+  .sp-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+}
+
+@scope (.saas-ui) to (.app-ui) {
+  /* ---- J1.3 · Poster, bento, light wall ----
+     Its own look, not the workbench's (owner, 2026-12-12: "make it light theme"): a white stage,
+     light grey tiles with tight gaps, two dark corner tiles, one green accent. Each tile makes its
+     point with a drawn mark (circle, strike, underline, arrow), not a colour of its own. */
+  .start-scroll:has(.sk3) {
+    background: #fff;
+  }
+
+  /* The bento's frame (StartPage measureBento). Wide: the window's size, at least 600 tall.
+     Scaled: laid out at BENTO_WIDTH and shrunk as one picture. Stacked (under 600): the tiles'
+     own heights. */
+  .sk3-fit {
+    width: 100%;
+    height: 100%;
+    min-height: 600px;
+  }
+
+  .sk3-stage {
+    width: 100%;
+    height: 100%;
+    container-type: size;
+    transform-origin: 0 0;
+  }
+
+  .sk3-fit--scaled {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sk3-fit--stacked,
+  .sk3-fit--stacked .sk3-stage {
+    height: auto;
+    min-height: 0;
+  }
+
+  .sk3-fit--stacked .sk3-stage {
+    container-type: inline-size;
+  }
+
+  .sk3 {
+    --sk3-vw: 1cqw;
+    --l-tile: #f2f2f4;
+    --l-tile-up: #e9e9ec;
+    --l-dark: #161617;
+    --l-ink: #1d1d1f;
+    --l-grey: #6e6e73;
+    --l-faint: #b8b8bd;
+    --l-green: #1fbf55;
+    --l-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    --l-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    height: 100cqh;
+    min-height: 600px;
+    padding: 12px 12px 58px;
+    background: #fff;
+    color: var(--l-ink);
+    font-family: var(--l-font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sk3-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: clamp(14px, calc(1.5 * var(--sk3-vw)), 22px);
+    border: 0;
+    border-radius: 16px;
+    background: var(--l-tile);
+    color: inherit;
+    font: inherit;
+    text-align: center;
+  }
+
+  .sk3-dark {
+    background: var(--l-dark);
+    color: #f5f5f7;
+  }
+
+  button.sk3-tile,
+  .sk3-app {
+    cursor: pointer;
+  }
+
+  button.sk3-tile {
+    transition: background-color 0.2s ease;
+  }
+
+  /* The prompt tile stays as it is: only its button answers the hover (owner, 2026-12-12). */
+  button.sk3-tile:not(.sk3-prompt):hover {
+    background: var(--l-tile-up);
+  }
+
+  button.sk3-tile:focus-visible,
+  .sk3-app:focus-visible {
+    outline: 2px solid var(--l-ink);
+    outline-offset: 2px;
+  }
+
+  .sk3-cap {
+    margin: 0;
+    color: var(--l-grey);
+    font-size: clamp(12px, calc(0.95 * var(--sk3-vw)), 14px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .sk3-dark .sk3-cap {
+    color: #a1a1a6;
+  }
+
+  /* Drawn marks share one stroke: green, round, a hand's weight. */
+  .sk3-underline path,
+  .sk3-arrow path,
+  .sk3-count-n path {
+    fill: none;
+    stroke: var(--l-green);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* ---- Hero: dark corner, left-aligned ---- */
+  .sk3-hero {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .sk3-title {
+    margin: auto 0 0;
+    font-size: clamp(28px, min(calc(2.9 * var(--sk3-vw)), 5.4cqh), 50px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .sk3-marked {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .sk3-underline {
+    position: absolute;
+    left: 0;
+    bottom: -0.16em;
+    width: 100%;
+    height: 0.24em;
+    overflow: visible;
+  }
+
+  .sk3-underline path {
+    stroke-width: 4;
+  }
+
+  .sk3-lead {
+    margin: 0;
+    color: #a1a1a6;
+    font-size: clamp(12px, calc(1 * var(--sk3-vw)), 15px);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* ---- The prompt: the one action, a drawn arrow to the button ---- */
+  .sk3-prompt {
+    grid-column: 1;
+    grid-row: 3 / 6;
+    justify-content: center;
+    gap: clamp(8px, 1.6cqh, 14px);
+    text-align: left;
+  }
+
+  .sk3-mono {
+    padding: clamp(10px, calc(1.2 * var(--sk3-vw)), 14px);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--l-ink);
+    font-family: var(--l-mono);
+    font-size: clamp(11px, calc(0.95 * var(--sk3-vw)), 13px);
+    line-height: 1.45;
+  }
+
+  .sk3-prompt-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .sk3-arrow {
+    flex: none;
+    width: clamp(44px, calc(4.4 * var(--sk3-vw)), 64px);
+    height: auto;
+    margin-top: -4px;
+  }
+
+  .sk3-arrow path {
+    stroke-width: 3;
+  }
+
+  .sk3-prompt-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    margin-top: clamp(8px, 1.4cqh, 16px);
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--l-ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .sk3-prompt--copied .sk3-prompt-btn {
+    background: var(--l-green);
+  }
+
+  /* ---- A number, circled by hand. Counted from the samples, never typed. ---- */
+  .sk3-count {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .sk3-count-n {
+    position: relative;
+    padding: 0 0.3em;
+    font-size: clamp(34px, min(calc(3.6 * var(--sk3-vw)), 6.6cqh), 60px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+  }
+
+  .sk3-count-n svg {
+    position: absolute;
+    inset: -14% -10%;
+    width: 120%;
+    height: 128%;
+    overflow: visible;
+  }
+
+  .sk3-count-n path {
+    stroke-width: 4;
+  }
+
+  /* ---- Struck-out words: what it isn't ---- */
+  .sk3-struck {
+    grid-column: 3;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* One word a line, so each strike reads as its own. */
+  .sk3-struck-words {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15em;
+  }
+
+  .sk3-struck s {
+    color: var(--l-ink);
+    font-size: clamp(17px, min(calc(1.7 * var(--sk3-vw)), 3.2cqh), 28px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-decoration-color: var(--l-green);
+    text-decoration-thickness: 0.13em;
+  }
+
+  /* ---- The samples: the large product shot in the middle ---- */
+  .sk3-samples {
+    grid-column: 2 / 4;
+    grid-row: 2 / 6;
+    gap: clamp(10px, 1.8cqh, 18px);
+    padding-bottom: 0;
+  }
+
+  .sk3-samples-title {
+    margin: 0;
+    font-size: clamp(20px, min(calc(2 * var(--sk3-vw)), 3.8cqh), 32px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  .sk3-apps {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, calc(2 * var(--sk3-vw)), 32px);
+    min-height: 0;
+  }
+
+  .sk3-app {
+    container-type: inline-size;
+    --w: min(78cqw, 290px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .sk3-app-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sk3-app-name {
+    font-size: clamp(14px, calc(1.15 * var(--sk3-vw)), 17px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .sk3-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--l-ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* The phone is picked up, not slid (owner, 2026-12-12: "more fluid … less rigid"): it rises on a
+     soft spring that overshoots a touch and settles, grows a little, leans outward and its shadow
+     deepens; letting go eases it back down without the bounce. */
+  .sk3-phone {
+    transform: translateY(0) scale(1) rotate(0deg);
+    transform-origin: 50% 100%;
+    transition:
+      transform 0.55s cubic-bezier(0.3, 0, 0.2, 1),
+      box-shadow 0.55s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .sk3-app:first-child {
+    --sk3-lean: -0.6deg;
+  }
+
+  .sk3-app:last-child {
+    --sk3-lean: 0.6deg;
+  }
+
+  .sk3-app:hover .sk3-phone,
+  .sk3-app:focus-visible .sk3-phone {
+    transform: translateY(-10px) scale(1.015) rotate(var(--sk3-lean, 0deg));
+    box-shadow:
+      0 54px 84px -30px rgb(23 22 20 / 50%),
+      0 20px 32px -16px rgb(23 22 20 / 38%),
+      inset 0 0 0 1px rgb(255 255 255 / 10%);
+    transition:
+      transform 0.9s linear(0, 0.067, 0.223, 0.414, 0.603, 0.767, 0.896, 0.988, 1.045, 1.075, 1.084, 1.079, 1.066, 1.05, 1.034, 1.02, 1.009, 1.001, 0.996, 0.994, 0.993, 0.993, 0.994, 0.996, 0.997, 0.998, 0.999, 1, 1, 1.001, 1),
+      box-shadow 0.7s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* ---- Local: dark corner, a big zero ---- */
+  .sk3-local {
+    grid-column: 4;
+    grid-row: 1 / 3;
+    justify-content: flex-end;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .sk3-lock {
+    flex: none;
+    margin-bottom: auto;
+    color: var(--l-green);
+  }
+
+  .sk3-local-n {
+    font-size: clamp(54px, min(calc(5.6 * var(--sk3-vw)), 10cqh), 96px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .sk3-local-title {
+    margin: 0 0 6px;
+    font-size: clamp(18px, calc(1.6 * var(--sk3-vw)), 26px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  /* ---- Real phone ---- */
+  .sk3-real {
+    grid-column: 4;
+    grid-row: 3 / 5;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .sk3-devices {
+    flex: none;
+    width: clamp(48px, calc(4.6 * var(--sk3-vw)), 72px);
+    height: auto;
+    margin-bottom: clamp(4px, 1cqh, 10px);
+    color: var(--l-green);
+  }
+
+  .sk3-say {
+    margin: 0;
+    font-size: clamp(18px, min(calc(1.7 * var(--sk3-vw)), 3.4cqh), 28px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  /* ---- Design system: the words set large and faint ---- */
+  .sk3-ds {
+    grid-column: 4;
+    grid-row: 5 / 7;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .sk3-ds-word {
+    background: linear-gradient(180deg, #8e8e93 0%, #d1d1d6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(26px, min(calc(2.5 * var(--sk3-vw)), 4.8cqh), 42px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  /* ---- The three steps: a bold green icon, then the words ---- */
+  .sk3-step {
+    grid-row: 6;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(10px, calc(1.2 * var(--sk3-vw)), 18px);
+    text-align: left;
+  }
+
+  .sk3-step--0 {
+    grid-column: 1;
+  }
+
+  .sk3-step--1 {
+    grid-column: 2;
+  }
+
+  .sk3-step--2 {
+    grid-column: 3;
+  }
+
+  .sk3-step-icon {
+    flex: none;
+    width: clamp(34px, min(calc(3.4 * var(--sk3-vw)), 6cqh), 54px);
+    height: auto;
+    color: var(--l-green);
+  }
+
+  .sk3-step-text {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .sk3-step-n {
+    color: var(--l-green);
+    font-family: var(--l-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .sk3-step strong {
+    font-size: clamp(14px, calc(1.25 * var(--sk3-vw)), 19px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .sk3-step small {
+    color: var(--l-grey);
+    font-size: clamp(11px, calc(0.9 * var(--sk3-vw)), 13px);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 599px) {
+    .sk3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
+      grid-auto-rows: auto;
+      height: auto;
+    }
+
+    .sk3-tile {
+      grid-column: auto !important;
+      grid-row: auto !important;
+      min-height: 150px;
+    }
+
+    .sk3-hero,
+    .sk3-prompt,
+    .sk3-samples,
+    .sk3-step {
+      grid-column: 1 / -1 !important;
+    }
+
+    .sk3-samples {
+      height: 440px;
+    }
+
+    .sk3-step {
+      min-height: 96px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk3-phone,
+    .sk3-app:hover .sk3-phone,
+    .sk3-app:focus-visible .sk3-phone,
+    button.sk3-tile {
+      transition: none;
+    }
+  }
+}
+
+@scope (.saas-ui) to (.app-ui) {
+  /* Copy prompt comes alive on hover (owner, 2026-12-12): it turns the arrow's own bright green
+     with dark words (a deepened green read "old-school"), lifts a little, and the arrow nudges
+     toward it. */
+  .sk3-prompt-btn,
+  .sk3-arrow {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  button.sk3-tile.sk3-prompt:hover .sk3-prompt-btn,
+  button.sk3-tile.sk3-prompt:focus-visible .sk3-prompt-btn {
+    background: var(--l-green);
+    color: var(--l-ink);
+    box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--l-green) 85%, transparent);
+    transform: translateY(-1px);
+  }
+
+  button.sk3-tile.sk3-prompt:hover .sk3-arrow {
+    transform: translateX(4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button.sk3-tile.sk3-prompt:hover .sk3-prompt-btn,
+    button.sk3-tile.sk3-prompt:hover .sk3-arrow {
+      transform: none;
+    }
+  }
+}
+
+@scope (.saas-ui) to (.app-ui) {
+  /* ---- J1.32 · J1.3 with material pictures ----
+     Made in the owner's Gemini (Nano Banana), 2026-12-12. Each picture is the tangible thing the
+     tile's claim is about; the words sit over a scrim or over the picture's empty part. */
+  .sk3--material .sk3-pic {
+    background-color: var(--l-tile);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+  }
+
+  .sk3--material .sk3-dark.sk3-pic {
+    background-color: var(--l-dark);
+  }
+
+  /* The cables fill their tile; a scrim behind the words so white text always reads. */
+  .sk3--material .sk3-ai::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgb(22 22 23 / 62%), rgb(22 22 23 / 18%));
+    pointer-events: none;
+  }
+
+  /* The laptop and the parts are strips cut from their photos, shown full width at one end of the
+     tile and faded into the tile's own colour, so the object never sits under the words. */
+  .sk3--material .sk3-strip::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    aspect-ratio: 1000 / 460;
+    background: var(--pic) center / 100% auto no-repeat;
+    pointer-events: none;
+  }
+
+  .sk3--material .sk3-ai > *,
+  .sk3--material .sk3-strip > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- AI Native Design: the tangled setup you skip, the words over it ---- */
+  .sk3-ai {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .sk3-ai-title {
+    margin: 0;
+    font-size: clamp(20px, min(calc(2 * var(--sk3-vw)), 4cqh), 32px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .sk3--material .sk3-ai .sk3-cap {
+    color: #d2d2d7;
+    text-wrap: balance;
+  }
+
+  /* ---- 100% Local: your own computer, shut ---- */
+  .sk3--material .sk3-local {
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .sk3--material .sk3-local::after {
+    top: 0;
+    aspect-ratio: 1000 / 380;
+    mask-image: linear-gradient(180deg, #000 70%, transparent);
+  }
+
+  .sk3-local-big {
+    margin: 0;
+    font-size: clamp(30px, min(calc(3 * var(--sk3-vw)), 6cqh), 52px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+
+  .sk3-local-sub {
+    margin: 0;
+    color: #e8e8ed;
+    font-size: clamp(15px, calc(1.25 * var(--sk3-vw)), 20px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  /* ---- Design system: the parts laid out below, the words in the empty top ---- */
+  .sk3--material .sk3-ds {
+    justify-content: flex-start;
+    gap: 4px;
+    padding-top: clamp(16px, 2.4cqh, 26px);
+    background: #e2e6e9;
+  }
+
+  .sk3--material .sk3-ds::after {
+    bottom: 0;
+    aspect-ratio: 1000 / 360;
+    mask-image: linear-gradient(0deg, #000 80%, transparent);
+  }
+
+  .sk3-ds-title {
+    margin: 0;
+    font-size: clamp(17px, min(calc(1.55 * var(--sk3-vw)), 3.2cqh), 25px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .sk3--material .sk3-ds .sk3-cap {
+    text-wrap: balance;
+  }
+
+  /* ---- The prompt: clean, nothing behind it ---- */
+  .sk3--material .sk3-prompt {
+    justify-content: center;
+  }
+
+  /* ---- The three steps share one soft paper ---- */
+  .sk3--material .sk3-step {
+    background-size: cover;
+  }
+
+  @media (max-width: 599px) {
+    .sk3--material .sk3-ai {
+      min-height: 170px;
+    }
+
+    .sk3--material .sk3-local {
+      min-height: 220px;
+    }
+
+    /* Full width on a phone: the parts read at a useful size and no gap is left beside it. */
+    .sk3--material .sk3-ds {
+      grid-column: 1 / -1 !important;
+      min-height: 250px;
+    }
+  }
+}
+
+@scope (.saas-ui) to (.app-ui) {
+  /* ---- J1.33 · J1.32 with the owner's notes (2026-12-12) ----
+     Pictures made in his Gemini (Nano Banana): dark futuristic glass behind AI Native Design, one
+     object per step; J1.31's storage board back behind 100% Local ("the one that looks like
+     mainframe hardware"); the design system's parts drawn by the page in a Liquid Glass style. */
+
+  /* The welcome: "Welcome," in white and larger, the rest as before. */
+  .sk3-welcome {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+  }
+
+  .sk3-welcome-hi {
+    color: #fff;
+    font-size: clamp(17px, calc(1.5 * var(--sk3-vw)), 24px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* The arrow's tip meets the middle of Copy prompt. */
+  .sk3--j133 .sk3-prompt-foot {
+    align-items: center;
+    margin-top: clamp(8px, 1.4cqh, 16px);
+  }
+
+  .sk3--j133 .sk3-prompt-btn,
+  .sk3--j133 .sk3-arrow {
+    margin-top: 0;
+  }
+
+  /* AI Native Design: dark glass curves, the words over a soft scrim. */
+  .sk3--j133 .sk3-ai {
+    background-position: center 40%;
+  }
+
+  .sk3--j133 .sk3-ai::before {
+    background: radial-gradient(ellipse 60% 70% at 50% 50%, rgb(10 10 11 / 46%), rgb(10 10 11 / 0%));
+  }
+
+  /* 100% Local: the storage board under a dark scrim at the bottom, where the words are. */
+  .sk3--j133 .sk3-local::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(22 22 23 / 30%) 0%, rgb(22 22 23 / 88%) 72%);
+    content: "";
+  }
+
+  .sk3--j133 .sk3-local > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Design system: real interface parts in a Liquid Glass style (see-through capsules with a
+     bright rim, the colour behind showing through) over a soft colour field, filling the lower
+     half of the tile. Sized by the tile's width, so they stay crisp and in proportion. */
+  .sk3--j133 .sk3-lgtile {
+    container-type: inline-size;
+    padding-bottom: 0;
+    background:
+      radial-gradient(60% 55% at 12% 88%, #8fd0ff 0%, transparent 70%),
+      radial-gradient(55% 50% at 92% 92%, #ffb994 0%, transparent 70%),
+      radial-gradient(45% 40% at 58% 70%, #a6edc4 0%, transparent 72%),
+      radial-gradient(40% 35% at 80% 45%, #d9c8ff 0%, transparent 72%),
+      linear-gradient(180deg, #f5f6f8, #edf1f5);
+  }
+
+  /* The parts take the room under the words, never more: one unit (--u) sizes them all, a
+     hundredth of the tile's width (--tile-cqw, measured on the tile), smaller when the room left
+     under the words is short (the three rows and their gaps are 39 units), so they never climb
+     over the title at any size. They run 5 units from the tile's sides and bottom; the side
+     margins undo the tile's own padding (`.sk3-tile`). */
+  .lg-set {
+    --tile-cqw: 1cqw;
+    --u: min(var(--tile-cqw), calc(100cqh / 39));
+    flex: 1;
+    align-self: stretch;
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    margin: 0 calc(5cqw - clamp(14px, calc(1.5 * var(--sk3-vw)), 22px)) 5cqw;
+  }
+
+  .lg-row + .lg-row {
+    margin-top: calc(3 * var(--u));
+  }
+
+  .lg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(3 * var(--u));
+    height: calc(11 * var(--u));
+  }
+
+  /* The material: clear in the middle, a bright rim on top, a soft lift underneath. */
+  .lg {
+    border: 1px solid rgb(255 255 255 / 75%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 62%), rgb(255 255 255 / 30%));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 95%),
+      inset 0 -1px 1px rgb(255 255 255 / 45%),
+      inset 0 0 0 0.5px rgb(255 255 255 / 30%),
+      0 calc(0.6 * var(--u)) calc(2.4 * var(--u)) rgb(40 60 90 / 14%),
+      0 calc(0.2 * var(--u)) calc(0.6 * var(--u)) rgb(40 60 90 / 10%);
+    backdrop-filter: blur(6px) saturate(170%);
+  }
+
+  .lg svg {
+    width: calc(4.6 * var(--u));
+    height: calc(4.6 * var(--u));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lg-tabs {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0 calc(1.2 * var(--u));
+    border-radius: 999px;
+    color: #3a3f47;
+  }
+
+  .lg-tab {
+    display: grid;
+    place-items: center;
+    width: calc(13 * var(--u));
+    height: calc(8.6 * var(--u));
+    border-radius: 999px;
+  }
+
+  .lg-tab--on {
+    background: rgb(255 255 255 / 70%);
+    color: #0a84ff;
+    box-shadow: inset 0 1px 0 #fff, 0 calc(0.3 * var(--u)) calc(1 * var(--u)) rgb(40 60 90 / 12%);
+  }
+
+  .lg-toggle {
+    position: relative;
+    flex: none;
+    width: calc(19 * var(--u));
+    height: calc(9 * var(--u));
+    border-radius: 999px;
+    background: #34c759;
+    box-shadow: inset 0 calc(0.4 * var(--u)) calc(1 * var(--u)) rgb(0 60 20 / 25%);
+  }
+
+  .lg-knob {
+    position: absolute;
+    top: 50%;
+    right: calc(-0.6 * var(--u));
+    width: calc(12 * var(--u));
+    height: calc(10.4 * var(--u));
+    border-radius: 999px;
+    transform: translateY(-50%);
+  }
+
+  .lg-seg {
+    display: flex;
+    flex: 1.1;
+    align-items: center;
+    height: calc(9.4 * var(--u));
+    padding: calc(0.8 * var(--u));
+    border-radius: 999px;
+    color: #3a3f47;
+    font-size: calc(3.5 * var(--u));
+    font-weight: 600;
+  }
+
+  .lg-seg > span {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .lg-seg .lg-seg-on {
+    background: rgb(255 255 255 / 85%);
+    color: #1d1d1f;
+    box-shadow: 0 calc(0.3 * var(--u)) calc(1 * var(--u)) rgb(40 60 90 / 14%);
+  }
+
+  .lg-slider {
+    position: relative;
+    flex: 0.9;
+    height: calc(1.6 * var(--u));
+    border-radius: 999px;
+    background: rgb(60 70 90 / 16%);
+  }
+
+  .lg-fill {
+    position: absolute;
+    inset: 0 42% 0 0;
+    border-radius: inherit;
+    background: #0a84ff;
+  }
+
+  .lg-thumb {
+    position: absolute;
+    top: 50%;
+    left: 58%;
+    width: calc(11 * var(--u));
+    height: calc(7.4 * var(--u));
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+  }
+
+  .lg-search {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: calc(1.6 * var(--u));
+    height: 100%;
+    padding: 0 calc(3.4 * var(--u));
+    border-radius: 999px;
+    color: #6e7480;
+    font-size: calc(3.6 * var(--u));
+    font-weight: 500;
+  }
+
+  .lg-round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(11 * var(--u));
+    height: calc(11 * var(--u));
+    border-radius: 50%;
+    color: #1d1d1f;
+  }
+
+  .lg-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: 100%;
+    padding: 0 calc(5 * var(--u));
+    border-radius: 999px;
+    background: #0a84ff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 calc(0.6 * var(--u)) calc(2 * var(--u)) rgb(10 90 200 / 28%);
+    color: #fff;
+    font-size: calc(3.6 * var(--u));
+    font-weight: 600;
+  }
+
+  /* The steps: each its own object in a narrow box on the right, fading toward the words. */
+  .sk3--j133 .sk3-step {
+    background: var(--l-tile);
+  }
+
+  .sk3--j133 .sk3-object::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 30%;
+    background: var(--pic) center / cover no-repeat;
+    content: "";
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+  }
+
+  /* Step 03's line reaches further right: its two merging screens are narrow, so a narrower box. */
+  .sk3--j133 .sk3-step--2.sk3-object::after {
+    width: 22%;
+  }
+
+  .sk3--j133 .sk3-object > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- Samples: left-aligned, with a line on how they were made ---- */
+  .sk3--j133 .sk3-samples {
+    text-align: left;
+  }
+
+  .sk3-samples-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+
+  .sk3-samples-note {
+    grid-column: 1 / -1;
+  }
+
+  /* Tutorial: a round outlined button that turns the arrow's green on hover (owner, 2026-12-12). */
+  .sk3-tutorial {
+    height: 34px;
+    padding: 0 16px;
+    border: 1.5px solid var(--l-ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--l-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .sk3-tutorial:hover,
+  .sk3-tutorial:focus-visible {
+    border-color: var(--l-green);
+    background: var(--l-green);
+    box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--l-green) 85%, transparent);
+  }
+
+  .sk3-tutorial:focus-visible {
+    outline: 2px solid var(--l-ink);
+    outline-offset: 2px;
+  }
+
+  .sk3-samples-note {
+    margin: 0;
+    color: var(--l-grey);
+    font-size: clamp(13px, calc(1 * var(--sk3-vw)), 15px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  /* Wider phones, set lower so the tile crops them: more screen, less height. */
+  .sk3--j133 .sk3-app {
+    --w: min(88cqw, 330px);
+    gap: 10px;
+  }
+
+  .sk3--j133 .sk3-app-head {
+    gap: 6px;
+  }
+
+  .sk3--j133 .sk3-phone {
+    margin-top: clamp(4px, 1.2cqh, 14px);
+  }
+
+  /* On a narrow window the tile spans the page: tall enough for the parts to read. */
+  @media (max-width: 599px) {
+    .sk3--j133 .sk3-lgtile {
+      min-height: clamp(250px, calc(30cqw + 120px), 380px);
+    }
+  }
+
+}

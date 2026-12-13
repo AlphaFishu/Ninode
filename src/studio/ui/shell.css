@@ -1,0 +1,1177 @@
+@scope (.saas-ui) to (.app-ui) {
+  :scope.studio,
+  .studio {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    width: 100dvw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--studio-background);
+    color: var(--studio-text);
+  }
+
+  /* --- Fixed Top Bar ------------------------------------------------------ */
+  .studio-topbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-4);
+    min-height: var(--studio-topbar-h);
+    padding: 3px var(--studio-space-5);
+    border-bottom: 1px solid var(--studio-border);
+    background: var(--studio-surface);
+    z-index: 30;
+  }
+
+  .studio-topbar .ui-button--sm,
+  .studio-topbar .ui-select-trigger--sm {
+    height: 26px;
+    padding: 0 var(--studio-space-4);
+    font-size: var(--studio-text-xs);
+  }
+
+  .studio-topbar .ui-segmented {
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .studio-topbar .ui-segment--sm {
+    height: 22px;
+    padding: 0 var(--studio-space-4);
+    font-size: var(--studio-text-xs);
+  }
+
+  .studio-topbar .ui-badge {
+    font-size: var(--studio-text-2xs);
+    padding: 1px 6px;
+  }
+
+  .studio-topbar .ui-kbd {
+    font-size: var(--studio-text-2xs);
+    padding: 1px 4px;
+  }
+
+  .studio-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--studio-space-4);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .studio-topbar-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--studio-space-3);
+    min-width: 0;
+    flex: none;
+  }
+
+  .studio-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--studio-space-3);
+    flex: none;
+  }
+
+  .studio-project-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--studio-space-3);
+    min-width: 0;
+  }
+
+  .studio-flyout-chev {
+    flex: none;
+    color: var(--studio-text-faint);
+  }
+
+  /* Project menu: section names in strong text; the master's lock sits beside its name. */
+  .studio-menu-panel .ui-select-group-label {
+    color: var(--studio-text-strong);
+  }
+
+  .studio-master-title {
+    display: flex;
+    align-items: center;
+    gap: var(--studio-space-2);
+    min-width: 0;
+  }
+
+  .studio-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+  }
+
+  .studio-change {
+    gap: 2px;
+    color: var(--studio-text-muted);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-xs);
+    font-weight: 500;
+  }
+
+  .ui-select-opt--active .studio-change {
+    color: var(--studio-text-strong);
+  }
+
+  .studio-project-empty {
+    display: grid;
+    gap: 2px;
+    margin: 2px 4px 4px;
+    padding: 10px 11px;
+    border: 1px dashed var(--studio-border-strong);
+    border-radius: var(--studio-radius-xs);
+    font-family: var(--studio-font-sans);
+    line-height: 1.35;
+  }
+
+  .studio-project-empty-title {
+    color: var(--studio-text-strong);
+    font-size: var(--studio-text-sm);
+    font-weight: 500;
+  }
+
+  .studio-project-empty-hint {
+    color: var(--studio-text-muted);
+    font-size: var(--studio-text-xs);
+    white-space: normal;
+  }
+
+  /* Project housekeeping in the menu (design A): a row with its "more" button, the open
+     project's changes under it, and Archived at the foot. */
+  .studio-projects-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 4px;
+  }
+
+  .studio-projects-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 0;
+    border-radius: var(--studio-radius-xs);
+    background: transparent;
+    color: var(--studio-text-strong);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-xs);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .studio-projects-new:hover,
+  .studio-projects-new--on {
+    background: var(--studio-surface-hover);
+  }
+
+  .studio-project-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-radius: var(--studio-radius-xs);
+  }
+
+  /* The open project: highlighted the same size as the hover, never the "…" beside it. */
+  .studio-project-row--open > .ui-select-opt {
+    background: var(--studio-surface-subtle);
+    box-shadow: inset 0 0 0 1px var(--studio-border-subtle);
+  }
+
+  .studio-project-more {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 4px;
+    border: 0;
+    border-radius: var(--studio-radius-xs);
+    background: transparent;
+    color: var(--studio-text-faint);
+    cursor: pointer;
+  }
+
+  .studio-project-more:hover,
+  .studio-project-more--on {
+    background: var(--studio-surface-hover);
+    color: var(--studio-text-strong);
+  }
+
+  /* A project's requests for the AI agent: a panel beside the menu, level with the row. */
+  .studio-actions-flyout {
+    align-self: flex-start;
+    width: 272px;
+    min-width: 272px;
+  }
+
+  .studio-request.ui-select-opt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 2px;
+    column-gap: 10px;
+    white-space: normal;
+  }
+
+  .studio-request-fn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--studio-text-strong);
+    font-weight: 500;
+  }
+
+  .studio-request-copy {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--studio-text-faint);
+  }
+
+  .studio-request:hover .studio-request-copy {
+    color: var(--studio-text-strong);
+  }
+
+  .studio-request-detail {
+    grid-column: 1 / -1;
+    padding-left: 21px;
+    color: var(--studio-text-muted);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-xs);
+    line-height: 1.35;
+  }
+
+  /* A new product profile: a dashed row with the rows' own width, padding and corners (the 1px
+     border comes out of the padding), so its hover is the same size as theirs (owner, 2026-12-11). */
+  .studio-import-row.ui-select-opt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    padding: 6px 8px;
+    border: 1px dashed var(--studio-border-strong);
+    white-space: normal;
+  }
+
+  /* "Author Sample App" with its (i): the samples' note from their author on hover (owner, 2026-12-11). */
+  .studio-sample-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .studio-sample-info {
+    display: inline-flex;
+    color: var(--studio-text-faint);
+    cursor: help;
+  }
+  .studio-sample-info:hover,
+  .studio-sample-info:focus-visible {
+    color: var(--studio-text-strong);
+  }
+
+  .studio-request-note {
+    margin: 4px 9px 6px;
+    padding-top: 7px;
+    border-top: 1px solid var(--studio-border-subtle);
+    color: var(--studio-text-faint);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-xs);
+    line-height: 1.35;
+    white-space: normal;
+  }
+
+  .studio-action-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+  }
+
+  .studio-archived-row {
+    margin-top: 4px;
+    border-top: 1px solid var(--studio-border-subtle);
+    border-radius: 0;
+    color: var(--studio-text-muted);
+  }
+
+  :scope.studio-menu-anchor,
+  .studio-menu-anchor {
+    position: fixed;
+    z-index: 420;
+    display: flex;
+    align-items: flex-start;
+    gap: 3px;
+    /* .saas-ui paints the app background; the anchor is only a positioner, never a surface. */
+    background: transparent;
+  }
+
+  .studio-menu-anchor--up {
+    transform: translateY(-100%);
+    align-items: flex-end;
+  }
+
+  .studio-menu-anchor--flip {
+    flex-direction: row-reverse;
+  }
+
+  .studio-menu-panel {
+    position: static;
+    min-width: 268px;
+    /* The project menu carries each project's changes: room for them before it scrolls. */
+    max-height: min(640px, calc(100dvh - 72px));
+  }
+
+  .studio-source-flyout {
+    min-width: 228px;
+  }
+
+  .ui-select-opt-detail--wrap {
+    white-space: normal;
+    max-width: 210px;
+  }
+
+  .studio-project-tag {
+    display: inline-flex;
+    align-items: center;
+    color: var(--studio-text-muted);
+    font-family: var(--studio-font);
+    font-size: var(--studio-text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .studio-project-select {
+    max-width: 240px;
+  }
+
+  .studio-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--studio-space-2);
+    padding-left: var(--studio-space-3);
+    border-left: 1px solid var(--studio-border);
+    color: var(--studio-text-muted);
+    font-family: var(--studio-font);
+    font-size: var(--studio-text-2xs);
+    white-space: nowrap;
+  }
+
+  .studio-brand strong {
+    color: var(--studio-text-strong);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-xs);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .studio-mobile-actions {
+    display: none;
+    align-items: center;
+    gap: var(--studio-space-2);
+  }
+
+  .studio-update-wrap {
+    flex: none;
+    padding: var(--studio-space-4) var(--studio-space-5) 0;
+  }
+
+  /* --- Main Body & Build Host --------------------------------------------- */
+  .studio-body {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .studio-build-host {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* --- Collapsible Side Rails (centered label + chevron panel icon) ------- */
+  .studio-rail {
+    flex: none;
+    display: grid;
+    grid-template-rows: var(--studio-subbar-h) 1fr;
+    align-items: center;
+    justify-items: center;
+    /* Collapsed side rails a step smaller: 20% narrower than they were (owner, 2026-12-10). */
+    width: 34px;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--studio-border);
+    background: var(--studio-background);
+    color: color-mix(in srgb, var(--studio-text-faint) 68%, var(--studio-background));
+    transition:
+      background-color var(--studio-t-fast) var(--studio-ease),
+      color var(--studio-t-fast) var(--studio-ease);
+  }
+
+  .studio-rail--right {
+    border-right: 0;
+    border-left: 1px solid var(--studio-border);
+  }
+
+  .studio-rail:hover {
+    background: var(--studio-surface-hover);
+    color: var(--studio-text-muted);
+  }
+
+  .studio-rail-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--studio-radius-sm);
+  }
+  .studio-rail-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .studio-rail-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--studio-font);
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .studio-rail--right .studio-rail-label {
+    transform: none;
+  }
+
+  /* --- Left Map Panel (pushes content cleanly on desktop & tablet) -------- */
+  .studio-map-backdrop {
+    display: contents;
+  }
+
+  /* The two side panels, Journey & Navigation and the test controls, run a step smaller than the
+     rest of the studio: about 20% narrower, with type, spacing and controls scaled to match, so the
+     phone gets the room (owner, 2026-12-10). Settings, which slides in over the window, reads at the
+     same size as the panels beside it (owner, 2026-12-12). */
+  .studio-map-panel,
+  .studio-test-column,
+  .studio-drawer {
+    --studio-text-2xs: 9px;
+    --studio-text-xs: 10px;
+    --studio-text-sm: 11px;
+    --studio-text-md: 12px;
+    --studio-text-base: 12.5px;
+    --studio-text-lg: 13px;
+    --studio-text-xl: 15px;
+    --studio-space-3: 5px;
+    --studio-space-4: 6px;
+    --studio-space-5: 10px;
+    --studio-space-6: 13px;
+    --studio-space-7: 19px;
+    --studio-control-sm: 26px;
+    --studio-control-md: 30px;
+  }
+
+  .studio-map-panel {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    width: 220px;
+    min-height: 0;
+    border-right: 1px solid var(--studio-border);
+    background: var(--studio-surface);
+  }
+
+  .studio-map-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-3);
+    height: var(--studio-subbar-h);
+    padding: 0 var(--studio-space-4) 0 var(--studio-space-5);
+    border-bottom: 1px solid var(--studio-border);
+    background: var(--studio-surface);
+  }
+
+  .studio-map-title {
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-sm);
+    font-weight: 600;
+    color: var(--studio-text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-map-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--studio-space-5);
+    display: grid;
+    align-content: start;
+    gap: var(--studio-space-5);
+  }
+
+  .studio-map-body--detail {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: var(--studio-space-4);
+  }
+
+  .studio-flow-row {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border: 1px solid var(--studio-border);
+    border-radius: var(--studio-radius-sm);
+    background: var(--studio-surface);
+    color: var(--studio-text);
+    box-shadow: var(--studio-shadow-xs);
+    overflow: hidden;
+    transition:
+      background-color var(--studio-t-fast) var(--studio-ease),
+      border-color var(--studio-t-fast) var(--studio-ease),
+      color var(--studio-t-fast) var(--studio-ease);
+  }
+
+  .studio-flow-row:hover:not(.studio-flow-row--selected) {
+    border-color: var(--studio-border-strong);
+  }
+
+  .studio-flow-row--selected {
+    border-color: var(--studio-accent);
+    background: var(--studio-accent-pale);
+    color: var(--studio-accent-text);
+    box-shadow: none;
+  }
+
+  .studio-flow-row--selected .ui-choice-detail {
+    color: color-mix(in srgb, var(--studio-accent-text) 82%, var(--studio-text-muted));
+  }
+
+  .studio-flow-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-3);
+    padding: var(--studio-space-4) var(--studio-space-3) var(--studio-space-4) var(--studio-space-5);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    transition: background-color var(--studio-t-fast) var(--studio-ease);
+  }
+
+  .studio-flow-main:hover {
+    background: var(--studio-ghost-hover);
+  }
+
+  .studio-flow-row--selected .studio-flow-main:hover {
+    background: color-mix(in srgb, var(--studio-accent) 8%, transparent);
+  }
+
+  .studio-flow-drill {
+    flex: none;
+    width: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--studio-border-subtle);
+    background: transparent;
+    color: var(--studio-text-muted);
+    transition:
+      background-color var(--studio-t-fast) var(--studio-ease),
+      color var(--studio-t-fast) var(--studio-ease);
+  }
+
+  .studio-flow-row--selected .studio-flow-drill {
+    border-left-color: var(--studio-accent-border);
+    color: var(--studio-accent-text);
+  }
+
+  /* The arrow opens a different view (the steps), so its hover is a khaki wash with the arrow in
+     black, not the plain grey of picking the row (owner, 2026-12-10). */
+  .studio-flow-drill:hover {
+    background: var(--studio-solar-wash-soft);
+    color: var(--studio-text-strong);
+  }
+  .studio-flow-row--selected .studio-flow-drill:hover {
+    background: var(--studio-solar-wash);
+  }
+
+  /* The steps sit straight on the panel, no box (owner, 2026-12-10). The 1px edge stays, clear, so
+     the line of stops keeps exactly the room it had from the panel's sides. */
+  .studio-map-metro-card {
+    flex: 1 1 auto;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid transparent;
+    overflow: hidden;
+  }
+
+  /* The flow menu and Overview stacked, each the full width, so a long flow name has room. */
+  .studio-map-metro-head {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--studio-space-3);
+    padding: 0 0 var(--studio-space-4);
+    border-bottom: 1px solid var(--studio-border-subtle);
+  }
+  .studio-map-metro-head > * {
+    width: 100%;
+  }
+
+  .studio-map-metro-meta {
+    margin: calc(var(--studio-space-3) * -0.5) 0 var(--studio-space-2, 2px) var(--studio-space-4);
+    color: var(--studio-text-muted);
+    font-size: var(--studio-text-xs);
+  }
+
+  .studio-map-metro-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--studio-space-3) var(--studio-space-4) var(--studio-space-4);
+  }
+
+  .studio-map-see-all {
+    flex: none;
+    align-self: flex-start;
+  }
+
+
+  .studio-map-section {
+    display: grid;
+    gap: var(--studio-space-3);
+  }
+
+  /* Master's name with "Show original" at the right. The row keeps the switch's height so the
+     list does not jump when the switch comes and goes. */
+  .studio-map-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-3);
+    min-height: var(--studio-control-sm);
+  }
+
+  .studio-map-section-head .ui-switch {
+    flex-direction: row-reverse;
+    margin-right: calc(var(--studio-space-3) * -1);
+  }
+
+  /* The open project's name after "Project:", in its own case. */
+  .studio-map-section-title {
+    display: grid;
+    gap: 2px;
+  }
+  .studio-map-section-name {
+    color: var(--studio-text-strong);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-md);
+    font-weight: 600;
+    line-height: var(--studio-leading-tight);
+  }
+
+  /* The reference key ending the "Master changed" notice: one click selects it for copying. */
+  .studio-map-ref {
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: all;
+  }
+
+  /* A project not open yet is a door, not a room (owner, 2026-12-10): no white card like the flows
+     of an open project, but a dashed outline on the panel's grey, with Open as a real button. */
+  .studio-project-closed {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-4);
+    width: 100%;
+    padding: var(--studio-space-4) var(--studio-space-4) var(--studio-space-4) var(--studio-space-5);
+    border: 1px dashed var(--studio-border-strong);
+    border-radius: var(--studio-radius-sm);
+    background: transparent;
+    color: var(--studio-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .studio-project-closed:hover {
+    border-style: solid;
+    background: var(--studio-surface-hover);
+  }
+  .studio-project-closed:focus-visible {
+    outline: 2px solid var(--studio-focus);
+    outline-offset: 2px;
+  }
+  .studio-project-open {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 6px 3px 9px;
+    border: 1px solid var(--studio-border-strong);
+    border-radius: var(--studio-radius-pill);
+    background: var(--studio-surface);
+    color: var(--studio-text-strong);
+    font-size: var(--studio-text-xs);
+    font-weight: 500;
+  }
+
+  /* No projects yet: a dashed box like "Create new product profile" that copies the request. */
+  .studio-first-project {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: var(--studio-space-4) var(--studio-space-5);
+    border: 1px dashed var(--studio-border-strong);
+    border-radius: var(--studio-radius-md);
+    background: transparent;
+    font: inherit;
+    font-size: var(--studio-text-sm);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--studio-t-fast) var(--studio-ease);
+  }
+
+  .studio-first-project:hover {
+    background: var(--studio-surface-hover);
+  }
+
+  .studio-first-project:focus-visible {
+    outline: 2px solid var(--studio-focus);
+    outline-offset: 2px;
+  }
+
+  .studio-map-section-hint {
+    margin: 0;
+    font-size: var(--studio-text-sm);
+    line-height: 1.4;
+  }
+
+  /* Master's lock: a sign, not a label. */
+  .studio-flow-lock {
+    flex: none;
+    margin-right: var(--studio-space-2);
+    color: var(--studio-text-faint);
+  }
+
+  .studio-map-section--divided {
+    padding-top: var(--studio-space-5);
+    border-top: 1px solid var(--studio-border);
+  }
+
+  /* --- Right Settings Drawer ---------------------------------------------- */
+  /* The dim covers the whole window, top bar included, so a click anywhere outside the panel
+     closes it (owner, 2026-12-10). Under modals and menus, over everything else. */
+  .studio-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: flex-end;
+    background: rgb(23 22 20 / 24%);
+    backdrop-filter: blur(2px);
+  }
+
+  .studio-drawer {
+    display: flex;
+    flex-direction: column;
+    width: min(400px, 92vw);
+    height: 100%;
+    border-left: 1px solid var(--studio-border);
+    background: var(--studio-surface);
+    box-shadow: var(--studio-shadow-2);
+    overflow: hidden;
+  }
+
+  .studio-drawer-frozen {
+    flex: none;
+    background: var(--studio-surface);
+    z-index: 2;
+  }
+
+  .studio-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--studio-space-5) var(--studio-space-6) var(--studio-space-4);
+  }
+
+  .studio-drawer-title {
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-lg);
+    font-weight: 600;
+    color: var(--studio-text-strong);
+  }
+
+  .studio-drawer-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--studio-space-6);
+    display: grid;
+    align-content: start;
+    gap: var(--studio-space-6);
+  }
+
+  /* --- Modals ------------------------------------------------------------- */
+  .studio-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 240;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--studio-space-6);
+    background: rgb(23 22 20 / 36%);
+    backdrop-filter: blur(2px);
+  }
+
+  .studio-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(480px, 100%);
+    max-height: min(86dvh, 720px);
+    border: 1px solid var(--studio-border);
+    border-radius: var(--studio-radius-lg);
+    background: var(--studio-surface);
+    box-shadow: var(--studio-shadow-2);
+    overflow: hidden;
+  }
+
+  .studio-modal--wide {
+    width: min(94vw, 1140px);
+    max-height: 90dvh;
+  }
+
+  .studio-modal-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-4);
+    padding: var(--studio-space-5) var(--studio-space-6);
+    border-bottom: 1px solid var(--studio-border);
+    background: var(--studio-surface);
+  }
+
+  .studio-modal-title {
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-lg);
+    font-weight: 600;
+    color: var(--studio-text-strong);
+  }
+
+  .studio-modal-body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--studio-space-6);
+    overflow-y: auto;
+    display: grid;
+    align-content: start;
+    gap: var(--studio-space-5);
+  }
+
+  .studio-modal-body--compact {
+    padding: var(--studio-space-4);
+    gap: var(--studio-space-2);
+  }
+
+  .studio-modal-chart {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--studio-space-6);
+    background: var(--studio-surface-subtle);
+  }
+
+  .studio-modal-foot {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--studio-space-4);
+    padding: var(--studio-space-4) var(--studio-space-6);
+    border-top: 1px solid var(--studio-border);
+    background: var(--studio-surface-subtle);
+  }
+
+  /* --- Document Views (Flows, Design System — internal fixed headers) ----- */
+  .studio-doc-host {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--studio-background);
+  }
+
+  .workspace-document-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--studio-space-5);
+    min-height: 60vh;
+    padding: var(--studio-space-8);
+    text-align: center;
+    font-family: var(--studio-font-sans);
+  }
+
+  .workspace-document-spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--studio-border-strong);
+    border-top-color: var(--studio-accent);
+    border-radius: 50%;
+    animation: studio-spin 0.8s linear infinite;
+  }
+
+  .workspace-document-details {
+    max-width: 640px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .workspace-document-details pre {
+    padding: var(--studio-space-5);
+    border-radius: var(--studio-radius-sm);
+    background: var(--studio-surface-sunken);
+    overflow: auto;
+    font-family: var(--studio-font);
+    font-size: var(--studio-text-xs);
+  }
+
+  /* --- Studio Toast ------------------------------------------------------- */
+  .studio-toast {
+    position: fixed;
+    right: var(--studio-space-6);
+    bottom: var(--studio-space-6);
+    z-index: 300;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--studio-space-3);
+    max-width: min(380px, calc(100vw - 32px));
+    padding: var(--studio-space-3) var(--studio-space-3) var(--studio-space-4) var(--studio-space-6);
+    overflow: hidden;
+    border-radius: var(--studio-radius-md);
+    background: var(--studio-ink);
+    color: var(--studio-on-ink);
+    font-family: var(--studio-font-sans);
+    font-size: var(--studio-text-md);
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    box-shadow: var(--studio-shadow-2);
+  }
+
+  .studio-toast-text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .studio-toast-text strong {
+    font-weight: 600;
+  }
+
+  .studio-toast-detail {
+    color: color-mix(in srgb, var(--studio-on-ink) 72%, transparent);
+    font-size: var(--studio-text-sm);
+    font-weight: 400;
+  }
+
+  .studio-toast-x {
+    align-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--studio-radius-sm);
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+  }
+
+  .studio-toast-x:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--studio-on-ink) 14%, transparent);
+  }
+
+  /* Time left: a thin bar along the bottom edge that drains from right to left. */
+  .studio-toast-time {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: color-mix(in srgb, var(--studio-on-ink) 18%, transparent);
+  }
+
+  .studio-toast-time i {
+    display: block;
+    height: 100%;
+    background: var(--studio-on-ink);
+    transform-origin: left center;
+    animation: studio-toast-drain linear forwards;
+  }
+
+  @keyframes studio-toast-drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-toast-time {
+      display: none;
+    }
+  }
+
+  /* --- Compact Tablet (< 1024px): narrower push-in map panel -------------- */
+  @media (max-width: 1023px) {
+    .studio-map-panel {
+      width: 196px;
+    }
+  }
+
+  /* --- Mobile (< 768px): rails stay; panels open over the phone instead of beside it */
+  @media (max-width: 767px) {
+    .studio-topbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--studio-space-3);
+      padding: var(--studio-space-3) var(--studio-space-4);
+    }
+
+    .studio-topbar-left {
+      justify-content: space-between;
+      gap: var(--studio-space-3);
+    }
+
+    .studio-topbar-controls {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .studio-project-cluster {
+      flex: 1;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .studio-project-select {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .studio-brand {
+      display: none;
+    }
+
+    .studio-topbar-right {
+      justify-content: space-between;
+      gap: var(--studio-space-3);
+      width: 100%;
+    }
+
+    .studio-topbar-right .ui-segmented {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .studio-topbar-right .ui-segment {
+      padding: 0 var(--studio-space-2);
+      font-size: var(--studio-text-xs);
+    }
+
+    .studio-finder-btn-desktop {
+      display: none;
+    }
+
+    .studio-mobile-actions {
+      display: inline-flex;
+    }
+
+    /* The side rails stay on a narrow screen too (owner, 2026-12-10); a panel opened from one
+       lies over the phone instead of pushing it aside. */
+    .studio-map-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: flex-start;
+      background: rgb(23 22 20 / 24%);
+      backdrop-filter: blur(2px);
+    }
+
+    .studio-map-panel {
+      width: min(304px, 86vw);
+      height: 100%;
+      box-shadow: var(--studio-shadow-2);
+    }
+
+    .studio-drawer {
+      width: min(100vw, 420px);
+    }
+
+    .studio-modal-backdrop {
+      padding: var(--studio-space-4);
+    }
+
+    .studio-toast {
+      right: var(--studio-space-4);
+      left: var(--studio-space-4);
+      bottom: var(--studio-space-4);
+      text-align: center;
+    }
+  }
+
+  @keyframes studio-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

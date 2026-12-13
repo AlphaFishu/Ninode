@@ -1,0 +1,922 @@
+<script setup lang="ts">
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  ref,
+  watch,
+} from "vue";
+import {
+  useStudioContext,
+  type PreviewScaleMode,
+} from "../platform/app/context";
+import { readStored, writeStored } from "../platform/engine/storage";
+import { visibleProductPacks } from "../products";
+import { useWorkspaceNavigation } from "./workspace";
+import { workspaceDocuments } from "./workspaceDocuments";
+import { useProjects } from "./projects/useProjects";
+import { requestLanding } from "./projects/arrival";
+import { projectRedesignedRoutes } from "./projects/pages";
+import { copyPageReference } from "./pageReferences/copy";
+import { openStep } from "./flows/openStep";
+import { scenariosOfPack } from "./flows/journeys";
+import type { CacheResetScope } from "../platform/engine/resets";
+import {
+  UiBadge,
+  UiButton,
+  UiIconButton,
+  UiNotice,
+  UiPanelToggleIcon,
+  UiSwitch,
+  UiTooltip,
+} from "./ui";
+import TopBar from "./components/TopBar.vue";
+import ReleaseUpdateNotice from "./components/ReleaseUpdateNotice.vue";
+import MapPanel from "./components/MapPanel.vue";
+import DevicePreview from "../platform/device/DevicePreview.vue";
+import FollowingPhone from "../platform/device/FollowingPhone.vue";
+import JourneyStateConsole from "./components/JourneyStateConsole.vue";
+import ScenarioBranchConnectors from "./components/ScenarioBranchConnectors.vue";
+import InspectorPanel from "./components/InspectorPanel.vue";
+import AppLanguageSwitch from "./components/AppLanguageSwitch.vue";
+import AppTextSizeSwitch from "./components/AppTextSizeSwitch.vue";
+import DeviceSizePicker from "./components/DeviceSizePicker.vue";
+import PreviewSizingControls from "./components/PreviewSizingControls.vue";
+import CacheResetDialog from "./components/CacheResetDialog.vue";
+import ScreenFinder from "./components/ScreenFinder.vue";
+import WorkspaceDocument from "./components/WorkspaceDocument.vue";
+import StartPage from "./start/StartPage.vue";
+import TourOverlay from "./tour/TourOverlay.vue";
+import { restartTour, tour } from "./tour/tour";
+import { firstSampleWithProject, landingOf } from "./start/sampleLandings";
+import { studioIcons } from "./iconRegistry";
+import OsPlatformSwitch from "./os/OsPlatformSwitch.vue";
+
+defineOptions({ name: "StudioShell" });
+
+const emit = defineEmits<{
+  "select-product": [productId: string, projectSlug?: string | null];
+}>();
+
+const studio = useStudioContext();
+const { view, leaveForApp } = useWorkspaceNavigation();
+
+/**
+ * A sample opened from the start page arrives where its picture shows (see `projects/arrival.ts`):
+ * one of its projects with one of its flows started, so someone new starts inside an idea (owner, 2026-12-12:
+ * "i dont think they know how to navigate"); with no project named, its Master. Back to Build
+ * first, so the address drops `view=start` before a product switch rebuilds the studio from it;
+ * the same app arrives in place.
+ */
+async function openSampleFromStart(
+  productId: string,
+  projectSlug: string | null,
+  flowId: string | null,
+  focus: string | null,
+) {
+  // Marks an open on its way, so the tour's own opener (below) waits for it.
+  openingSample = performance.now();
+  view.value = "app";
+  await nextTick();
+  requestLanding(flowId, focus);
+  if (productId !== studio.pack.id)
+    emit("select-product", productId, projectSlug);
+  else void studio.switchProject(projectSlug);
+}
+const projects = useProjects(studio);
+
+provide("studioProjectFlowDoc", projects.projectFlowDoc);
+// Archived projects of this source, for the project menu's Archived list.
+provide("studioArchivedProjects", projects.archivedProjects);
+
+interface WorkspacePrefs {
+  mapOpen?: boolean;
+  deviceId?: string;
+  previewScaleMode?: PreviewScaleMode;
+  previewHeight?: number;
+  testTab?: "journey" | "state" | "data";
+  consoleHidden?: boolean;
+}
+
+const isMobileInitial =
+  typeof window !== "undefined" && window.innerWidth < 768;
+const savedWorkspace = readStored<WorkspacePrefs>("workspace") ?? {};
+const mapOpen = ref(isMobileInitial ? false : (savedWorkspace.mapOpen ?? true));
+const testTab = ref<"journey" | "state" | "data">(
+  savedWorkspace.testTab ?? "journey",
+);
+const consoleHidden = ref(savedWorkspace.consoleHidden ?? false);
+// Two phones that need the console's room get it: the console steps aside for a slim note, without
+// touching the designer's own Console switch (owner, 2026-12-11).
+const consoleAside = computed(
+  () => studio.compareCrowded.value && !consoleHidden.value,
+);
+const consoleShown = computed(
+  () => !consoleHidden.value && !consoleAside.value,
+);
+watch(
+  consoleAside,
+  () => void nextTick(() => window.dispatchEvent(new Event("resize"))),
+);
+const consoleOn = computed({
+  get: () => !consoleHidden.value,
+  set: (on: boolean) => {
+    consoleHidden.value = !on;
+    // The phone's fit reads the free width once the console is gone or back.
+    void nextTick(() => window.dispatchEvent(new Event("resize")));
+  },
+});
+const settingsOpen = ref(false);
+const cacheDialogOpen = ref(false);
+const finderOpen = ref(false);
+
+if (savedWorkspace.deviceId) studio.setDevice(savedWorkspace.deviceId);
+if (savedWorkspace.previewScaleMode)
+  studio.previewScaleMode.value = savedWorkspace.previewScaleMode;
+if (typeof savedWorkspace.previewHeight === "number") {
+  studio.previewHeight.value = Math.min(
+    1600,
+    Math.max(320, savedWorkspace.previewHeight),
+  );
+}
+
+function persistWorkspacePrefs() {
+  writeStored("workspace", {
+    mapOpen: mapOpen.value,
+    deviceId: studio.device.value.id,
+    previewScaleMode: studio.previewScaleMode.value,
+    previewHeight: studio.previewHeight.value,
+    testTab: testTab.value,
+    consoleHidden: consoleHidden.value,
+  });
+}
+
+watch(
+  () => [
+    mapOpen.value,
+    studio.device.value.id,
+    studio.previewScaleMode.value,
+    studio.previewHeight.value,
+    testTab.value,
+    consoleHidden.value,
+  ],
+  persistWorkspacePrefs,
+);
+
+// Optical centre: phone (and console) sit on the window's middle, not the stage's, as far as the
+// free width allows — an open side panel would otherwise make the centred phone look off to one side.
+const stageGridRef = ref<HTMLElement | null>(null);
+const opticalPad = ref(0); // > 0 pads the right (content moves left), < 0 pads the left
+function updateOpticalCentre() {
+  const grid = stageGridRef.value;
+  // The console stepped aside: the phones centre in their own room and the note keeps to the
+  // right edge, so no centring padding (owner, 2026-12-11).
+  if (!grid || window.innerWidth <= 767 || consoleAside.value) {
+    opticalPad.value = 0;
+    return;
+  }
+  const items = Array.from(grid.children).filter(
+    (el) => getComputedStyle(el).position !== "absolute",
+  );
+  if (!items.length) return;
+  const box = grid.getBoundingClientRect();
+  const left = items[0].getBoundingClientRect().left;
+  const right = items[items.length - 1].getBoundingClientRect().right;
+  // The test panel gets its full width before any centring: space it is short of is not free.
+  const last = items[items.length - 1];
+  const panelMax = parseFloat(getComputedStyle(last).maxWidth);
+  const squeezed = Number.isFinite(panelMax)
+    ? Math.max(0, panelMax - last.getBoundingClientRect().width)
+    : 0;
+  const free = Math.max(0, box.width - (right - left) - squeezed);
+  // Centre the phone itself, not its PAGE ID gutter: measure from the phone frame's left edge.
+  const phoneLeft =
+    grid.querySelector(".device-frame")?.getBoundingClientRect().left ?? left;
+  const offset = (phoneLeft + right) / 2 - window.innerWidth / 2;
+  const pad = Math.round(
+    Math.max(-free, Math.min(free, opticalPad.value + 2 * offset)),
+  );
+  if (Math.abs(pad - opticalPad.value) > 1) opticalPad.value = pad;
+}
+let opticalObserver: ResizeObserver | null = null;
+watch([consoleShown, consoleAside], () => void nextTick(updateOpticalCentre));
+// The stage exists only in Build view: (re)attach whenever it appears.
+watch(stageGridRef, (grid) => {
+  opticalObserver?.disconnect();
+  if (!grid || typeof ResizeObserver === "undefined") return;
+  opticalObserver = new ResizeObserver(() => updateOpticalCentre());
+  opticalObserver.observe(grid);
+  const phone = grid.querySelector(".studio-phone-column");
+  if (phone) opticalObserver.observe(phone);
+});
+
+const leftRailRef = ref<HTMLButtonElement | null>(null);
+const rightRailRef = ref<HTMLButtonElement | null>(null);
+let returnFocusEl: HTMLElement | null = null;
+
+const hasTextSizes = computed(() => (studio.designSystem.textSizeSteps?.length ?? 0) > 1);
+
+const scalePercent = computed(
+  () => `${Math.round(studio.phoneScale.value * 100)}%`,
+);
+
+// Compare (owner, 2026-12-11): Master's phone beside the project's, following it, turned on by
+// "Show original" in the Journey pane. Looking only; kept in the address (compare=1) so a link
+// reopens the same comparison.
+if (
+  typeof window !== "undefined" &&
+  new URL(window.location.href).searchParams.get("compare") === "1"
+) {
+  studio.comparing.value = true;
+}
+// On a page Master does not have, the comparison ends there: Show original turns off and says why
+// (owner, 2026-12-11). Also on opening such a page with compare=1.
+watch(
+  () => studio.compareShown.value && !studio.masterScreen.value.component,
+  (lacking) => {
+    if (!lacking) return;
+    studio.comparing.value = false;
+    studio.showStudioToast("Flow ended: Master doesn't have this path", {
+      detail: "Show original is off. This page is new in the project.",
+      duration: 8000,
+    });
+  },
+  { immediate: true },
+);
+watch(studio.comparing, (on) => {
+  const url = new URL(window.location.href);
+  if (on) url.searchParams.set("compare", "1");
+  else url.searchParams.delete("compare");
+  window.history.replaceState(window.history.state, "", url);
+});
+
+const isProjectNewRoute = computed(() => studio.route.value.startsWith("p."));
+const isProjectRedesignedRoute = computed(() =>
+  projectRedesignedRoutes(studio.projectId.value).includes(studio.route.value),
+);
+
+// On a page the project did not change, both phones would be the same: Show original turns off and
+// a toast says why (owner, 2026-12-12: it showed two identical screens). A page Master lacks is
+// handled above.
+watch(
+  () =>
+    studio.compareShown.value &&
+    Boolean(studio.masterScreen.value.component) &&
+    !isProjectNewRoute.value &&
+    !isProjectRedesignedRoute.value,
+  (same) => {
+    if (!same) return;
+    studio.comparing.value = false;
+    studio.showStudioToast("Show original is off", {
+      detail: "This page is the same as the original, so there's nothing to compare.",
+      duration: 8000,
+    });
+  },
+  { immediate: true },
+);
+
+const activeStateLabel = computed(() => {
+  const id = studio.pageScene.value;
+  if (!id || id === "ready") return null;
+  const match = studio.pack.scenarios
+    .pageStates(studio.route.value)
+    .find((s) => s.id === id);
+  return match?.label ?? id;
+});
+
+function openCacheDialog() {
+  returnFocusEl = document.activeElement as HTMLElement | null;
+  cacheDialogOpen.value = true;
+}
+
+function closeCacheDialog() {
+  cacheDialogOpen.value = false;
+  const target = returnFocusEl;
+  returnFocusEl = null;
+  requestAnimationFrame(() => target?.focus());
+}
+
+function reloadPage() {
+  window.location.reload();
+}
+
+function downloadStorageExport() {
+  const payload = studio.storageNotice.value?.exportJson || studio.exportData();
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${studio.pack.id}-studio-backup.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+onMounted(() => {
+  window.addEventListener("resize", updateOpticalCentre);
+  persistWorkspacePrefs();
+  if (import.meta.hot) import.meta.hot.on("studio:start-tour", startTourAgain);
+});
+
+/**
+ * "Start Ninode Tutorial" told to the agent: it runs `npm run tour`, the dev server tells this tab,
+ * and the tour starts again from the start page (`tour/tour.ts`).
+ */
+function startTourAgain() {
+  view.value = "start";
+  restartTour();
+}
+/** The tour shows the studio with the Console on and Show original off (owner, 2026-12-12). */
+function setUpStudioForTour() {
+  consoleOn.value = true;
+  studio.comparing.value = false;
+}
+/**
+ * The tour's studio steps show a sample's project branch (owner, 2026-12-12): with no project open,
+ * open the one this sample's View opens (or the first sample's, on a product of the designer's own).
+ */
+let openingSample = 0;
+function openSampleProjectForTour() {
+  if (studio.projectId.value || performance.now() - openingSample < 2000) return;
+  const productId = landingOf(studio.pack.id)?.project
+    ? studio.pack.id
+    : firstSampleWithProject(visibleProductPacks.map((p) => p.id));
+  const landing = productId ? landingOf(productId) : undefined;
+  if (!productId || !landing?.project) return;
+  openingSample = performance.now();
+  void openSampleFromStart(productId, landing.project, landing.flow, null);
+}
+const tourContext = {
+  openMap: () => (mapOpen.value = true),
+  showBuild: () => (view.value = "app"),
+  setUpStudio: setUpStudioForTour,
+  openSampleProject: openSampleProjectForTour,
+};
+// Whenever the tour starts: on someone's first run, from the Tutorial button or from the agent.
+watch(
+  () => tour.step,
+  (step, was) => {
+    if (step >= 0 && (was === undefined || was < 0)) setUpStudioForTour();
+  },
+  { immediate: true },
+);
+
+// Leaving Build cancels pending preview work while keeping the phone mounted.
+watch(view, (next, prev) => {
+  if (prev === "app" && next !== "app") {
+    studio.requestEpoch.value += 1;
+    // Leaving Build for Flows, Design System or the start page ends "Show original": coming back
+    // shows one phone again (owner, 2026-12-11).
+    studio.comparing.value = false;
+  }
+});
+
+function hideMap() {
+  mapOpen.value = false;
+  requestAnimationFrame(() => leftRailRef.value?.focus());
+}
+
+function closeSettings() {
+  settingsOpen.value = false;
+  requestAnimationFrame(() => rightRailRef.value?.focus());
+}
+
+function handleCacheConfirm(scope: CacheResetScope) {
+  cacheDialogOpen.value = false;
+  studio.clearCache(scope);
+  studio.showStudioToast(
+    scope === "all" ? "Cleared all cache" : "Cleared interaction cache",
+  );
+}
+
+async function handleCopyPageId() {
+  const refCode = studio.pageReference.value;
+  if (!refCode) {
+    studio.showStudioToast("This page has no page ID");
+    return;
+  }
+  const ok = await copyPageReference(refCode);
+  studio.showStudioToast(ok ? `Copied ${refCode}` : "Could not copy page ID");
+}
+
+function handleOpenFromDocument(route: string) {
+  const hashBefore = window.location.hash;
+  openStep(studio, route, { flows: scenariosOfPack(studio.pack).all });
+  leaveForApp(hashBefore);
+}
+
+function handleFinderSelect(route: string) {
+  if (route === "__open_finder__") {
+    finderOpen.value = true;
+    return;
+  }
+  openStep(studio, route, { flows: scenariosOfPack(studio.pack).all });
+  if (view.value !== "app") view.value = "app";
+}
+
+function handleRefreshApp() {
+  studio.os.openApp();
+  studio.refreshPage();
+}
+
+function handleRunFromStart() {
+  studio.os.openApp();
+  studio.runFromStart();
+}
+
+// When the phone tools would break onto a second row, the device picker gives way first: its OS
+// badge goes (the iOS / Android pill already says which system it is), then a long phone name ends
+// in "…". Only when even a short name won't fit does the row break, and the name shows whole again
+// (owner, 2026-12-12). Measured, not set at a fixed width, because the row's length depends on the
+// phone's name and on how many languages the app has.
+const phoneTools = ref<HTMLElement | null>(null);
+let phoneToolsObserver: ResizeObserver | null = null;
+const SHORTEST_PHONE_NAME = 60; // px: "Pixel 1…", still recognisable
+function fitPhoneTools() {
+  const el = phoneTools.value;
+  if (!el) return;
+  el.classList.remove("studio-phone-tools--tight", "studio-phone-tools--broken");
+  const groups = [...el.querySelectorAll<HTMLElement>(".studio-tool-group")];
+  const rows = () => {
+    const tops = groups.map((g) => g.getBoundingClientRect().top);
+    return tops.length && Math.max(...tops) - Math.min(...tops) > 8 ? 2 : 1;
+  };
+  if (rows() === 1) return;
+  el.classList.add("studio-phone-tools--tight");
+  const name = el.querySelector<HTMLElement>(".studio-device-picker .ui-select-label");
+  const cut = name ? name.scrollWidth > name.clientWidth && name.clientWidth < SHORTEST_PHONE_NAME : false;
+  if (cut || rows() > 1 || el.scrollWidth > el.clientWidth + 1) {
+    el.classList.replace("studio-phone-tools--tight", "studio-phone-tools--broken");
+  }
+}
+watch(phoneTools, (el) => {
+  phoneToolsObserver?.disconnect();
+  if (!el) return;
+  phoneToolsObserver = new ResizeObserver(fitPhoneTools);
+  phoneToolsObserver.observe(el);
+  for (const cluster of el.querySelectorAll(".studio-tool-cluster")) phoneToolsObserver.observe(cluster);
+});
+
+onBeforeUnmount(() => {
+  phoneToolsObserver?.disconnect();
+  opticalObserver?.disconnect();
+  window.removeEventListener("resize", updateOpticalCentre);
+  if (import.meta.hot) import.meta.hot.off("studio:start-tour", startTourAgain);
+});
+</script>
+
+<template>
+  <div class="studio saas-ui" lang="en">
+    <a class="ui-skip-link" href="#studio-phone-stage">Skip to phone preview</a>
+
+    <TopBar
+      :products="visibleProductPacks"
+      :active-product-id="studio.pack.id"
+      :view="view"
+      @select-product="(id, slug) => emit('select-product', id, slug)"
+      @update:view="view = $event"
+      @open-finder="finderOpen = true"
+    />
+
+    <ReleaseUpdateNotice />
+    <TourOverlay :ctx="tourContext" />
+
+    <div class="studio-body">
+      <!-- Build view stays mounted while browsing Flows or Design System so phone state never resets -->
+      <div v-show="view === 'app'" class="studio-build-host">
+        <MapPanel
+          v-if="mapOpen"
+          :project-doc="projects.activeDoc.value"
+          :project-flow-doc="projects.projectFlowDoc.value"
+          @hide="hideMap"
+          @see-all-flows="view = 'flows'"
+        />
+        <button
+          v-else
+          ref="leftRailRef"
+          type="button"
+          class="studio-rail"
+          aria-label="Open Journey & Navigation"
+          :aria-expanded="false"
+          @click="mapOpen = true"
+        >
+          <span class="studio-rail-icon">
+            <UiPanelToggleIcon side="left" direction="expand" />
+          </span>
+          <span class="studio-rail-label">Journey &amp; Navigation</span>
+        </button>
+
+        <main id="studio-phone-stage" class="studio-stage">
+          <!-- Flush solar-tinted Phone tools bar docked directly beneath the TopBar -->
+          <div class="studio-phone-tools-dock">
+            <div
+              ref="phoneTools"
+              class="studio-phone-tools"
+              role="toolbar"
+              aria-label="Phone tools"
+            >
+              <div class="studio-tool-cluster">
+                <OsPlatformSwitch />
+                <span class="studio-tool-sep" aria-hidden="true" />
+
+                <!-- The app's language sits between platform and text size; one language shows none. -->
+                <template v-if="studio.locales.length > 1">
+                  <div class="studio-tool-group">
+                    <AppLanguageSwitch />
+                  </div>
+                  <span class="studio-tool-sep" aria-hidden="true" />
+                </template>
+                <template v-if="hasTextSizes">
+                  <div class="studio-tool-group">
+                    <AppTextSizeSwitch />
+                  </div>
+                  <span class="studio-tool-sep" aria-hidden="true" />
+                </template>
+
+                <div class="studio-tool-group">
+                  <UiTooltip text="Previous step">
+                    <UiIconButton
+                      icon="previous-step"
+                      label="Previous step"
+                      size="sm"
+                      :disabled="!studio.canPreviousStep.value"
+                      @click="studio.previousStep()"
+                    />
+                  </UiTooltip>
+
+                  <UiTooltip text="Refresh page">
+                    <UiIconButton
+                      icon="refresh"
+                      label="Refresh page"
+                      size="sm"
+                      @click="handleRefreshApp"
+                    />
+                  </UiTooltip>
+
+                  <UiTooltip text="Home (Run from start)">
+                    <UiIconButton
+                      icon="home"
+                      label="Home"
+                      size="sm"
+                      @click="handleRunFromStart"
+                    />
+                  </UiTooltip>
+                </div>
+              </div>
+
+              <!-- Flexible split: phone controls left, page and size tools right. -->
+              <div class="studio-tool-cluster studio-tool-cluster--right">
+                <div class="studio-tool-group">
+                  <UiTooltip text="Copy page ID">
+                    <UiIconButton
+                      icon="copy"
+                      label="Copy page ID"
+                      size="sm"
+                      :disabled="!studio.pageReference.value"
+                      @click="void handleCopyPageId()"
+                    />
+                  </UiTooltip>
+
+                  <UiTooltip text="Clear cache">
+                    <UiIconButton
+                      icon="clear-cache"
+                      label="Clear cache"
+                      size="sm"
+                      @click="openCacheDialog"
+                    />
+                  </UiTooltip>
+                </div>
+
+                <span class="studio-tool-sep" aria-hidden="true" />
+
+                <div class="studio-tool-group studio-tool-group--device">
+                  <DeviceSizePicker />
+                  <PreviewSizingControls />
+                  <span
+                    class="studio-scale-pill"
+                    title="Current preview zoom"
+                    >{{ scalePercent }}</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-stage-canvas">
+            <!-- Concise route status bar -->
+            <div class="studio-stage-head">
+              <div class="studio-directory">
+                <span class="studio-directory-title">{{
+                  studio.studioRouteTitle.value
+                }}</span>
+                <span class="studio-directory-route"
+                  >#{{ studio.route.value }}</span
+                >
+
+                <UiBadge
+                  v-if="studio.os.surface.value === 'home'"
+                  tone="accent"
+                >
+                  {{
+                    studio.os.platform.value === "ios"
+                      ? "iOS Home Screen"
+                      : "Android Home Screen"
+                  }}
+                </UiBadge>
+                <UiBadge
+                  v-else-if="studio.os.surface.value === 'settings'"
+                  tone="accent"
+                >
+                  {{
+                    studio.os.platform.value === "ios"
+                      ? "iOS Settings"
+                      : "Android Settings"
+                  }}
+                </UiBadge>
+                <UiBadge
+                  v-else-if="studio.os.surface.value === 'switcher'"
+                  tone="accent"
+                >
+                  {{
+                    studio.os.platform.value === "ios"
+                      ? "iOS App Switcher"
+                      : "Android Recents"
+                  }}
+                </UiBadge>
+                <UiBadge v-if="studio.os.isOffline.value" tone="warning"
+                  >OS Offline</UiBadge
+                >
+
+                <!-- Two page tags only, in a project (owner, 2026-12-10): Modified, a Master page the project
+                   changed; Custom design, a page the project made. An untouched page, and Master's own
+                   version while "Show original" is on, carry no tag. -->
+                <UiBadge v-if="isProjectNewRoute" tone="accent"
+                  >Custom design</UiBadge
+                >
+                <UiBadge
+                  v-else-if="
+                    isProjectRedesignedRoute && !studio.originalOnly.value
+                  "
+                  tone="note"
+                >
+                  Modified
+                </UiBadge>
+                <UiBadge v-if="activeStateLabel" tone="warning">
+                  State: {{ activeStateLabel }}
+                </UiBadge>
+
+                <div class="studio-directory-actions">
+                  <UiButton
+                    v-if="activeStateLabel"
+                    size="sm"
+                    variant="ghost"
+                    @click="studio.choosePage('ready')"
+                  >
+                    Reset state
+                  </UiButton>
+                  <UiSwitch
+                    v-if="consoleHidden"
+                    v-model="consoleOn"
+                    label="Console"
+                    class="studio-console-inline"
+                  />
+                </div>
+              </div>
+
+              <UiNotice v-if="projects.saveFailed.value" tone="warning">
+                <div class="ui-row ui-row--between ui-row--wrap">
+                  <span
+                    >Couldn't save your test setup. Refresh to carry on.</span
+                  >
+                  <UiButton size="sm" @click="reloadPage">Refresh</UiButton>
+                </div>
+              </UiNotice>
+
+              <UiNotice v-if="studio.storageNotice.value" tone="warning">
+                <div class="ui-row ui-row--between ui-row--wrap">
+                  <span
+                    >Browser storage issue:
+                    {{ studio.storageNotice.value.message }}</span
+                  >
+                  <div class="ui-row">
+                    <UiButton size="sm" @click="downloadStorageExport"
+                      >Export JSON</UiButton
+                    >
+                    <UiButton
+                      size="sm"
+                      variant="ghost"
+                      @click="studio.storageNotice.value = null"
+                    >
+                      Dismiss
+                    </UiButton>
+                  </div>
+                </div>
+              </UiNotice>
+
+              <UiNotice v-if="studio.designNotice.value" tone="warning">
+                {{ studio.designNotice.value }}
+              </UiNotice>
+            </div>
+
+            <!-- Two-column body: Phone fits exact remaining height; Test column fills all remaining width -->
+            <div
+              ref="stageGridRef"
+              class="studio-stage-grid"
+              :class="{
+                'studio-stage-grid--solo': !consoleShown,
+                'studio-stage-grid--aside': consoleAside,
+              }"
+              :style="{
+                paddingRight: opticalPad > 0 ? opticalPad + 'px' : undefined,
+                paddingLeft: opticalPad < 0 ? -opticalPad + 'px' : undefined,
+              }"
+            >
+              <div
+                class="studio-phone-column"
+                :class="{
+                  'studio-phone-column--scroll':
+                    studio.previewScaleMode.value !== 'fit',
+                }"
+              >
+                <div
+                  class="studio-phone-stage-row"
+                  :class="{
+                    'studio-phone-stage-row--compare':
+                      studio.compareShown.value,
+                  }"
+                >
+                  <div
+                    v-if="studio.compareShown.value"
+                    class="studio-compare-phone"
+                  >
+                    <span class="studio-compare-label">Master</span>
+                    <FollowingPhone />
+                  </div>
+                  <div
+                    v-if="!studio.compareShown.value"
+                    class="studio-pageid-gutter"
+                    aria-label="Page ID"
+                  >
+                    <span
+                      v-if="studio.pageReference.value"
+                      class="studio-pageid-vertical"
+                    >
+                      PAGE ID: {{ studio.pageReference.value }}
+                    </span>
+                  </div>
+                  <div
+                    v-if="studio.compareShown.value"
+                    class="studio-compare-phone"
+                  >
+                    <span class="studio-compare-label">{{
+                      studio.projectName.value
+                    }}</span>
+                    <DevicePreview />
+                  </div>
+                  <DevicePreview v-else />
+                  <!-- Two phones: the page ID stands to the right of the project's phone, close to it,
+                     so the phones sit together (owner, 2026-12-11). -->
+                  <div
+                    v-if="studio.compareShown.value"
+                    class="studio-pageid-gutter studio-pageid-gutter--after"
+                    aria-label="Page ID"
+                  >
+                    <span
+                      v-if="studio.pageReference.value"
+                      class="studio-pageid-vertical"
+                    >
+                      PAGE ID: {{ studio.pageReference.value }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <ScenarioBranchConnectors
+                v-if="consoleShown && testTab === 'journey'"
+                :stage-el="stageGridRef"
+              />
+
+              <div v-if="consoleAside" class="studio-console-aside" role="note">
+                Not enough space to show the console
+              </div>
+
+              <JourneyStateConsole
+                v-if="consoleShown"
+                v-model:tab="testTab"
+                @open-settings="settingsOpen = true"
+              >
+                <template #tabs-end
+                  ><UiSwitch v-model="consoleOn" label="Console"
+                /></template>
+              </JourneyStateConsole>
+            </div>
+          </div>
+        </main>
+
+        <button
+          ref="rightRailRef"
+          type="button"
+          class="studio-rail studio-rail--right"
+          aria-label="Open Settings"
+          :aria-expanded="settingsOpen"
+          @click="settingsOpen = true"
+        >
+          <span class="studio-rail-icon">
+            <UiPanelToggleIcon side="right" direction="expand" />
+          </span>
+          <span class="studio-rail-label">Settings</span>
+        </button>
+
+        <InspectorPanel
+          :open="settingsOpen"
+          @close="closeSettings"
+          @open-cache-dialog="openCacheDialog"
+        />
+      </div>
+
+      <!-- Document views (no side rails; never enter phone history) -->
+      <div v-if="view === 'flows'" class="studio-doc-host">
+        <WorkspaceDocument
+          :name="workspaceDocuments.flows.name"
+          :load="workspaceDocuments.flows.load"
+          @open="handleOpenFromDocument"
+          @close="view = 'app'"
+        />
+      </div>
+
+      <div v-if="view === 'start'" class="studio-doc-host">
+        <StartPage
+          :products="visibleProductPacks"
+          @open-sample="openSampleFromStart"
+        />
+      </div>
+
+      <div v-if="view === 'design-system'" class="studio-doc-host">
+        <WorkspaceDocument
+          :name="workspaceDocuments['design-system'].name"
+          :load="workspaceDocuments['design-system'].load"
+          @open="handleOpenFromDocument"
+          @close="view = 'app'"
+        />
+      </div>
+    </div>
+
+    <!-- Overlays -->
+    <CacheResetDialog
+      :open="cacheDialogOpen"
+      @close="closeCacheDialog"
+      @confirm="handleCacheConfirm"
+    />
+
+    <ScreenFinder
+      :open="finderOpen"
+      @close="finderOpen = false"
+      @select="handleFinderSelect"
+    />
+
+    <div
+      v-if="studio.studioToast.value"
+      :key="studio.studioToast.value.id"
+      class="studio-toast"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="studio-toast-text">
+        <strong>{{ studio.studioToast.value.title }}</strong>
+        <span
+          v-if="studio.studioToast.value.detail"
+          class="studio-toast-detail"
+        >
+          {{ studio.studioToast.value.detail }}
+        </span>
+      </span>
+      <button
+        type="button"
+        class="studio-toast-x"
+        aria-label="Close"
+        @click="studio.dismissStudioToast()"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path :d="studioIcons.close" />
+        </svg>
+      </button>
+      <span class="studio-toast-time" aria-hidden="true">
+        <i
+          :style="{
+            animationDuration: `${studio.studioToast.value.duration}ms`,
+          }"
+        />
+      </span>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "B116",
+      "entryCode": 1,
+      "route": "book",
+      "flow": "root",
+      "file": "samples/meridian-v2/app/pages/BookPage.vue"
+    },
+    {
+      "id": "1C1E",
+      "entryCode": 2,
+      "route": "trips",
+      "flow": "root",
+      "file": "samples/meridian-v2/app/pages/TripsPage.vue"
+    },
+    {
+      "id": "3D2A",
+      "entryCode": 3,
+      "route": "scan",
+      "flow": "root",
+      "file": "samples/meridian-v2/app/pages/ScanPage.vue"
+    },
+    {
+      "id": "D76F",
+      "entryCode": 4,
+      "route": "profile",
+      "flow": "root",
+      "file": "samples/meridian-v2/app/pages/ProfilePage.vue"
+    },
+    {
+      "id": "21F7",
+      "entryCode": 5,
+      "route": "flight-results",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/FlightResultsPage.vue"
+    },
+    {
+      "id": "E9C8",
+      "entryCode": 6,
+      "route": "seat-select",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/SeatSelectPage.vue"
+    },
+    {
+      "id": "E6BC",
+      "entryCode": 7,
+      "route": "confirm-booking",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/ConfirmBookingPage.vue"
+    },
+    {
+      "id": "E675",
+      "entryCode": 8,
+      "route": "booking-confirmed",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/BookingConfirmedPage.vue"
+    },
+    {
+      "id": "AE9F",
+      "entryCode": 9,
+      "route": "flight-detail",
+      "flow": "checkin",
+      "file": "samples/meridian-v2/app/pages/FlightDetailPage.vue"
+    },
+    {
+      "id": "1E47",
+      "entryCode": 10,
+      "route": "checkin-confirm",
+      "flow": "checkin",
+      "file": "samples/meridian-v2/app/pages/CheckinConfirmPage.vue"
+    },
+    {
+      "id": "B586",
+      "entryCode": 11,
+      "route": "boarding-pass",
+      "flow": "checkin",
+      "file": "samples/meridian-v2/app/pages/BoardingPassPage.vue"
+    },
+    {
+      "id": "C9BE",
+      "entryCode": 12,
+      "route": "boarded-confirmed",
+      "flow": "checkin",
+      "file": "samples/meridian-v2/app/pages/BoardedConfirmedPage.vue"
+    },
+    {
+      "id": "BE72",
+      "entryCode": 13,
+      "route": "scan-result",
+      "flow": "scanner",
+      "file": "samples/meridian-v2/app/pages/ScanResultPage.vue"
+    },
+    {
+      "id": "3C80",
+      "entryCode": 14,
+      "route": "passes",
+      "flow": "root",
+      "file": "samples/meridian-v2/app/pages/PassesPage.vue"
+    },
+    {
+      "id": "58F5",
+      "entryCode": 15,
+      "route": "return-results",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/ReturnResultsPage.vue"
+    },
+    {
+      "id": "6109",
+      "entryCode": 16,
+      "route": "passenger-details",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/PassengerDetailsPage.vue"
+    },
+    {
+      "id": "58D3",
+      "entryCode": 17,
+      "route": "trip-extras",
+      "flow": "booking",
+      "file": "samples/meridian-v2/app/pages/ExtrasPage.vue"
+    },
+    {
+      "id": "E0A2",
+      "entryCode": 18,
+      "route": "pass-view",
+      "flow": "checkin",
+      "file": "samples/meridian-v2/app/pages/PassViewPage.vue"
+    }
+  ]
+}

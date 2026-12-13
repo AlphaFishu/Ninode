@@ -1,0 +1,21 @@
+@scope (.saas-ui) to (.app-ui) {
+  /* The page and its scroll area. The area is the size the bento measures against
+     (100cqh = its height), so the page fits one window. */
+  .start-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--studio-background);
+  }
+
+  .start-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    container-type: size;
+    background: var(--studio-background);
+  }
+}

@@ -1,0 +1,185 @@
+@scope (.saas-ui) to (.app-ui) {
+  .device-canvas {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex: none;
+  }
+
+  .device-stage-box {
+    position: relative;
+  }
+
+  /* The phone's body, drawn in plain CSS (no device artwork): a metal band that catches the
+     light, a black glass border inside it, then the display. The display keeps its size; the
+     body reaches BODY_INSET past it on every side (previewScale.ts), and its corners follow the
+     display's own roundness, set per device as --device-radius. The iPhone SE's body reaches
+     further above and below (--device-inset-y) and has its own corner (--device-body-radius). */
+  .device-frame {
+    --device-band: 3px;
+    --device-body-radius: calc(var(--device-radius, 47px) + var(--device-inset-x, 12px));
+    position: relative;
+    padding: var(--device-inset-y, 12px) var(--device-inset-x, 12px);
+    border-radius: var(--device-body-radius);
+    background: linear-gradient(
+      145deg,
+      #9a9ca3 0%,
+      #33343a 14%,
+      #55575e 44%,
+      #1b1c1f 76%,
+      #7d7f87 100%
+    );
+    box-shadow: var(--studio-shadow-phone);
+    transform-origin: top left;
+  }
+
+  /* Android bodies are a flatter, darker aluminium. */
+  .device-frame--android {
+    background: linear-gradient(145deg, #6a6c72 0%, #26272b 18%, #3b3c41 48%, #161719 78%, #55575d 100%);
+  }
+
+  /* Google Pixel 9 / 10: flat aluminium sides seen edge-on as an even, matte band (no polished
+     highlight), a slightly wider band, and the body's corners concentric with the screen's. */
+  .device-frame--pixel {
+    --device-band: 4px;
+    background: linear-gradient(90deg, #4a4b50 0%, #303135 6%, #2b2c30 50%, #303135 94%, #4a4b50 100%);
+  }
+
+  /* The black glass border, inside the band. */
+  .device-frame::before {
+    content: "";
+    position: absolute;
+    inset: var(--device-band);
+    border-radius: calc(var(--device-body-radius) - var(--device-band));
+    background: #050506;
+    box-shadow:
+      0 0 0 0.5px #000000,
+      inset 0 0 0 1px rgb(255 255 255 / 6%);
+    pointer-events: none;
+  }
+
+  /* Display border: a black ring drawn over the glass/screen seam, overlapping the screen by 2px.
+     At the phone's fractional zoom the rounded screen clip antialiases its edge and the content's
+     own fills (white surfaces, photos) bled through as a 1px light line; covering the seam ends it
+     whatever the cause. Real displays have this black border too. */
+  .device-frame::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--device-inset-y, 12px) - 2px) calc(var(--device-inset-x, 12px) - 2px);
+    z-index: 1;
+    border: 4px solid #000000;
+    border-radius: calc(var(--device-radius, 47px) + 2px);
+    pointer-events: none;
+  }
+
+  /* iPhone SE (3rd generation), from Apple's head-on picture: a 10 mm body corner (65pt), the
+     earpiece slot 11.6 mm wide and 8.9 mm down (74pt, 57pt), the front camera 11.6 mm left of
+     it, the home button 10.5 mm across (67pt) with its centre 8.1 mm below the display (52pt). */
+  .device-frame--home-button {
+    --device-body-radius: 65px;
+  }
+  .device-earpiece,
+  .device-front-camera,
+  .device-home-button {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+  }
+  .device-earpiece {
+    top: 54px;
+    width: 74px;
+    height: 6px;
+    margin-left: -37px;
+    border-radius: 3px;
+    background: #16171a;
+    box-shadow: inset 0 1px 1px rgb(0 0 0 / 80%);
+  }
+  .device-front-camera {
+    top: 52px;
+    width: 10px;
+    height: 10px;
+    margin-left: -79px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 38%, #2a3550 0 1.5px, #0b0d12 2.5px, #050506 100%);
+    box-shadow: 0 0 0 1px #17181b;
+  }
+  .device-home-button {
+    bottom: calc(var(--device-inset-y, 110px) - 52px - 33.5px);
+    width: 67px;
+    height: 67px;
+    margin-left: -33.5px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    /* Flat sapphire with a thin ring, as on the black SE. */
+    background: radial-gradient(circle, #0a0a0c 0 31px, #34353a 31.5px 32.6px, #0a0a0c 33px);
+    cursor: pointer;
+  }
+  .device-home-button:active {
+    background: radial-gradient(circle, #151518 0 31px, #44454b 31.5px 32.6px, #0a0a0c 33px);
+  }
+  .device-home-button:focus-visible {
+    outline: 2px solid var(--studio-accent, #3b82f6);
+    outline-offset: 2px;
+  }
+
+  /* Side buttons: slim bars standing just proud of the band. Placed by height, so they sit
+     right on every device size. */
+  .device-button {
+    position: absolute;
+    z-index: -1;
+    width: 4px;
+    background: linear-gradient(180deg, #8b8d94 0%, #2c2d31 14%, #2c2d31 86%, #5c5e65 100%);
+  }
+  .device-button--left {
+    left: -2.5px;
+    border-radius: 2px 0 0 2px;
+  }
+  .device-button--right {
+    right: -2.5px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* clip, not hidden: the browser must never scroll the phone screen to reveal a focused field. */
+  .device-viewport {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--device-radius, 47px);
+    /* Black like a real display edge: the rounded clip blends this colour into the corner pixels,
+       so white here showed as a 1px light rim wherever the screen is dark (scrim, dark status bar). */
+    background: #000000;
+    isolation: isolate;
+    contain: layout paint;
+  }
+
+  .device-os-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    border-radius: var(--device-radius, 47px);
+    overflow: hidden;
+  }
+
+  .device-os-status-layer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 55;
+    pointer-events: none;
+  }
+
+  .device-os-home-layer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 55;
+    pointer-events: none;
+  }
+  /* An iPhone shows no home bar on its home screen. Unseen, not gone: the drag up still works. */
+  .device-os-home-layer--unseen {
+    opacity: 0;
+  }
+}

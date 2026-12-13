@@ -1,0 +1,93 @@
+/* Meridian Air Design System — strictly scoped to .app-ui[data-ds="meridian-v2-ui"].
+ * Single source of truth: every colour, type role, space, radius, shadow and size comes from
+ * --app-* contract properties generated from foundations.json. */
+
+.app-ui[data-ds="meridian-v2-ui"] {
+  color: var(--app-color-text);
+  background: var(--app-color-surface-page);
+  font: var(--app-font-body);
+  letter-spacing: var(--app-tracking-body);
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+
+.app-ui[data-ds="meridian-v2-ui"] *,
+.app-ui[data-ds="meridian-v2-ui"] *::before,
+.app-ui[data-ds="meridian-v2-ui"] *::after {
+  box-sizing: border-box;
+}
+
+:where(.app-ui[data-ds="meridian-v2-ui"]) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(.app-ui[data-ds="meridian-v2-ui"]) :where(button) {
+  cursor: pointer;
+}
+
+:where(.app-ui[data-ds="meridian-v2-ui"]) :where(button:disabled) {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Text starts without browser margins, but this reset carries no weight: a screen that gives a
+   heading or paragraph its own spacing keeps it. (As a normal rule the reset outranked every
+   screen's class and silently deleted that spacing; owner noticed, 2026-12-08.) */
+:where(.app-ui[data-ds="meridian-v2-ui"]) :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+/* Every bar the platform pins to the bottom of a screen: a small shadow onto what scrolls under it. */
+.app-ui[data-ds="meridian-v2-ui"] .app-bottom-bar {
+  box-shadow: var(--app-shadow-bar);
+}
+
+.app-ui[data-ds="meridian-v2-ui"] .mv-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-ui[data-ds="meridian-v2-ui"] .mv-spin {
+  animation: mv-spin 0.8s linear infinite;
+}
+
+@keyframes mv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mv-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes mv-scan-line {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(184px);
+    opacity: 1;
+  }
+}
+
+@keyframes mv-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.84);
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "meridian-booking",
+      "title": "Flight Search, Seat Selection & Ticketing",
+      "record": "samples/meridian-v2/knowledge/app/sources/features/booking.md",
+      "codePaths": [
+        "samples/meridian-v2/app/pages/BookPage.vue",
+        "samples/meridian-v2/app/pages/FlightResultsPage.vue",
+        "samples/meridian-v2/app/pages/SeatSelectPage.vue",
+        "samples/meridian-v2/app/pages/ConfirmBookingPage.vue",
+        "samples/meridian-v2/app/pages/BookingConfirmedPage.vue"
+      ]
+    },
+    {
+      "id": "meridian-checkin-c2b",
+      "title": "Trips, Online Check-in & C→B Gate Boarding Pass Scan",
+      "record": "samples/meridian-v2/knowledge/app/sources/features/checkin-c2b.md",
+      "codePaths": [
+        "samples/meridian-v2/app/pages/TripsPage.vue",
+        "samples/meridian-v2/app/pages/FlightDetailPage.vue",
+        "samples/meridian-v2/app/pages/CheckinConfirmPage.vue",
+        "samples/meridian-v2/app/pages/BoardingPassPage.vue",
+        "samples/meridian-v2/app/pages/BoardedConfirmedPage.vue"
+      ]
+    },
+    {
+      "id": "meridian-scanner-b2c",
+      "title": "B→C Airport Kiosk & Counter QR Camera Scanner",
+      "record": "samples/meridian-v2/knowledge/app/sources/features/scanner-b2c.md",
+      "codePaths": [
+        "samples/meridian-v2/app/pages/ScanPage.vue",
+        "samples/meridian-v2/app/pages/ScanResultPage.vue",
+        "samples/meridian-v2/app/pages/ProfilePage.vue"
+      ]
+    }
+  ]
+}

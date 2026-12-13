@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "MR-D1",
+      "features": ["meridian-booking"],
+      "question": "How should flight booking checkout behave across instant issue, queued hold, and decline outcomes?",
+      "verdict": "Confirm & Pay runs studio.runOperation under scope 'booking': happy path issues a check-in-ready booking with PNR and earns miles; pending queues a resolvable hold in Trips; declined/timeout show inline recovery without mutating bookings.",
+      "basis": "local-decision",
+      "record": "samples/meridian-v2/knowledge/app/sources/features/booking.md",
+      "codePaths": [
+        "samples/meridian-v2/app/pages/ConfirmBookingPage.vue",
+        "samples/meridian-v2/app/pages/BookingConfirmedPage.vue"
+      ],
+      "sources": [
+        { "kind": "code", "id": "samples/meridian-v2/app/pages/ConfirmBookingPage.vue", "observedAt": "2026-12-08" }
+      ]
+    },
+    {
+      "id": "MR-D2",
+      "features": ["meridian-checkin-c2b"],
+      "question": "How does the passenger progress past the mobile boarding pass (C→B scan)?",
+      "verdict": "BoardingPassPage intentionally exposes no tap-to-board control on the phone; progression to BoardedConfirmedPage, live bag-drop linking, cabin upgrade, or wrong-gate alert fires strictly from 1 Journey external gate/counter scanner events.",
+      "basis": "local-decision",
+      "record": "samples/meridian-v2/knowledge/app/sources/features/checkin-c2b.md",
+      "codePaths": [
+        "samples/meridian-v2/app/pages/BoardingPassPage.vue",
+        "samples/meridian-v2/app/pages/BoardedConfirmedPage.vue",
+        "samples/meridian-v2/app/scenarios.ts"
+      ],
+      "sources": [
+        { "kind": "code", "id": "samples/meridian-v2/app/pages/BoardingPassPage.vue", "observedAt": "2026-12-08" }
+      ]
+    },
+    {
+      "id": "MR-D3",
+      "features": ["meridian-scanner-b2c"],
+      "question": "How does the phone camera QR scanner (B→C scan) handle permissions and scan outcomes?",
+      "verdict": "ScanPage uses studio.os Camera permissions and exposes no manual tap-to-scan button in the viewfinder; counter booking import, bag-drop tag sync, lounge unlock, and expired-QR errors fire strictly from 1 Journey external QR decode events.",
+      "basis": "local-decision",
+      "record": "samples/meridian-v2/knowledge/app/sources/features/scanner-b2c.md",
+      "codePaths": [
+        "samples/meridian-v2/app/pages/ScanPage.vue",
+        "samples/meridian-v2/app/pages/ScanResultPage.vue",
+        "samples/meridian-v2/app/scenarios.ts"
+      ],
+      "sources": [
+        { "kind": "code", "id": "samples/meridian-v2/app/pages/ScanPage.vue", "observedAt": "2026-12-08" }
+      ]
+    }
+  ]
+}

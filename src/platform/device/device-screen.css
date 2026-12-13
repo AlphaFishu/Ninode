@@ -1,0 +1,117 @@
+/* The layout of the app's screen inside a phone: shared by the phone you use (DevicePreview.vue)
+   and Master's phone beside it when comparing (FollowingPhone.vue). Both load it as scoped styles
+   (<style scoped src>), so it ranks exactly as it did inside DevicePreview. */
+
+.device-surface {
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  /* padding-bottom is the keyboard inset: same duration and curve as the keyboard's slide. */
+  transition:
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    border-radius 200ms ease,
+    padding-bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.device-inert-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.device-screen-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.device-screen-layer {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--app-page-fill, #ffffff);
+  transition: padding-bottom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform, opacity;
+}
+
+.device-status-cap {
+  flex: none;
+  z-index: 20;
+  margin-bottom: -1px;
+  padding-bottom: 1px;
+}
+
+.device-pushed-top {
+  flex: none;
+  z-index: 20;
+}
+
+.device-base-layer {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.device-scroll-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.device-scroll-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* A page always fills the screen, so its own layout can push content down (chat threads, empty states). */
+.device-page-slot {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.device-page-slot > :only-child {
+  flex: 1 0 auto;
+}
+
+.device-page-bottom {
+  flex: none;
+  z-index: 20;
+}
+/* With a bottom bar the page ends at the bar: the bar, not the scroll padding, owns the safe area. */
+.device-screen-layer:has(> .device-page-bottom > *) > .device-scroll-viewport {
+  padding-bottom: 0 !important;
+}
+
+.device-bottom-chrome {
+  flex: none;
+  z-index: 20;
+}
+
+.device-sheet-host {
+  position: absolute;
+  /* Sheets rise with the keyboard: their area ends at its top edge. */
+  inset: 0 0 var(--app-keyboard-inset, 0px) 0;
+  z-index: 35;
+  pointer-events: none;
+}

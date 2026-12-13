@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "flows": [
+    {
+      "id": "home-b",
+      "title": "Home B: search first",
+      "start": {
+        "startingData": "first-time",
+        "conditions": {
+          "home": "non-boarding"
+        }
+      },
+      "screens": [
+        {
+          "id": "home",
+          "route": "book",
+          "title": "Home B"
+        },
+        {
+          "id": "results",
+          "route": "flight-results",
+          "title": "Select flight"
+        },
+        {
+          "id": "detail",
+          "route": "flight-detail",
+          "title": "Flight details"
+        }
+      ],
+      "links": [
+        {
+          "from": "home",
+          "to": "results"
+        },
+        {
+          "from": "home",
+          "to": "detail"
+        }
+      ]
+    },
+    {
+      "id": "home-b-today",
+      "title": "Home B: boarding, flight today",
+      "start": {
+        "startingData": "frequent-flyer",
+        "conditions": {
+          "home": "happy"
+        }
+      },
+      "screens": [
+        {
+          "id": "home",
+          "route": "book",
+          "title": "Home B: flight today"
+        },
+        {
+          "id": "checkin",
+          "route": "checkin-confirm",
+          "title": "Check in"
+        },
+        {
+          "id": "pass",
+          "route": "boarding-pass",
+          "title": "Boarding pass"
+        }
+      ],
+      "links": [
+        {
+          "from": "home",
+          "to": "checkin"
+        },
+        {
+          "from": "checkin",
+          "to": "pass"
+        }
+      ]
+    },
+    {
+      "id": "home-b-two-flights",
+      "title": "Home B: two flights today",
+      "start": {
+        "startingData": "connecting-today",
+        "conditions": {
+          "home": "happy"
+        }
+      },
+      "screens": [
+        {
+          "id": "home",
+          "route": "book",
+          "title": "Home B: two flights today"
+        },
+        {
+          "id": "checkin",
+          "route": "checkin-confirm",
+          "title": "Check in for both"
+        },
+        {
+          "id": "pass",
+          "route": "boarding-pass",
+          "title": "Boarding passes"
+        }
+      ],
+      "links": [
+        {
+          "from": "home",
+          "to": "checkin"
+        },
+        {
+          "from": "checkin",
+          "to": "pass"
+        }
+      ]
+    }
+  ]
+}

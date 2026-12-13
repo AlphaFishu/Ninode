@@ -1,0 +1,432 @@
+/*
+ * The booking flow's rules. Every booking page (travellers, seats, extras, review) is built from
+ * the parts in this folder and nothing of its own, so the flow reads as one product
+ * (owner, 2026-12-09: the pages had been fixed one note at a time and no longer matched).
+ * Only inside Meridian v2.
+ *
+ * FRAME
+ *   Page      plain white, the app's 16 screen margin. No warm page colour, no card shadows.
+ *   Header    one pinned block (BookingHeader): the top bar names the step and carries the trip
+ *             under it; the steps sit directly below, attached, and one hairline closes the block.
+ *   Bottom    one pinned bar (BookingBar), with the small shadow every pinned bar has: the price
+ *             and the word "total" on the left, one button on the right that names the next
+ *             step. Nothing else lives in the bar.
+ *
+ * CONTENT
+ *   Section   a heading in ink with an optional quiet note at its right, then one outlined card.
+ *   Row       one shape everywhere: an icon in a tile, a title with a line or two under it, and
+ *             one control or value at the right. Rows are parted by a hairline that starts at the
+ *             text, not at the card's edge.
+ *   Facts     a small label over its value, side by side (as on Home's flight strip).
+ *
+ * COLOUR (two tones, one job each; owner picked "midnight & champagne", 2026-12-09)
+ *   Ink        text, prices, "Included" where it stands for a price, Non-stop, the one main button.
+ *   Midnight   yours (select): a chosen seat, a radio, a switch that is on, the tick beside what
+ *              the fare includes, the airline's mark on a flight, the line under the chosen day.
+ *   Champagne  what costs more or is worth noticing: seats with more legroom, the Lowest fare tag;
+ *              and the fill of a chosen pill and of a chosen row's tile. Its edge is a deeper
+ *              champagne and what sits on it is champagne-ink. Never a midnight or ink edge or
+ *              icon on champagne: yellow and black do not go together.
+ *   Grey       everything that is only there to be read, tiles included.
+ *   No green and nothing bright in the flow. A row shows colour at its right edge, plus its tile
+ *   once chosen; nowhere else.
+ *
+ * SHAPE
+ *   Anything pressed is fully round: buttons, pills, chips, tiles, radios, steppers.
+ *   Anything that holds content is the app's card. Nothing sits between the two.
+ *
+ * TEXT ACTIONS  ink, semibold, a fine line under them (Change, Edit, Details).
+ */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  background: var(--app-color-surface);
+}
+
+/* ---- Header: pinned under the status area; the page draws it, so the trip can sit in the bar. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-head {
+  position: sticky;
+  top: calc(var(--app-safe-top) * -1);
+  z-index: 6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: calc(var(--app-safe-top) * -1);
+  padding-top: var(--app-safe-top);
+  border-bottom: 1px solid var(--app-color-border-subtle);
+  background: var(--app-color-surface);
+}
+
+/* The steps: four names on one track across the full width. The track is ink up to where you are. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: var(--app-space-4) var(--app-screen-margin) var(--app-space-12);
+  list-style: none;
+  font: var(--app-font-subhead);
+  color: var(--app-color-text-tertiary);
+  white-space: nowrap;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-4);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li + li {
+  flex: 1;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li + li::before {
+  content: "";
+  flex: 1;
+  min-width: var(--app-space-8);
+  height: 1px;
+  margin: 0 var(--app-space-8);
+  background: var(--app-color-background-neutral-strong);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li.mvb-done,
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li.mvb-on {
+  color: var(--app-color-text);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li.mvb-done::before,
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li.mvb-on::before {
+  background: var(--app-color-background-neutral-bold);
+}
+/* Where you are is set clearly heavier than the rest (owner, 2026-12-09, against a leading travel site's trail). */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li.mvb-on {
+  font-weight: 700;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-steps li svg {
+  color: var(--app-color-text);
+}
+
+/* ---- Body */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--app-section-gap);
+  padding: var(--app-space-20) var(--app-screen-margin) var(--app-space-32);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-space-8);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-sec > h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--app-space-12);
+  padding: 0 var(--app-space-4);
+  font: var(--app-font-title-3);
+  letter-spacing: var(--app-tracking-title-3);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-sec > h2 small {
+  font: var(--app-font-caption);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--app-color-text-secondary);
+}
+/* A section that can still be changed says so beside its heading, on the heading's own line. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-sec > h2 .mvb-link {
+  align-self: baseline;
+  margin: calc(var(--app-space-8) * -1) 0;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: var(--app-radius-card);
+  background: var(--app-color-surface);
+}
+
+/* ---- Row: icon tile, copy, one thing at the right */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-12);
+  width: 100%;
+  min-height: var(--app-size-control-lg);
+  padding: var(--app-space-12) var(--app-space-16);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--app-color-text);
+}
+/* The hairline between two rows starts where the text starts. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-row + .mvb-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--app-space-16);
+  left: calc(var(--app-space-16) + var(--app-size-control-sm) + var(--app-space-12));
+  height: 1px;
+  background: var(--app-color-border-subtle);
+}
+.app-ui[data-ds="meridian-v2-ui"] button.mvb-row:active {
+  background: var(--app-color-surface-sunken);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-size-control-sm);
+  height: var(--app-size-control-sm);
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-surface-sunken);
+  font: var(--app-font-caption);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--app-color-text);
+  transition:
+    background var(--app-duration-base) var(--app-ease-standard),
+    color var(--app-duration-base) var(--app-ease-standard);
+}
+/* A tile is grey until the traveller chooses its row. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-ico.mvb-on {
+  background: var(--app-color-background-highlight);
+  color: var(--app-color-text-highlight);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-copy {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-copy strong {
+  font: var(--app-font-body);
+  font-weight: 500;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-copy small {
+  font: var(--app-font-caption);
+  color: var(--app-color-text-secondary);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-copy small b {
+  font-weight: 600;
+  color: var(--app-color-text);
+}
+/* Confirmed: a midnight tick in front of grey words. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-copy small.mvb-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-4);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-copy small.mvb-ok svg {
+  color: var(--app-color-text-selected);
+}
+/* At the right of a row: a price in ink, or the midnight tick of something the fare includes. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-end {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-4);
+  font: var(--app-font-subhead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-color-text);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-end.mvb-in {
+  color: var(--app-color-text-selected);
+}
+
+/* ---- Controls at the right of a row */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-radio {
+  flex: none;
+  width: var(--app-space-20);
+  height: var(--app-space-20);
+  border: 1.5px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-surface);
+  transition: border var(--app-duration-fast) var(--app-ease-standard);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-radio.mvb-on {
+  border: 6px solid var(--app-color-border-selected);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: 46px;
+  height: 28px;
+  padding: var(--app-space-2);
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-background-neutral-strong);
+  transition: background var(--app-duration-base) var(--app-ease-standard);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-switch i {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-surface);
+  box-shadow: var(--app-shadow-floating);
+  transition: transform var(--app-duration-base) var(--app-ease-standard);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-switch.mvb-on {
+  background: var(--app-color-background-selected);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-switch.mvb-on i {
+  transform: translateX(18px);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-8);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-size-control-sm);
+  height: var(--app-size-control-sm);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-surface);
+  color: var(--app-color-text);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-stepper button:active:not(:disabled) {
+  background: var(--app-color-surface-sunken);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-stepper span {
+  min-width: var(--app-space-20);
+  text-align: center;
+  font: var(--app-font-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Facts: a small label over its value, side by side */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-facts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--app-space-12);
+  margin: 0;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-facts dt {
+  font: var(--app-font-caption);
+  color: var(--app-color-text-tertiary);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-facts dd {
+  margin: 0;
+  font: var(--app-font-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A line of help, and the one that needs care */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-note {
+  padding: 0 var(--app-space-4);
+  font: var(--app-font-subhead);
+  color: var(--app-color-text-secondary);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-care {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-8);
+  padding: 0 var(--app-space-4);
+  font: var(--app-font-subhead);
+  color: var(--app-color-text-secondary);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-care svg {
+  flex: none;
+  margin-top: var(--app-space-2);
+  color: var(--app-color-text);
+}
+
+/* ---- A text action: ink, semibold, a fine line under it */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-link {
+  flex: none;
+  align-self: center;
+  padding: var(--app-space-8) 0 var(--app-space-8) var(--app-space-8);
+  border: 0;
+  background: transparent;
+  font: var(--app-font-subhead);
+  font-weight: 600;
+  color: var(--app-color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-link:active {
+  color: var(--app-color-text-secondary);
+}
+
+/* ---- Bottom bar: the trip total and the way on */
+/* No line of its own on top: every pinned bar gets its small shadow from the design system. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-wrap {
+  position: relative;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-16);
+  padding: var(--app-space-12) var(--app-screen-margin) var(--app-space-8);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-total {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--app-color-text);
+  font-variant-numeric: tabular-nums;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-total small {
+  font: var(--app-font-caption);
+  color: var(--app-color-text-secondary);
+}
+/* The price first, with "total" small after it on the same line. */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--app-space-8);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-total strong {
+  font: var(--app-font-price-lg);
+  letter-spacing: var(--app-tracking-price-lg);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-total.mvb-hint small {
+  font: var(--app-font-subhead);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-bar-total.mvb-hint small b {
+  font: var(--app-font-body-strong);
+  color: var(--app-color-text);
+}
+
+/* ---- The price, line by line (the review page) */
+.app-ui[data-ds="meridian-v2-ui"] .mvb-lines {
+  display: grid;
+  gap: var(--app-space-8);
+  font-variant-numeric: tabular-nums;
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--app-space-12);
+  font: var(--app-font-body);
+  color: var(--app-color-text-secondary);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-line span:last-child {
+  color: var(--app-color-text);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-line.mvb-line-total {
+  align-items: baseline;
+  margin-top: var(--app-space-4);
+  padding-top: var(--app-space-12);
+  border-top: 1px solid var(--app-color-border-subtle);
+  color: var(--app-color-text);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-line-total span:first-child {
+  font: var(--app-font-title-3);
+}
+.app-ui[data-ds="meridian-v2-ui"] .mvb-line-total strong {
+  font: var(--app-font-price);
+  letter-spacing: var(--app-tracking-price);
+}

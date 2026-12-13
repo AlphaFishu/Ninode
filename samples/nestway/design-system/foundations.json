@@ -1,0 +1,166 @@
+{
+  "font": {
+    "text": "\"SF Pro Text\", -apple-system, BlinkMacSystemFont, \"Hiragino Sans\", \"Helvetica Neue\", system-ui, sans-serif",
+    "display": "\"SF Pro Display\", -apple-system, BlinkMacSystemFont, \"Hiragino Sans\", \"Helvetica Neue\", system-ui, sans-serif"
+  },
+  "color": {
+    "surface-page": "#ffffff",
+    "surface": "#ffffff",
+    "surface-sunken": "#F3F6F4",
+    "surface-frosted": "rgb(255 255 255 / 92%)",
+    "background-brand": "#1E4B3E",
+    "background-brand-pressed": "#163A30",
+    "background-brand-subtle": "#EEF2EF",
+    "background-success-subtle": "#ecfdf5",
+    "background-danger-subtle": "#fef2f2",
+    "background-warning-subtle": "#fffbeb",
+    "background-neutral": "#E6ECE9",
+    "text": "#1C2420",
+    "text-secondary": "#3F4A45",
+    "text-tertiary": "#66706B",
+    "text-on-brand": "#ffffff",
+    "text-success": "#008a05",
+    "text-danger": "#c13515",
+    "text-warning": "#b45309",
+    "text-on-brand-subtle": "#163A30",
+    "text-inverse": "#ffffff",
+    "border-subtle": "#E6ECE9",
+    "border-strong": "#A9B3AE",
+    "border-brand-subtle": "color-mix(in srgb, {color.background-brand} 24%, transparent)",
+    "border-success-subtle": "color-mix(in srgb, {color.text-success} 22%, transparent)",
+    "border-danger-subtle": "color-mix(in srgb, {color.text-danger} 26%, transparent)",
+    "border-warning-subtle": "color-mix(in srgb, {color.text-warning} 24%, transparent)",
+    "border": "#D9E0DC",
+    "overlay-loading": "rgb(255 255 255 / 76%)",
+    "overlay": "rgb(0 0 0 / 48%)",
+    "overlay-light": "rgb(255 255 255 / 62%)",
+    "skeleton": "#E6ECE9",
+    "skeleton-highlight": "#F3F6F4"
+  },
+  "type": {
+    "display": {
+      "size": 32,
+      "line": 36,
+      "weight": 700,
+      "tracking": -0.02,
+      "family": "display"
+    },
+    "title-1": {
+      "size": 26,
+      "line": 31,
+      "weight": 700,
+      "tracking": -0.02,
+      "family": "display"
+    },
+    "title-2": {
+      "size": 22,
+      "line": 27,
+      "weight": 600,
+      "tracking": -0.015,
+      "family": "display"
+    },
+    "title-3": {
+      "size": 17,
+      "line": 22,
+      "weight": 600,
+      "tracking": -0.01,
+      "family": "text"
+    },
+    "body": {
+      "size": 15,
+      "line": 21,
+      "weight": 400,
+      "tracking": -0.008,
+      "family": "text"
+    },
+    "body-strong": {
+      "size": 15,
+      "line": 21,
+      "weight": 600,
+      "tracking": -0.008,
+      "family": "text"
+    },
+    "subhead": {
+      "size": 14,
+      "line": 19,
+      "weight": 400,
+      "family": "text"
+    },
+    "label": {
+      "size": 15,
+      "line": 20,
+      "weight": 600,
+      "family": "text"
+    },
+    "caption": {
+      "size": 12,
+      "line": 16,
+      "weight": 500,
+      "family": "text"
+    },
+    "caption-small": {
+      "size": 11,
+      "line": 14,
+      "weight": 500,
+      "family": "text"
+    }
+  },
+  "space": [
+    0,
+    2,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "layout": {
+    "screen-margin": 20,
+    "section-gap": 24,
+    "group-gap": 12,
+    "inline-gap": 8,
+    "card-padding": 16
+  },
+  "radius": {
+    "xs": 10,
+    "sm": 16,
+    "md": 20,
+    "lg": 28,
+    "full": 999,
+    "control": 14,
+    "card": "{radius.sm}",
+    "sheet": 24
+  },
+  "shadow": {
+    "raised": "0 6px 16px rgb(28 36 32 / 10%)",
+    "floating": "0 2px 8px rgb(28 36 32 / 12%)",
+    "search": "0 1px 2px rgb(28 36 32 / 5%), 0 6px 16px rgb(28 36 32 / 7%)",
+    "overlay": "0 -8px 28px rgb(28 36 32 / 16%)"
+  },
+  "duration": {
+    "fast": 140,
+    "base": 200,
+    "slow": 320
+  },
+  "size": {
+    "touch": 44,
+    "control-sm": 36,
+    "control-md": 48,
+    "control-lg": 56,
+    "icon-sm": 16,
+    "icon-md": 20,
+    "icon-lg": 24
+  },
+  "notes": {
+    "font.display": "System sans (SF Pro Display); one family for the whole product, hierarchy by size and weight only. The serif display read as generic AI styling (owner, 2026-12-07).",
+    "color.background-brand": "Deep pine evergreen #1E4B3E (pressed #163A30) anchors primary actions, selected tabs, and map pins; white on evergreen passes 4.5:1 (~9.9:1). Darkened for a quieter, luxury feel (owner, 2026-12-07).",
+    "type": "One family: Display, Title 1 and Title 2 use SF Pro Display, the rest SF Pro Text. No serif, no uppercase kickers (owner, 2026-12-07).",
+    "layout.screen-margin": "20 px side inset across every Farnest mobile screen. Local decision, 2026-12-07.",
+    "radius.control": "14 px control corners, 16 px card corners, and 24 px sheets define Farnest's architectural rounded-rectangle geometry. Local decision, 2026-12-07."
+  }
+}

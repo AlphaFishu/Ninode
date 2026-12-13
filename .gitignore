@@ -1,0 +1,16 @@
+node_modules/
+dist/
+work/
+local/
+.DS_Store
+.env*
+!.env.example
+*.log
+.vite/
+/.ninode/local/
+/projects/
+# An example project ships with its sample; the test setup saved while trying it does not
+/samples/*/projects/*/setup.json
+/samples/*/projects/*/local/
+# The designer's own product profiles, their projects and preferences: theirs, never the studio's repo or a release
+/workspace/

@@ -1,0 +1,74 @@
+{
+  "$comment": "The one-line commands the studio copies for the designer to paste into their AI agent's chat, and the agent's answer. The agent finds the entry by the line's first words (\"starts\"), sends \"reply\" at once with the names filled in ({project}, {source}, {pages}, {link}: the studio address of the project on the running server, {page}: the page named in the line, {scopes}: what a hand-off could cover, from `npm run handoff -- <source> <page> --project <slug> --scopes`, one per line, lettered), and after the designer answers does \"then\". An entry with \"rounds\" sends each round's text when that round is done, with the names and guesses filled in. A line in brackets that starts with \"only if\" is dropped when it does not apply. To change how the agent answers, edit the reply text; do not add rules elsewhere (owner, 2026-12-11).",
+  "import": {
+    "starts": "Import my app and its design system into Ninode Studio",
+    "asked": "Bring the designer's own app and its design system into Ninode Studio as a new Source.",
+    "reply": "Bringing your app in gives you a working copy of it here to try ideas on: its own product profile beside the samples, with its own Master. Your app and your files are never changed. Nothing needs to be ready: we can start small and add the rest later.\n\n1. What do you have so far? Any of these works: a Figma file, a code repository, your live website or app, screenshots, or notes in Confluence. [whatever is easiest to send now]\n2. Is your design system somewhere of its own, like a Figma library or a code package? [not yet: I'll take it from your screens]\n3. Which screens or flow first? [not sure: I'll suggest one from what you send]\n\nJust exploring? Send a few screenshots and I'll show you how they look here before going further. Answer by number and skip any you like. If you're not sure about anything, just ask me.",
+    "rounds": {
+      "look": "{app}'s look is in: its colours, text sizes and corners, taken from {material}. {app} is now in the Product Profile menu, with its own Master.\n\nGuessed: {guesses}.\n\nNext I'll build {screen} so you can see it on the phone.",
+      "first-screen": "{screen} is on the phone, next to your picture.\n\nGuessed: {guesses}.\n\nNext: {next screen}, and the way from {screen} to it. Anything to change first?",
+      "flow": "{next screen} is in, and {action} on {screen} now leads to it. You can walk it on the phone or see it in Flows.\n\nGuessed: {guesses}. Screens your pictures didn't show say \"not brought in yet\": send one whenever you like.",
+      "first-project": "{app} is ready to try ideas on. Your ideas go in a project, so its Master stays as your app is.\n\n1. What do you want to try first? [nothing yet, just the project]\n2. Name? [a working name from your idea; rename it any time]\n\nAnswer by number, skip any you like, or say \"ok\". If you're not sure about anything, just ask me."
+    },
+    "then": [
+      "Say in one line what you will make from what they sent, and wait for their go-ahead.",
+      "Work the way they want; .md/workbench/importing-an-app.md suggests a route (rounds, measured from their material) and how to do each part well."
+    ]
+  },
+  "new": {
+    "starts": "Start a new Ninode project from",
+    "asked": "Start a new project on top of the named Source's Master, with nothing changed.",
+    "reply": "A new project on {source}, starting from Master as it is now. Master never changes: the project is where you try things, and anything in it can change later.\n\n1. What do you want to try in it? [not sure yet: I'll make it and you can look around first]\n2. Name? [a working name from your idea; rename it any time]\n\nAnswer by number, skip any you like, or say \"ok\". If you're not sure about anything, just ask me.",
+    "then": [
+      "node scripts/project.mjs new \"Name\" --product <id>; write their idea at the top of the project's .md/designer.md.",
+      "One line back with {link}; start on the idea if they gave one."
+    ]
+  },
+  "rename": {
+    "starts": "Rename the Ninode project",
+    "asked": "Rename the named project.",
+    "reply": "Renaming \"{project}\". Its page IDs and shared links keep working.\n\n1. New name?\n2. Has what you're trying in it changed too? [no, or not sure yet]\n\nAnswer by number. If you're not sure about anything, just ask me.",
+    "example": "\"{project}\" is an example that comes with {source}, so its name stays. Want a copy of your own to rename? [yes] If you're not sure about anything, just ask me.",
+    "then": [
+      "node scripts/project.mjs rename \"<current name or id>\" \"New name\"; if the aim changed, update it in the project's .md/designer.md.",
+      "One line back: what it is called now."
+    ]
+  },
+  "duplicate": {
+    "starts": "Duplicate the Ninode project",
+    "asked": "Copy the named project into a new one, to try another direction from it. A sample's example is copied into the workspace.",
+    "reply": "I'll copy \"{project}\" with all its changes into your own {source} projects. \"{project}\" stays as it is, so you can compare the two.\n\n1. What do you want to try in the copy? [nothing yet, just the copy]\n2. Name? [a working name from your idea, or \"{project} copy\"; rename it any time]\n3. Keep all the pages it changed ({pages})? [all] (only if it changed more than one page)\n\nAnswer by number, skip any you like, or say \"ok\". If you're not sure about anything, just ask me.",
+    "then": [
+      "node scripts/project.mjs duplicate \"<name or id>\" \"New name\"; write their idea at the top of the copy's .md/designer.md.",
+      "One line back with {link}; start on the idea if they gave one."
+    ]
+  },
+  "handoff": {
+    "starts": "Prepare the developer hand-off",
+    "asked": "Write a developer hand-off from the named project: the designer picks the scope (a page, a flow or the whole project).",
+    "reply": "I'll write a page a developer can build from without opening the studio: what each screen is for, pictures of it, the parts it's made of, its design values, its states, the data it needs with an example, and where it leads.\n[only if in a project: It also says what's different from the current app, and pages the project doesn't change get one line.]\n\n1. What should it cover?\n{scopes}\n[{page}, just this page]\n2. Anything the developer already knows, so I can leave it out? [nothing, write it for someone new]\n\nAnswer by number and letter, or say \"go\". If you're not sure about anything, just ask me.",
+    "then": [
+      "Before the reply: npm run handoff -- <source> <page> [--project <slug>] --scopes, and fill {scopes} from it in plain words: \"a. Just this page: …\", then each flow with its pages in order, then \"The whole project: …\" (a project only).",
+      "After the answer: npm run handoff -- <source> <page>, --flow <id> or --all (with --project <slug>); write it by .md/workbench/handoff.md.",
+      "Save it with its pictures in the handoffs/ folder of what it hands off (workspace/profiles/<profile>/handoffs/, or workspace/author-samples/<sample>/handoffs/ for one of the author's samples), and say where it is in one line."
+    ]
+  },
+  "archive": {
+    "starts": "Archive the Ninode project",
+    "asked": "Archive the named project: it leaves the list and is kept, ready to come back. A sample's example is never archived.",
+    "reply": "\"{project}\" is put away, whole. It's under Archived at the foot of the project menu, ready to bring back. (only if it was open: The studio is on Master now.) If you're not sure about anything, just ask me.",
+    "example": "\"{project}\" is an example that comes with {source}, so it stays in the list. Want a copy of your own instead? [yes] If you're not sure about anything, just ask me.",
+    "then": [
+      "Nothing to ask: run node scripts/project.mjs archive \"<name or id>\" first, then send the reply."
+    ]
+  },
+  "restore": {
+    "starts": "Bring back the archived Ninode project",
+    "asked": "Bring the named archived project back into the list, just as it was.",
+    "reply": "\"{project}\" is back in your projects, just as it was: {link}\n(only if Master changed under its pages while it was away: While it was away, Master's {pages} changed. 1. Bring them up to date, keeping your changes? [yes])\nIf you're not sure about anything, just ask me.",
+    "then": [
+      "Nothing to ask: run node scripts/project.mjs restore \"<name or id>\" and status <slug> first, then send the reply.",
+      "Bringing pages up to date: working-with-a-designer.md, \"When Master changes under the project\"."
+    ]
+  }
+}

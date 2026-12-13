@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "AECE",
+      "entryCode": 1,
+      "route": "empty",
+      "flow": "blank",
+      "file": "src/products/blank/EmptyProductPage.vue"
+    }
+  ]
+}

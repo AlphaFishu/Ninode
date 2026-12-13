@@ -1,0 +1,309 @@
+/* The big pass on its night stage: the boarding pass and the lounge and membership passes share it,
+   so all three are one design. Read by each page as its own scoped style. */
+/* Reaches under the status bar and the home indicator: the whole screen is the night stage. */
+.mv-stage {
+  position: relative;
+  min-height: calc(100% + var(--app-safe-top) + var(--app-safe-bottom));
+  margin-top: calc(var(--app-safe-top) * -1);
+  margin-bottom: calc(var(--app-safe-bottom) * -1);
+  padding-bottom: calc(var(--app-safe-bottom) + var(--app-space-24));
+  background: var(--app-color-surface-immersive);
+  color: var(--app-color-text-inverse);
+}
+.mv-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 340px;
+  background-size: cover;
+  background-position: 30% 40%;
+}
+.mv-stage-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--app-safe-top) + var(--app-nav-height));
+  padding-top: var(--app-safe-top);
+}
+.mv-stage-back {
+  position: absolute;
+  left: var(--app-space-4);
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-size-touch);
+  height: var(--app-nav-height);
+  border: 0;
+  background: transparent;
+  color: var(--app-color-text-inverse);
+}
+.mv-stage-title {
+  font: var(--app-font-title-3);
+}
+
+/* The pass is two pieces that meet at the tear line. Each piece is masked so a half-circle is
+   really cut out of its edge there: no painted dots (owner, 2026-12-08). */
+.mv-pass {
+  --notch: 12px;
+  position: relative;
+  margin: var(--app-space-12) var(--app-screen-margin) 0;
+  color: var(--app-color-text);
+}
+.mv-pass-top,
+.mv-pass-rest {
+  background: var(--app-color-surface);
+}
+.mv-pass-top {
+  padding: var(--app-space-16) var(--app-space-20) var(--app-space-16);
+  border-radius: var(--app-radius-card) var(--app-radius-card) 0 0;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 100%, transparent calc(var(--notch) - 0.5px), black var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent calc(var(--notch) - 0.5px), black var(--notch)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 100%, transparent calc(var(--notch) - 0.5px), black var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent calc(var(--notch) - 0.5px), black var(--notch)) right / 51% 100% no-repeat;
+}
+/* Overlaps the top piece by a pixel so no hairline of background shows at the join. */
+.mv-pass-rest {
+  margin-top: -1px;
+  padding-top: 1px;
+  border-radius: 0 0 var(--app-radius-card) var(--app-radius-card);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent calc(var(--notch) - 0.5px), black var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent calc(var(--notch) - 0.5px), black var(--notch)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent calc(var(--notch) - 0.5px), black var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent calc(var(--notch) - 0.5px), black var(--notch)) right / 51% 100% no-repeat;
+}
+.mv-pass-rest::before {
+  content: "";
+  display: block;
+  margin: 0 calc(var(--notch) + var(--app-space-8));
+  border-top: 1px dashed var(--app-color-border-strong);
+}
+.mv-pass-head > .mv-logo {
+  color: var(--app-color-pass-text-logo);
+}
+.mv-pass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mv-pass-head strong {
+  font: var(--app-font-body-strong);
+}
+.mv-cabin {
+  font: var(--app-font-caption);
+  color: var(--app-color-text-tertiary);
+  text-transform: capitalize;
+}
+.mv-codes {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-12);
+  margin-top: var(--app-space-12);
+  color: var(--app-color-text);
+}
+.mv-codes strong {
+  font: var(--app-font-display);
+  font-size: 50px;
+  line-height: 52px;
+  letter-spacing: var(--app-tracking-display);
+}
+.mv-codes i {
+  flex: 1;
+  height: 1px;
+  background: var(--app-color-background-neutral-strong);
+}
+.mv-codes :deep(svg) {
+  transform: rotate(90deg);
+  color: var(--app-color-text-tertiary);
+}
+.mv-cities {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--app-space-4);
+  font: var(--app-font-subhead);
+  color: var(--app-color-text-secondary);
+}
+.mv-cities b {
+  color: var(--app-color-text);
+  font-weight: 600;
+}
+.mv-cities sup {
+  font: var(--app-font-caption-small);
+}
+
+.mv-pass-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--app-space-8);
+  margin: 0;
+  padding: var(--app-space-16) var(--app-space-20);
+}
+.mv-pass-grid dt {
+  font: var(--app-font-caption);
+  color: var(--app-color-text-tertiary);
+}
+.mv-pass-grid dd {
+  margin: 0;
+  font: var(--app-font-title-3);
+  font-size: 19px;
+}
+
+.mv-pass-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-8);
+  margin: 0 var(--app-space-16) var(--app-space-12);
+  padding: var(--app-space-12);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-color-surface-sunken);
+  font: var(--app-font-subhead);
+  color: var(--app-color-text);
+}
+.mv-pass-note--alert {
+  background: var(--app-color-background-danger-subtle);
+  color: var(--app-color-text-danger);
+}
+
+.mv-code-zone {
+  display: grid;
+  justify-items: center;
+  gap: var(--app-space-12);
+  padding: var(--app-space-4) var(--app-space-20) var(--app-space-20);
+}
+.mv-pax {
+  display: grid;
+  justify-items: center;
+  gap: var(--app-space-2);
+}
+.mv-pax strong {
+  font: var(--app-font-body-strong);
+}
+.mv-pax span,
+.mv-bag-note {
+  font: var(--app-font-caption);
+  color: var(--app-color-text-tertiary);
+}
+.mv-bag-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-4);
+}
+
+.mv-stage-hint {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-8);
+  margin-top: var(--app-space-20);
+  padding: 0 var(--app-space-24);
+  font: var(--app-font-caption);
+  color: var(--app-color-text-inverse-secondary);
+  text-align: center;
+}
+.mv-live-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-background-live);
+}
+
+/* The gate reading the pass: a line of light crosses the code once as it is read, the code dims
+   while the gate checks it, and the line of words under the pass cross-fades between steps. */
+.mv-code-zone {
+  position: relative;
+}
+.mv-code-zone :deep(.mv-barcode) {
+  transition: opacity var(--app-duration-base) var(--app-ease-standard);
+}
+.mv-code-zone--wait :deep(.mv-barcode) {
+  opacity: 0.4;
+}
+.mv-code-zone--read::before {
+  content: "";
+  position: absolute;
+  top: var(--app-space-4);
+  left: 50%;
+  width: 196px;
+  height: 3px;
+  margin-left: -98px;
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-background-live);
+  box-shadow: 0 0 12px 2px var(--app-color-background-live);
+  animation: mv-read 640ms var(--app-ease-standard) both;
+}
+@keyframes mv-read {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(176px); opacity: 0; }
+}
+.mv-swap-enter-active,
+.mv-swap-leave-active {
+  transition:
+    opacity var(--app-duration-fast) var(--app-ease-standard),
+    transform var(--app-duration-fast) var(--app-ease-standard);
+}
+.mv-swap-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.mv-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-code-zone--read::before {
+    animation: none;
+    display: none;
+  }
+}
+
+/* The status panel over the code while a reader works: dark, see-through, large enough to read
+   at arm's length. No countdown: it stays until the answer comes. */
+.mv-hud {
+  position: absolute;
+  top: calc(var(--app-space-4) + 88px);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 208px;
+  padding: var(--app-space-16) var(--app-space-20);
+  border-radius: var(--app-radius-md);
+  background: color-mix(in srgb, var(--app-color-surface-immersive) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--app-color-text-inverse);
+  transform: translate(-50%, -50%);
+}
+.mv-hud-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-8);
+  font: var(--app-font-body-strong);
+  white-space: nowrap;
+}
+.mv-hud-enter-active,
+.mv-hud-leave-active {
+  transition:
+    opacity var(--app-duration-fast) var(--app-ease-standard),
+    transform var(--app-duration-fast) var(--app-ease-standard);
+}
+.mv-hud-enter-from,
+.mv-hud-leave-to {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.92);
+}
+.mv-stage-hint {
+  transition: opacity var(--app-duration-fast) var(--app-ease-standard);
+}
+.mv-stage-hint--quiet {
+  opacity: 0.35;
+}
+

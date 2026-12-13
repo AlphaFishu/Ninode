@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "flows": [
+    {
+      "id": "total-price",
+      "title": "A \u00b7 Total price first",
+      "screens": [
+        {
+          "id": "explore",
+          "route": "explore",
+          "title": "Explore: stays by total"
+        },
+        {
+          "id": "listing",
+          "route": "listing-detail",
+          "title": "Stay: your total"
+        },
+        {
+          "id": "confirm",
+          "route": "confirm-pay",
+          "title": "Confirm and pay"
+        },
+        {
+          "id": "booked",
+          "route": "booking-confirmed",
+          "title": "Trip confirmed"
+        },
+        {
+          "id": "pending",
+          "route": "trips",
+          "title": "Awaiting host approval"
+        }
+      ],
+      "links": [
+        {
+          "from": "explore",
+          "to": "listing"
+        },
+        {
+          "from": "listing",
+          "to": "confirm"
+        },
+        {
+          "from": "confirm",
+          "to": "booked"
+        },
+        {
+          "from": "confirm",
+          "to": "pending"
+        }
+      ]
+    },
+    {
+      "id": "photo-first",
+      "title": "B \u00b7 Photo first",
+      "screens": [
+        {
+          "id": "explore",
+          "route": "p.a-b-booking.explore-photo-first",
+          "title": "Explore: one stay per screen"
+        },
+        {
+          "id": "listing",
+          "route": "p.a-b-booking.listing-detail-photo-first",
+          "title": "Stay: photos first"
+        },
+        {
+          "id": "confirm",
+          "route": "p.a-b-booking.confirm-and-pay-photo-first",
+          "title": "Confirm and pay"
+        },
+        {
+          "id": "booked",
+          "route": "booking-confirmed",
+          "title": "Trip confirmed"
+        },
+        {
+          "id": "pending",
+          "route": "trips",
+          "title": "Awaiting host approval"
+        }
+      ],
+      "links": [
+        {
+          "from": "explore",
+          "to": "listing"
+        },
+        {
+          "from": "listing",
+          "to": "confirm"
+        },
+        {
+          "from": "confirm",
+          "to": "booked"
+        },
+        {
+          "from": "confirm",
+          "to": "pending"
+        }
+      ]
+    }
+  ]
+}

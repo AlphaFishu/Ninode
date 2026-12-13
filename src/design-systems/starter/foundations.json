@@ -1,0 +1,48 @@
+{
+  "font": {
+    "text": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+  },
+  "color": {
+    "surface-page": "#ffffff",
+    "surface": "#ffffff",
+    "surface-sunken": "#f6f7f9",
+    "surface-muted": "#eceef2",
+    "surface-header": "{color.surface-sunken}",
+    "background-brand": "#1b1d21",
+    "background-brand-pressed": "#30343b",
+    "background-brand-subtle": "#eceef2",
+    "background-success-subtle": "#e6f5ec",
+    "background-danger-subtle": "#fdeceb",
+    "background-warning-subtle": "#fdf4df",
+    "text": "#1b1d21",
+    "text-secondary": "#5a616e",
+    "text-tertiary": "#8790a0",
+    "text-on-brand": "#ffffff",
+    "text-success": "#227a4b",
+    "text-danger": "#c6362c",
+    "text-warning": "#9c6500",
+    "border-subtle": "#d8dce3",
+    "border-strong": "#b8bfcb",
+    "border-focused": "#2f5bea",
+    "overlay-loading": "rgb(255 255 255 / 86%)",
+    "overlay": "rgb(27 29 33 / 44%)"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 16,
+    "full": 999,
+    "control": "{radius.md}",
+    "card": "{radius.md}",
+    "sheet": "{radius.lg}"
+  },
+  "shadow": {
+    "floating": "0 6px 18px rgb(0 0 0 / 18%)",
+    "overlay": "0 -8px 24px rgb(0 0 0 / 14%)"
+  },
+  "notes": {
+    "color.background-brand": "Starter's main action is ink, not the blue accent; the accent is kept for focus only.",
+    "color.surface-header": "Pushed navigation headers sit on the subtle surface tint.",
+    "type": "Starter is a neutral placeholder, so it keeps the platform type scale."
+  }
+}

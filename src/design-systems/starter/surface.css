@@ -1,0 +1,323 @@
+/* Native surface reset + base component styling for Starter design system.
+ * Single source of truth: every colour, type role, space, radius, shadow and size comes from
+ * --app-* contract properties generated from foundations.json. */
+.app-ui[data-ds="starter"] {
+  box-sizing: border-box;
+  font: var(--app-font-subhead);
+  letter-spacing: var(--app-tracking-subhead);
+  text-transform: none;
+  text-align: left;
+  color: var(--app-color-text);
+  background: var(--app-color-surface-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-ui[data-ds="starter"] *,
+.app-ui[data-ds="starter"] *::before,
+.app-ui[data-ds="starter"] *::after {
+  box-sizing: border-box;
+}
+
+.app-ui[data-ds="starter"] button,
+.app-ui[data-ds="starter"] input,
+.app-ui[data-ds="starter"] select,
+.app-ui[data-ds="starter"] textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.app-ui[data-ds="starter"] h1,
+.app-ui[data-ds="starter"] h2,
+.app-ui[data-ds="starter"] h3,
+.app-ui[data-ds="starter"] p {
+  margin: 0;
+}
+
+.app-ui[data-ds="starter"] .st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-inline-gap);
+  min-height: var(--app-size-control-md);
+  padding: 0 var(--app-space-16);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-control);
+  background: var(--app-color-surface);
+  color: var(--app-color-text);
+  font: var(--app-font-label);
+  cursor: pointer;
+  transition:
+    background-color var(--app-duration-fast) var(--app-ease-standard),
+    opacity var(--app-duration-fast) var(--app-ease-standard);
+}
+
+.app-ui[data-ds="starter"] .st-btn:active:not(:disabled) {
+  background: var(--app-color-surface-sunken);
+}
+
+.app-ui[data-ds="starter"] .st-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app-ui[data-ds="starter"] .st-btn--primary {
+  border-color: transparent;
+  background: var(--app-color-background-brand);
+  color: var(--app-color-text-on-brand);
+}
+
+.app-ui[data-ds="starter"] .st-btn--primary:active:not(:disabled) {
+  background: var(--app-color-background-brand-pressed);
+}
+
+.app-ui[data-ds="starter"] .st-btn--block {
+  width: 100%;
+}
+
+.app-ui[data-ds="starter"] .st-input {
+  width: 100%;
+  min-height: var(--app-size-control-md);
+  padding: var(--app-space-8) var(--app-space-12);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-control);
+  background: var(--app-color-surface);
+  color: var(--app-color-text);
+  font: var(--app-font-subhead);
+}
+
+.app-ui[data-ds="starter"] .st-input:focus {
+  outline: 2px solid var(--app-color-border-focused);
+  outline-offset: 1px;
+}
+
+.app-ui[data-ds="starter"] .st-card {
+  padding: var(--app-card-padding);
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: var(--app-radius-card);
+  background: var(--app-color-surface);
+}
+
+.app-ui[data-ds="starter"] .st-nav-header {
+  display: grid;
+  grid-template-columns: var(--app-size-touch) 1fr var(--app-size-touch);
+  align-items: center;
+  height: var(--app-nav-height);
+  padding: 0 var(--app-space-4);
+  background: var(--app-header-fill);
+  border-bottom: 1px solid var(--app-color-border-subtle);
+  color: var(--app-color-text);
+}
+
+.app-ui[data-ds="starter"] .st-nav-header--floating {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.app-ui[data-ds="starter"] .st-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-size-control-sm);
+  height: var(--app-size-control-sm);
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.app-ui[data-ds="starter"] .st-nav-title {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--app-font-label);
+}
+
+.app-ui[data-ds="starter"] .st-tab-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-height: var(--app-size-control-lg);
+  border-top: 1px solid var(--app-color-border-subtle);
+  background: var(--app-color-surface);
+}
+
+.app-ui[data-ds="starter"] .st-tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-2);
+  padding: var(--app-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--app-color-text-secondary);
+  font: var(--app-font-caption-small);
+  cursor: pointer;
+}
+
+.app-ui[data-ds="starter"] .st-tab-item--active {
+  color: var(--app-color-text-brand);
+  font-weight: 600;
+}
+
+/* The sheet's scrim, panel, radius and shadow are the platform sheet's (src/platform/app/AppSheet.vue). */
+.app-ui[data-ds="starter"] .st-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-group-gap);
+  padding: var(--app-space-12) var(--app-card-padding);
+  border-bottom: 1px solid var(--app-color-border-subtle);
+}
+
+.app-ui[data-ds="starter"] .st-sheet-title {
+  font: var(--app-font-body-strong);
+}
+
+.app-ui[data-ds="starter"] .st-sheet-body {
+  padding: var(--app-card-padding);
+}
+
+.app-ui[data-ds="starter"] .st-sheet-actions {
+  display: grid;
+  gap: var(--app-inline-gap);
+  padding: var(--app-space-12) var(--app-card-padding) var(--app-space-8);
+  border-top: 1px solid var(--app-color-border-subtle);
+  background: var(--app-color-surface);
+}
+
+.app-ui[data-ds="starter"] .st-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-group-gap);
+  padding: var(--app-space-32) var(--app-space-20);
+  text-align: center;
+}
+
+.app-ui[data-ds="starter"] .st-error--page {
+  min-height: 100%;
+  background: var(--app-color-surface-page);
+}
+
+.app-ui[data-ds="starter"] .st-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-space-48);
+  height: var(--app-space-48);
+  border-radius: var(--app-radius-full);
+  background: var(--app-color-surface-muted);
+  color: var(--app-color-text-secondary);
+}
+
+.app-ui[data-ds="starter"] .st-error-title {
+  font: var(--app-font-body-strong);
+  color: var(--app-color-text);
+}
+
+.app-ui[data-ds="starter"] .st-error-desc {
+  max-width: 280px;
+  font: var(--app-font-subhead);
+  color: var(--app-color-text-secondary);
+}
+
+.app-ui[data-ds="starter"] .st-error-actions {
+  display: flex;
+  gap: var(--app-inline-gap);
+  margin-top: var(--app-inline-gap);
+}
+
+.app-ui[data-ds="starter"] .st-fullscreen-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-group-gap);
+  background: var(--app-color-overlay-loading);
+  color: var(--app-color-text);
+}
+
+.app-ui[data-ds="starter"] .st-spinner {
+  display: inline-block;
+  width: var(--app-size-icon-md);
+  height: var(--app-size-icon-md);
+  border: 2px solid var(--app-color-border-strong);
+  border-top-color: currentColor;
+  border-radius: var(--app-radius-full);
+  animation: starter-spin 0.8s linear infinite;
+}
+
+.app-ui[data-ds="starter"] .st-skeleton {
+  display: grid;
+  gap: var(--app-group-gap);
+  padding: var(--app-card-padding);
+}
+
+.app-ui[data-ds="starter"] .st-skeleton-bar {
+  height: var(--app-space-12);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-color-surface-muted);
+  animation: starter-pulse 1.4s ease-in-out infinite;
+}
+
+.app-ui[data-ds="starter"] .st-skeleton-bar--title {
+  width: 58%;
+  height: var(--app-space-20);
+}
+
+.app-ui[data-ds="starter"] .st-skeleton-bar--short {
+  width: 72%;
+}
+
+.app-ui[data-ds="starter"] .st-toast {
+  position: absolute;
+  right: var(--app-screen-margin);
+  bottom: calc(var(--app-toast-bottom, var(--app-safe-bottom)) + var(--app-screen-margin));
+  left: var(--app-screen-margin);
+  z-index: 55;
+  padding: var(--app-space-12) var(--app-space-16);
+  border-radius: var(--app-radius-control);
+  background: var(--app-color-background-brand);
+  color: var(--app-color-text-on-brand);
+  font: var(--app-font-subhead);
+  font-weight: 500;
+  box-shadow: var(--app-shadow-floating);
+  text-align: center;
+  pointer-events: none;
+  transition: bottom var(--app-duration-base) var(--app-ease-standard);
+}
+.app-ui[data-ds="starter"] .st-toast--error {
+  background: var(--app-color-background-danger-subtle);
+  color: var(--app-color-text-danger);
+}
+
+@keyframes starter-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes starter-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ui[data-ds="starter"] .st-spinner,
+  .app-ui[data-ds="starter"] .st-skeleton-bar {
+    animation: none;
+  }
+}
