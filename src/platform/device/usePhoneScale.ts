@@ -2,6 +2,9 @@ import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from "vue";
 import type { StudioContext } from "../app/context";
 import { bodyInset, COMPARE_GAP, COMPARE_LABEL, resolvePhoneScale } from "./previewScale";
 
+/** Room kept below the phone: 16px, as much as the stage leaves above it (owner, 2026-12-13). */
+const PHONE_BOTTOM_ROOM = 16;
+
 /** Height the level page name row adds above the phone (see recomputeScale). */
 const PAGE_NAME_ROW = 20;
 
@@ -30,9 +33,11 @@ export function usePhoneScale(containerRef: Ref<HTMLElement | null>, studio: Stu
         availW = Math.max(240, stage.clientWidth - 24);
         availH = Math.max(360, winH - 210);
       } else {
-        // Leave 18px inside the grid, all of it below the phone: the phone's shadow is all but gone
-        // by then, and the phone takes the rest (owner, 2026-12-13).
-        const remainingToBottom = Math.floor(Math.min(gridRect.height, winH - gridRect.top) - 18);
+        // Leave 16px inside the grid, all of it below the phone, as much as stands above it; the
+        // phone's shadow is all but gone by then, and the phone takes the rest (owner, 2026-12-13).
+        const remainingToBottom = Math.floor(
+          Math.min(gridRect.height, winH - gridRect.top) - PHONE_BOTTOM_ROOM,
+        );
         availH = Math.max(240, remainingToBottom);
         const gridW = grid.clientWidth || gridRect.width || winW - 120;
         // Console hidden: the phone may use the whole width. 48 = gap to the console, 26 = page ID gutter.
@@ -80,12 +85,12 @@ export function usePhoneScale(containerRef: Ref<HTMLElement | null>, studio: Stu
       const phoneH = (studio.device.value.h + inset.y * 2) * (scale > 0 ? scale : 1);
       const spare = availH - phoneH;
       // Equal room above the phone (from the stage's top, or from the name row on top) and below
-      // it: 16px or 6px stand above the grid, and 18px stays below the phone.
+      // it: 16px or 6px stand above the grid, and PHONE_BOTTOM_ROOM stays below the phone.
       const padTop = studio.pageNameOnTop.value ? 6 : 16;
       const centre =
         isStacked || studio.previewScaleMode.value !== "fit"
           ? 0
-          : Math.max(0, Math.min(spare, Math.floor((spare + 18 - padTop) / 2)));
+          : Math.max(0, Math.min(spare, Math.floor((spare + PHONE_BOTTOM_ROOM - padTop) / 2)));
       grid.style.setProperty("--phone-centre", `${centre}px`);
     }
     // The page name goes level above the phone only if Auto-fit would still show the phone at 100%

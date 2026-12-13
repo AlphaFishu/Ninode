@@ -46,6 +46,10 @@ const shortVersion = `v${STUDIO_VERSION.split(".").slice(0, 2).join(".")}`;
 // Only the master folder's own .env.local sets this; git and releases leave that file out,
 // so a copy (a release, a clone, a scratch duplicate) never says it is the master.
 const isMasterFolder = import.meta.env?.VITE_NINODE_MASTER === "1";
+// The browser tab says it too, so the master's tab is told from a copy's (owner, 2026-12-13).
+if (isMasterFolder && typeof document !== "undefined" && !document.title.startsWith("Master · ")) {
+  document.title = `Master · ${document.title}`;
+}
 let observer: ResizeObserver | null = null;
 
 function measure() {

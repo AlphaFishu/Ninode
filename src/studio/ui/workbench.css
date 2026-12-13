@@ -28,7 +28,7 @@
     flex-direction: column;
     gap: var(--studio-space-3);
     /* 16px above the phone and console (owner, 2026-12-13). Below, the fit in usePhoneScale leaves
-       18px inside the phone's own area, where its shadow has faded out. */
+       16px inside the phone's own area, as much as above; its shadow has faded out by then. */
     padding: var(--studio-space-6) var(--studio-space-6) 0;
     overflow: hidden;
     background-color: var(--studio-canvas, var(--studio-background));
