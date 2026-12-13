@@ -148,7 +148,7 @@ test("update check refuses odd upstream settings, sends no token, caps answers, 
   try {
     globalThis.fetch = async (url, init) => {
       seen.push({ url: String(url), init });
-      const body = String(url).includes("api.github.com")
+      const body = new URL(String(url)).hostname === "api.github.com"
         ? JSON.stringify({ commit: { sha: "b".repeat(40) } })
         : JSON.stringify({ version: "0.3.0" });
       return new Response(body, { status: 200, headers: { "content-type": "application/json" } });

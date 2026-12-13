@@ -4,6 +4,7 @@ import type { CapabilityDef, DataField } from "../../platform/app/types";
 import { useStudioContext } from "../../platform/app/context";
 import { UiCheckbox, UiField, UiSectionLabel, UiSegmented } from "../ui";
 import DataModuleReport from "./DataModuleReport.vue";
+import { setAtPath } from "./dataPath";
 
 defineOptions({ name: "StudioPageDataControls" });
 
@@ -42,14 +43,7 @@ function readPath(dotted: string): unknown {
 
 function writePath(dotted: string, value: unknown) {
   studio.editPreviewData((current) => {
-    const parts = dotted.split(".");
-    let target = current as unknown as Record<string, unknown>;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!target[part] || typeof target[part] !== "object") target[part] = {};
-      target = target[part] as Record<string, unknown>;
-    }
-    target[parts[parts.length - 1]] = value;
+    setAtPath(current as unknown as Record<string, unknown>, dotted, value);
   });
 }
 

@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useStudioContext } from "../../platform/app/context";
 import { UiField } from "../ui";
+import { setAtPath } from "./dataPath";
 
 defineOptions({ name: "StudioProfileValuesControls" });
 
@@ -23,20 +24,14 @@ function readPath(dotted: string): unknown {
 }
 
 function writePath(dotted: string, raw: string, kind: string) {
+  const value =
+    kind === "integer"
+      ? Number.parseInt(raw || "0", 10) || 0
+      : kind === "decimal"
+        ? Number.parseFloat(raw || "0") || 0
+        : raw;
   studio.editPreviewData((current) => {
-    const parts = dotted.split(".");
-    let target = current as unknown as Record<string, unknown>;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!target[part] || typeof target[part] !== "object") target[part] = {};
-      target = target[part] as Record<string, unknown>;
-    }
-    target[parts[parts.length - 1]] =
-      kind === "integer"
-        ? Number.parseInt(raw || "0", 10) || 0
-        : kind === "decimal"
-          ? Number.parseFloat(raw || "0") || 0
-          : raw;
+    setAtPath(current as unknown as Record<string, unknown>, dotted, value);
   });
 }
 </script>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useId } from "vue";
 import shapes from "./route-map-shapes.json";
 
 /**
@@ -28,7 +28,7 @@ interface Place {
 }
 const props = defineProps<{ from: Place; to: Place; label?: string }>();
 /** Ids for the filters and clip, unique per map: several maps can be on one page. */
-const uid = `mv-rmap-${Math.random().toString(36).slice(2, 8)}`;
+const uid = `mv-rmap-${useId()}`;
 
 const W = 313;
 const H = 150;
