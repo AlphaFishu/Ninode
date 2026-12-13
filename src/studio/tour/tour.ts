@@ -171,9 +171,17 @@ export const tourSteps: TourStep[] = [
     target: ['[data-tour="project-variants"]'],
     // The arrows open a flow's steps: that is the next step's lesson (owner, 2026-12-12).
     block: { selector: ".studio-flow-drill", note: "The arrows come next. Click a card first." },
-    // Next picks the first card: in both samples it opens a page with events to try in the
-    // Console; other cards open pages whose Journey is empty (owner, 2026-12-13).
-    pick: () => shown('[data-tour="project-variants"] .studio-flow-main'),
+    // The guide picks another card, never the one already picked, and one whose page has events to
+    // try in the Console (owner, 2026-12-13): Meridian's "Home B: boarding, flight today",
+    // Farnest's "A · Total price first".
+    pick: (ctx) => {
+      const cards = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-tour="project-variants"] .studio-flow-main:not([aria-pressed="true"])',
+        ),
+      ];
+      return cards.find((el) => el.dataset.route && ctx.pageHasJourney(el.dataset.route)) ?? cards[0] ?? null;
+    },
     arrive: (ctx) => ctx.openSampleProject(),
     prepare: (ctx) => {
       ctx.showBuild();

@@ -555,6 +555,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
                 type="button"
                 class="studio-flow-main"
                 :aria-pressed="!masterSide && selectedSlotKey === slot.key"
+                :data-route="firstRouteNode(slot.line)?.route"
                 @click="selectSlot(slot.key, 'project')"
               >
                 <span class="ui-choice-body">
