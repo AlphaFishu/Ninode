@@ -1,6 +1,6 @@
 # Ninode Studio
 
-**Any designer can vibe-code a functional prototype with Ninode.**<br>The easiest way to become an AI-native designer, with the agent you already use.
+**Anyone can vibe-code a functional prototype with Ninode.**<br>The easiest way to become an AI-native app designer, with the agent you already use.
 
 Most designs reach engineers as pictures. The real app then makes its own decisions: what happens
 when someone switches language, turns their text up, or takes a path nobody drew. With **Ninode**,
@@ -27,9 +27,9 @@ The details are further down this page.
 *Point at anything on the screen and write what should change. Your note arrives in your agent's
 chat as the next message.*
 
-AI agents can build real screens now, but they were made for engineers. Designers still explain
+AI agents can build real screens now, but they were made for engineers. Nowadays we still explain
 changes with screenshots and wait to see what comes back, and every round leaves room for the design
-to drift. Ninode gives designers the real app to work on, so you design on the app itself.
+to drift. Ninode gives you the real app to work on, so you design on the app itself.
 
 - **Your real app.** Your own screens and components run on your app's real logic, on a phone that
   behaves like an iPhone or an Android phone.

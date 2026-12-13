@@ -93,6 +93,12 @@
 .device-page-slot > :only-child {
   flex: 1 0 auto;
 }
+/* Filling the screen must not stretch a grid page's rows: the spare height would be shared out
+   to the title and chips, so they grow when a filter shows fewer items. Rows stay their own
+   height at the top; a page that wants the space says so (a 1fr row, or its own align-content). */
+:where(.device-page-slot > :only-child) {
+  align-content: start;
+}
 
 .device-page-bottom {
   flex: none;

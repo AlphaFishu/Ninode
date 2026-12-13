@@ -18,6 +18,12 @@ Rule that follows: a sheet, an overlay or a loader is mounted **inside** the pho
 scaled and clipped by the rounded screen with everything else. Nothing an app shows may escape to
 the browser window.
 
+A page always fills the screen's height (`device-screen.css`), so an empty state or a chat can push
+content down. The fill never stretches a grid page's rows: rows stay their own height at the top,
+or a filter that shows fewer items would share the spare height out to the title and chips
+(owner's bug report, 2026-12-13). A page that wants the space asks for it: a `1fr` row, or its
+own `align-content`.
+
 ## Frames
 
 `app/devices.ts` lists the frames by their real logical sizes and corner radius: four iPhones

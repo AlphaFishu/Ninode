@@ -548,6 +548,7 @@ watch(
       :style="{ '--node-inset': row.x - 9 + 'px', top: row.y - 16 + 'px' }"
       :title="row.stop.link ? `${row.stop.via ? row.stop.via + ': ' : ''}switches to ${row.stop.name}, drawn ${jumpWay(index) === '↑' ? 'above' : 'below'}` : blockedHere(row.stop) ? `${row.stop.name} can't open: no starting data gives it ${blockedHere(row.stop)}` : row.stop.node.label"
       :aria-current="row.stop.role === 'here' ? 'step' : undefined"
+      :data-route="row.stop.node.route"
       @click="opens(row.stop) && go(row.stop.node)"
       @mouseenter="peek"
       @mouseleave="full = null"

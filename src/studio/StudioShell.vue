@@ -50,6 +50,7 @@ import WorkspaceDocument from "./components/WorkspaceDocument.vue";
 import StartPage from "./start/StartPage.vue";
 import TourOverlay from "./tour/TourOverlay.vue";
 import { restartTour, tour } from "./tour/tour";
+import { pageHasJourney } from "./scenarios/registry";
 import { firstSampleWithProject, landingOf } from "./start/sampleLandings";
 import { studioIcons } from "./iconRegistry";
 import OsPlatformSwitch from "./os/OsPlatformSwitch.vue";
@@ -356,6 +357,8 @@ function startTourAgain() {
 }
 /** The tour shows the studio with the Console on and Show original off (owner, 2026-12-12). */
 function setUpStudioForTour() {
+  // The Console starts on Journey, whatever tab was left open (owner, 2026-12-13).
+  testTab.value = "journey";
   consoleOn.value = true;
   studio.comparing.value = false;
 }
@@ -379,6 +382,7 @@ const tourContext = {
   showBuild: () => (view.value = "app"),
   setUpStudio: setUpStudioForTour,
   openSampleProject: openSampleProjectForTour,
+  pageHasJourney: (route: string) => pageHasJourney(studio, route),
 };
 // Whenever the tour starts: on someone's first run, from the Tutorial button or from the agent.
 watch(

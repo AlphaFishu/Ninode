@@ -630,7 +630,7 @@
   button.sk3-tile.sk3-prompt:hover .sk3-prompt-btn,
   button.sk3-tile.sk3-prompt:focus-visible .sk3-prompt-btn {
     background: var(--l-green);
-    color: var(--l-ink);
+    color: #fff;
     box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--l-green) 85%, transparent);
     transform: translateY(-1px);
   }
@@ -1092,7 +1092,8 @@
     grid-column: 1 / -1;
   }
 
-  /* Tutorial: a round outlined button that turns the arrow's green on hover (owner, 2026-12-12). */
+  /* Tutorial: a round outlined button that turns the arrow's green, words white, on hover
+     (owner, 2026-12-12; white words 2026-12-13, as Copy prompt). */
   .sk3-tutorial {
     height: 34px;
     padding: 0 16px;
@@ -1115,6 +1116,7 @@
   .sk3-tutorial:focus-visible {
     border-color: var(--l-green);
     background: var(--l-green);
+    color: #fff;
     box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--l-green) 85%, transparent);
   }
 

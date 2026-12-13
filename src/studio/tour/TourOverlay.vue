@@ -201,6 +201,8 @@ function onClick(event: MouseEvent) {
   const current = step.value;
   const h = hole.value;
   if (!current || tour.confirmingSkip) return;
+  // The Ninode Guide's click on a step that lingers: it does its job, the tour moves on later.
+  if (holdingClick) return;
   const target = event.target as Element | null;
   if (target?.closest?.("[data-tour-ui]")) return;
   if (current.block && target?.closest?.(current.block.selector)) {
@@ -226,23 +228,95 @@ function onClick(event: MouseEvent) {
   nextTourStep();
 }
 
-/** Next: on a step that asks for a click, the tour clicks the spot for them. */
-function next() {
+/**
+ * Next (owner, 2026-12-13: many people press Next instead of clicking): the Ninode Guide, a green
+ * cursor with its name beside it like a teammate's in a shared design file, flies in from the lit
+ * spot's bottom corner, clicks the step's spot and leaves a ripple where it clicked, so the click's
+ * job is still seen. A step with nothing to click only moves on.
+ */
+const guide = ref<{ x: number; y: number; moving: boolean; pressed: boolean; leaving: boolean } | null>(null);
+const ripples = ref<{ id: number; x: number; y: number }[]>([]);
+let rippleId = 0;
+const demoing = ref(false);
+let holdingClick = false;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+function spotToClick(): HTMLElement | null {
   const current = step.value;
-  if (!current?.click) return nextTourStep();
-  const el = document.querySelector<HTMLElement>(current.click);
-  if (el) return el.click();
-  // The spot went away (a menu closed): bring it back, then click it.
-  current.prepare?.(props.ctx);
-  setTimeout(() => {
-    const again = document.querySelector<HTMLElement>(current.click!);
-    if (again) again.click();
-    else nextTourStep();
-  }, 150);
+  if (!current) return null;
+  return current.pick?.(props.ctx) ?? (current.click ? document.querySelector<HTMLElement>(current.click) : null);
 }
 
+function ripple(x: number, y: number) {
+  const id = ++rippleId;
+  ripples.value = [...ripples.value, { id, x, y }];
+  setTimeout(() => (ripples.value = ripples.value.filter((r) => r.id !== id)), 700);
+}
+
+/** Where the guide comes from: just outside the lit spot's bottom right corner, on screen. */
+function guideStart(target: DOMRect) {
+  const h = hole.value;
+  const corner = h
+    ? { x: h.left + h.width, y: h.top + h.height }
+    : { x: target.right, y: target.bottom };
+  return {
+    x: Math.min(corner.x + 18, window.innerWidth - 150),
+    y: Math.min(corner.y + 18, window.innerHeight - 40),
+  };
+}
+
+async function next() {
+  const current = step.value;
+  if (!current || demoing.value) return;
+  if (!current.click && !current.pick) return nextTourStep();
+  const at = tour.step;
+  let el = spotToClick();
+  if (!el) {
+    // The spot went away (a menu closed): bring it back first.
+    current.prepare?.(props.ctx);
+    await wait(150);
+    el = spotToClick();
+  }
+  if (!el) return nextTourStep();
+  el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  demoing.value = true;
+  try {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let end = el.getBoundingClientRect();
+    if (!reduced) {
+      guide.value = { ...guideStart(end), moving: false, pressed: false, leaving: false };
+      await nextFrame();
+      end = el.getBoundingClientRect();
+      guide.value = { x: end.left + end.width / 2, y: end.top + end.height / 2, moving: true, pressed: false, leaving: false };
+      await wait(GUIDE_FLIGHT + 60);
+      guide.value = { ...guide.value, pressed: true };
+      await wait(120);
+    }
+    if (tour.step !== at) return;
+    end = el.getBoundingClientRect();
+    ripple(end.left + end.width / 2, end.top + end.height / 2);
+    holdingClick = Boolean(current.linger);
+    el.click();
+    holdingClick = false;
+    if (guide.value) guide.value = { ...guide.value, pressed: false };
+    // A step whose click moved the tour on is already past; the guide stays a moment so the click
+    // is seen, then fades.
+    await wait(current.linger ?? 360);
+    if (guide.value) guide.value = { ...guide.value, leaving: true };
+    if (tour.step === at) nextTourStep();
+    await wait(200);
+  } finally {
+    holdingClick = false;
+    guide.value = null;
+    demoing.value = false;
+  }
+}
+/** How long the guide flies to the spot (the CSS uses the same). */
+const GUIDE_FLIGHT = 650;
+
 function onKey(event: KeyboardEvent) {
-  if (tour.step < 0) return;
+  if (tour.step < 0 || demoing.value) return;
   if (event.key === "Escape") {
     event.preventDefault();
     if (tour.step === TOUR_END) endTour();
@@ -299,14 +373,45 @@ onBeforeUnmount(() => {
         <p class="tour-title">{{ step.title }}</p>
         <p class="tour-body">{{ step.body }}</p>
         <div class="tour-actions">
-          <button v-if="tour.step > 1" type="button" class="tour-btn tour-btn--quiet tour-btn--back" @click="previousTourStep">
+          <button
+            v-if="tour.step > 1"
+            type="button"
+            class="tour-btn tour-btn--quiet tour-btn--back"
+            :disabled="demoing"
+            @click="previousTourStep"
+          >
             Previous
           </button>
-          <button type="button" class="tour-btn tour-btn--go" @click="next">Next</button>
+          <button type="button" class="tour-btn tour-btn--go" :disabled="demoing" @click="next">Next</button>
         </div>
         <p v-if="note" class="tour-note" :class="{ 'tour-note--above': noteAbove }" role="status">{{ note }}</p>
       </div>
     </template>
+
+    <!-- The Ninode Guide: a green cursor with its name, flying in to click (see `next`). -->
+    <div
+      v-for="r in ripples"
+      :key="r.id"
+      class="tour-ripple"
+      :style="{ left: `${r.x}px`, top: `${r.y}px` }"
+      aria-hidden="true"
+    />
+    <div
+      v-if="guide"
+      class="tour-guide"
+      :class="{
+        'tour-guide--moving': guide.moving,
+        'tour-guide--pressed': guide.pressed,
+        'tour-guide--leaving': guide.leaving,
+      }"
+      :style="{ transform: `translate(${guide.x}px, ${guide.y}px)` }"
+      aria-hidden="true"
+    >
+      <svg class="tour-guide-arrow" width="20" height="22" viewBox="0 0 20 22">
+        <path d="M2 1.6 18 9.4l-6.6 1.9-3.3 6.4z" />
+      </svg>
+      <span class="tour-guide-name">Ninode Guide</span>
+    </div>
 
     <div v-if="tour.confirmingSkip" class="tour-modal-back">
       <div class="tour-box tour-modal" role="alertdialog" aria-labelledby="tour-skip-title">

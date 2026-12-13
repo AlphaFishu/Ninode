@@ -6,7 +6,9 @@ import { readStored, writeStored } from "../../platform/engine/storage";
  * step, opens either of the author's samples from there and is walked through the studio, one lit spot at a time: a dark overlay with a hole cut
  * around the spot and a box beside it with Previous, Next and a close (Skip). A step that asks for a click can be
  * clicked, or Next clicks it for them. It ends back on the start page ("you can always start from
- * here"). Typing "Start Ninode Tutorial" to the agent while the studio runs starts it again
+ * here"). Many people press Next instead of clicking (owner, 2026-12-13): then a mouse glides from
+ * Next to the step's own fixed spot and clicks it for them, so every step still shows what the
+ * click does. Typing "Start Ninode Tutorial" to the agent while the studio runs starts it again
  * (`npm run tour`, which tells the open studio tab). It is their first run until the tour is
  * finished or skipped once (owner, 2026-12-12): till then the studio opens on the start page with
  * the tour (`workspace.ts`). The tour always runs with the Console on and Show original off
@@ -27,6 +29,8 @@ export interface TourContext {
    * 2026-12-12: "i told you to select the project branch already"), however the designer got here.
    */
   openSampleProject: () => void;
+  /** The page has something to try on the Console's Journey tab (`pageHasJourney`). */
+  pageHasJourney: (route: string) => boolean;
 }
 
 export interface TourStep {
@@ -37,9 +41,13 @@ export interface TourStep {
   body: string;
   /**
    * Whatever is lit is live (owner, 2026-12-12): a click on it does its real job and moves the tour
-   * on, like Next. `click` names what Next clicks for them, on a step that needs the click.
+   * on. Next does that click for them with the tour's mouse: on `click`, else on what `pick` finds
+   * (a spot that depends on the sample's screen). A step with neither only moves on.
    */
   click?: string;
+  pick?: (ctx: TourContext) => HTMLElement | null;
+  /** After the mouse's click, how long the tour stays so its result is seen (the phone). */
+  linger?: number;
   /** A click on the spot only moves the tour on; the spot's own action does not run. */
   swallow?: boolean;
   /**
@@ -59,6 +67,38 @@ export interface TourStep {
 }
 
 const MENU = ".studio-menu-panel:not(.studio-source-flyout):not(.studio-actions-flyout)";
+
+/** The first match that shows on screen. */
+function shown(selector: string, root: ParentNode = document): HTMLElement | null {
+  for (const el of root.querySelectorAll<HTMLElement>(selector)) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight) return el;
+  }
+  return null;
+}
+
+/** On the phone: a tab not picked yet, inside the screen (Meridian's One way, Farnest's Design). */
+function phoneTab(): HTMLElement | null {
+  const viewport = document.querySelector(".studio-phone-column .device-scroll-viewport");
+  if (!viewport) return null;
+  const v = viewport.getBoundingClientRect();
+  for (const el of viewport.querySelectorAll<HTMLElement>('[role="tab"]:not([aria-selected="true"])')) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom) return el;
+  }
+  return null;
+}
+
+/** In the Console: another event condition, else a sheet preview, else another page state. */
+function consolePick(): HTMLElement | null {
+  const col = document.querySelector(".studio-test-column");
+  if (!col) return null;
+  return (
+    shown(".studio-outcome-row:not(:has(input:checked))", col) ??
+    [...col.querySelectorAll<HTMLElement>(".studio-branch-btn")][1] ??
+    shown(".ui-segment:not(.ui-segment--active)", col)
+  );
+}
 
 function openProjectMenu() {
   if (!document.querySelector(MENU)) document.querySelector<HTMLElement>(".studio-project-select")?.click();
@@ -80,6 +120,8 @@ export const tourSteps: TourStep[] = [
     arrive: (ctx) => ctx.openSampleProject(),
     prepare: (ctx) => ctx.showBuild(),
     anyClick: true,
+    pick: phoneTab,
+    linger: 900,
     // The title is the owner's words (2026-12-13).
     title: "This is a working app: swipe to scroll, or click and drag like a phone.",
     body: "Tap anything to try it. You're on a copy, so nothing can break.",
@@ -89,6 +131,9 @@ export const tourSteps: TourStep[] = [
     target: ['[data-tour="project-variants"]'],
     // The arrows open a flow's steps: that is the next step's lesson (owner, 2026-12-12).
     block: { selector: ".studio-flow-drill", note: "The arrows come next. Click a card first." },
+    // Next picks the first card: in both samples it opens a page with events to try in the
+    // Console; other cards open pages whose Journey is empty (owner, 2026-12-13).
+    pick: () => shown('[data-tour="project-variants"] .studio-flow-main'),
     arrive: (ctx) => ctx.openSampleProject(),
     prepare: (ctx) => {
       ctx.showBuild();
@@ -121,6 +166,14 @@ export const tourSteps: TourStep[] = [
     undo: () => document.querySelector<HTMLElement>('.studio-map-head button[aria-label="All flows"]')?.click(),
     // The map's own header (the part picker and Overview) is not this step's (owner, 2026-12-12).
     block: { selector: ".studio-map-metro-head", note: "Pick a page in the map below." },
+    // The next step tests logic, so the mouse jumps to the first page with events to try (Farnest's
+    // Confirm and pay); never the page they are on ("You are here").
+    pick: (ctx) => {
+      const pages = [
+        ...document.querySelectorAll<HTMLElement>(".studio-map-metro-card button.mm-node.screen:not(.here)"),
+      ];
+      return pages.find((el) => el.dataset.route && ctx.pageHasJourney(el.dataset.route)) ?? pages[0] ?? null;
+    },
     title: "This is a map of every page",
     body: "Click any page and the phone jumps straight there.",
   },
@@ -131,6 +184,9 @@ export const tourSteps: TourStep[] = [
       ctx.showBuild();
       ctx.setUpStudio();
     },
+    pick: consolePick,
+    // The phone's reaction is the lesson: the tour waits for it.
+    linger: 1100,
     title: "This is where you test logic",
     body: "Switch the situation, like a different day or guest, to see how the app reacts.",
   },
@@ -140,12 +196,17 @@ export const tourSteps: TourStep[] = [
     prepare: (ctx) => ctx.showBuild(),
     // Clicking it here only moves on: no clearing window pops up (owner, 2026-12-12).
     swallow: true,
+    click: 'button[aria-label="Clear cache"]',
     title: "Clear interactive data",
     body: "Click it to undo what you did, like a used ticket or a booking, and start fresh.",
   },
   {
     id: "views",
     target: ['.ui-segmented[aria-label="Workspace view"]'],
+    pick: () =>
+      [...document.querySelectorAll<HTMLElement>('.ui-segmented[aria-label="Workspace view"] [role="radio"]')].find(
+        (el) => el.textContent?.trim() === "Flows",
+      ) ?? null,
     title: "These switch the view",
     body: "Click Flows to see every path at once, or Design System to see the app's parts.",
   },
@@ -173,6 +234,7 @@ export const tourSteps: TourStep[] = [
     // Back on the start page: the one step that gets them going (owner, 2026-12-12).
     id: "prompt",
     target: [".sk3-prompt"],
+    click: ".sk3-prompt",
     title: "This is how you get started",
     body: "Click Copy prompt, then paste it into your agent's chat. Your agent brings your app in.",
   },

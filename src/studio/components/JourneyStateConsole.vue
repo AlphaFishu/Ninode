@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useStudioContext } from "../../platform/app/context";
 import { activeBranchGroup } from "../scenarios/registry";
 import { studioIcons } from "../iconRegistry";
@@ -10,6 +10,7 @@ import ArrivalReplay from "./ArrivalReplay.vue";
 import { arrivalOf } from "../../platform/app/arrival";
 import SectionStateControls from "./SectionStateControls.vue";
 import PageDataControls from "./PageDataControls.vue";
+import { tour } from "../tour/tour";
 
 defineOptions({ name: "StudioJourneyStateConsole" });
 
@@ -60,6 +61,19 @@ const hasDataControls = computed(
     pageDataSpec.value.fields.length > 0 ||
     pageDataSpec.value.capabilities.length > 0 ||
     dataModules.value.length > 0,
+);
+
+// During the tour the Console always opens on a tab with something to try (owner, 2026-12-13): Journey
+// when this page has events, else State, else Data, so a card or a page picked in the tour never
+// leaves them on an empty tab.
+watch(
+  () => [tour.step >= 0, studio.route.value, hasJourneyControls.value, hasStateControls.value] as const,
+  ([touring]) => {
+    if (!touring) return;
+    const want = hasJourneyControls.value ? "journey" : hasStateControls.value ? "state" : "data";
+    if (activeTab.value !== want) activeTab.value = want;
+  },
+  { immediate: true },
 );
 
 // Modified means a pick was made, not that the data put another condition in effect.
