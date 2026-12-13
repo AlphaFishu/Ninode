@@ -212,6 +212,33 @@ watch(stageGridRef, (grid) => {
   if (phone) opticalObserver.observe(phone);
 });
 
+// Console off: its switch sits level with the phone's status bar (time, battery), measured from the
+// phone as drawn, since the bar's height differs per phone and scale (owner, 2026-12-13).
+const consoleOffTop = ref<number | null>(null);
+function placeConsoleOff() {
+  const row = stageGridRef.value?.querySelector(".studio-phone-stage-row");
+  const bar = row?.querySelector(".os-status-left");
+  if (!row || !bar) {
+    consoleOffTop.value = null;
+    return;
+  }
+  const r = row.getBoundingClientRect();
+  const b = bar.getBoundingClientRect();
+  consoleOffTop.value = Math.round((b.top + b.bottom) / 2 - r.top);
+}
+watch(
+  () => [
+    consoleHidden.value,
+    studio.phoneScale.value,
+    studio.device.value,
+    studio.os.platform.value,
+    studio.os.surface.value,
+    studio.compareShown.value,
+  ],
+  () => void nextTick(() => requestAnimationFrame(placeConsoleOff)),
+  { immediate: true },
+);
+
 const leftRailRef = ref<HTMLButtonElement | null>(null);
 const rightRailRef = ref<HTMLButtonElement | null>(null);
 let returnFocusEl: HTMLElement | null = null;
@@ -568,23 +595,16 @@ onBeforeUnmount(() => {
               <!-- Flexible split: phone controls left, page and size tools right. -->
               <div class="studio-tool-cluster studio-tool-cluster--right">
                 <!-- Moved from the page name's row, which now stands upright (owner, 2026-12-13). -->
-                <div v-if="activeStateLabel || consoleHidden" class="studio-tool-group studio-directory-actions">
+                <div v-if="activeStateLabel" class="studio-tool-group studio-directory-actions">
                   <UiButton
-                    v-if="activeStateLabel"
                     size="sm"
                     variant="ghost"
                     @click="studio.choosePage('ready')"
                   >
                     Reset state
                   </UiButton>
-                  <UiSwitch
-                    v-if="consoleHidden"
-                    v-model="consoleOn"
-                    label="Console"
-                    class="studio-console-inline"
-                  />
                 </div>
-                <span v-if="activeStateLabel || consoleHidden" class="studio-tool-sep" aria-hidden="true" />
+                <span v-if="activeStateLabel" class="studio-tool-sep" aria-hidden="true" />
                 <div class="studio-tool-group">
                   <UiTooltip text="Copy page ID">
                     <UiIconButton
@@ -804,6 +824,15 @@ onBeforeUnmount(() => {
                     >
                       PAGE ID: {{ studio.pageReference.value }}
                     </span>
+                  </div>
+                  <!-- Console off: its switch stands just right of the phone, level with its status bar
+                     (owner, 2026-12-13). Outside the centring. -->
+                  <div
+                    v-if="consoleHidden"
+                    class="studio-console-off"
+                    :style="consoleOffTop === null ? undefined : { top: `${consoleOffTop}px` }"
+                  >
+                    <UiSwitch v-model="consoleOn" label="Console" />
                   </div>
                 </div>
               </div>

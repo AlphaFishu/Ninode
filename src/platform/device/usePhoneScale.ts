@@ -41,7 +41,15 @@ export function usePhoneScale(containerRef: Ref<HTMLElement | null>, studio: Stu
         // The slim note left where the console was, when two phones needed its room.
         // 16 = its gap. Comparing, the page ID stands 8px right of the project's phone: 22px, not 26.
         const aside = grid.querySelector<HTMLElement>(".studio-console-aside");
-        const besideW = hasConsole ? consoleW + 48 : aside ? aside.offsetWidth + 16 : 0;
+        // Console off: its switch stands 16px right of the phone (about 90px wide).
+        const consoleOff = grid.querySelector<HTMLElement>(".studio-console-off");
+        const besideW = hasConsole
+          ? consoleW + 48
+          : aside
+            ? aside.offsetWidth + 16
+            : consoleOff
+              ? consoleOff.offsetWidth + 16
+              : 0;
         const gutter = studio.compareShown.value ? 22 : 26;
         availW = Math.max(240, Math.floor(gridW - besideW - gutter));
         besideConsoleW = Math.max(240, Math.floor(gridW - consoleW - 48 - gutter));

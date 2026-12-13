@@ -332,18 +332,29 @@
     font-size: 10px;
   }
 
-  .studio-directory .studio-console-inline {
-    height: auto;
-    padding: 0;
-  }
 
   .studio-phone-stage-row {
+    position: relative;
     flex: none;
     min-height: 0;
     display: flex;
     align-items: center;
     /* Page ID: 24px clear before it, 8px to the phone (owner, 2026-12-11). */
     gap: var(--studio-space-4);
+  }
+
+  /* Console off: the switch stands 16px right of the phone, its middle level with the phone's status
+     bar (top set from it in StudioShell), outside the centring so the phone stays in the middle
+     (owner, 2026-12-13). */
+  .studio-console-off {
+    position: absolute;
+    top: 13px;
+    left: calc(100% + var(--studio-space-6));
+    display: flex;
+    align-items: center;
+    height: 26px;
+    transform: translateY(-50%);
+    white-space: nowrap;
   }
 
   /* Compare: the two phones 24px apart (COMPARE_GAP), each named above it; the page ID 8px to the
