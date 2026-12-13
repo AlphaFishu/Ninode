@@ -4,8 +4,8 @@
 
 Most designs reach engineers as pictures. The real app then makes its own decisions: what happens
 when someone switches language, turns their text up, or takes a path nobody drew. With **Ninode**,
-you make those decisions yourself. Your real app runs on a phone beside your AI agent, and you
-change it by telling the agent what you want.
+you make those decisions yourself. Your real app runs in a simulated phone beside your AI agent, and
+you change it by telling the agent what you want.
 
 Setup is just one message. Open Claude Code, Codex, Antigravity or any other coding agent and send
 it the link to this repository:
