@@ -60,10 +60,7 @@ computer and works within Ninode's guidelines.
 
 ## How it works: three steps
 
-1. **Bring your app in** from your code or Figma by pasting this into your agent's chat:
-
-   > Import my app and its design system into Ninode Studio as a new product profile.
-
+1. **Bring your app in.** Give your own AI agent your code or Figma, plus your docs or Confluence.
 2. **Try ideas on copies** while the master stays locked.
 3. **Tap through, decide and merge.** Keep what works and drop the rest.
 
