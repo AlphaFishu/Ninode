@@ -447,22 +447,18 @@
     height: 15px;
   }
 
+  /* Both side labels read top to bottom, as Settings does (owner, 2026-12-13). */
   .studio-rail-label {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     writing-mode: vertical-rl;
-    transform: rotate(180deg);
     font-family: var(--studio-font);
     font-size: 9px;
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0.06em;
     white-space: nowrap;
-  }
-
-  .studio-rail--right .studio-rail-label {
-    transform: none;
   }
 
   /* --- Left Map Panel (pushes content cleanly on desktop & tablet) -------- */

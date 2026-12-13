@@ -445,6 +445,7 @@ export function usePrototypeStudio<TData extends BaseData>(
   const previewScaleMode = ref<PreviewScaleMode>("fit");
   const previewHeight = ref<number>(720);
   const phoneScale = ref<number>(1);
+  const pageNameOnTop = ref<boolean>(false);
 
   function setDevice(id: string) {
     const match = resolveDeviceMatch(id);
@@ -792,6 +793,7 @@ export function usePrototypeStudio<TData extends BaseData>(
     previewScaleMode,
     previewHeight,
     phoneScale,
+    pageNameOnTop,
 
     dispose: () => {
       stopPlatformDeviceSync();

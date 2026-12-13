@@ -239,6 +239,9 @@ export interface StudioContext<TData extends BaseData = BaseData> {
   previewScaleMode: Ref<PreviewScaleMode>;
   previewHeight: Ref<number>;
   phoneScale: Ref<number>;
+  /** The page name sits level above the phone only while Auto-fit would still show the phone at
+   *  100% under it; otherwise it stands upright at the stage's left edge (owner, 2026-12-13). */
+  pageNameOnTop: Ref<boolean>;
 
   // Cleanup
   dispose: () => void;

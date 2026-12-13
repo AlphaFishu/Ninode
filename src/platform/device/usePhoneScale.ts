@@ -1,6 +1,9 @@
 import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from "vue";
 import type { StudioContext } from "../app/context";
-import { COMPARE_GAP, COMPARE_LABEL, resolvePhoneScale } from "./previewScale";
+import { bodyInset, COMPARE_GAP, COMPARE_LABEL, resolvePhoneScale } from "./previewScale";
+
+/** Height the level page name row adds above the phone (see recomputeScale). */
+const PAGE_NAME_ROW = 20;
 
 export function usePhoneScale(containerRef: Ref<HTMLElement | null>, studio: StudioContext) {
   let resizeObserver: ResizeObserver | null = null;
@@ -27,7 +30,8 @@ export function usePhoneScale(containerRef: Ref<HTMLElement | null>, studio: Stu
         availW = Math.max(240, stage.clientWidth - 24);
         availH = Math.max(360, winH - 210);
       } else {
-        // Leave 18px inside the grid (+ 8px canvas bottom padding = 26px total) so the phone's 24px shadow fades cleanly without wasting vertical scale room.
+        // Leave 18px inside the grid, all of it below the phone: the phone's shadow is all but gone
+        // by then, and the phone takes the rest (owner, 2026-12-13).
         const remainingToBottom = Math.floor(Math.min(gridRect.height, winH - gridRect.top) - 18);
         availH = Math.max(240, remainingToBottom);
         const gridW = grid.clientWidth || gridRect.width || winW - 120;
@@ -59,6 +63,34 @@ export function usePhoneScale(containerRef: Ref<HTMLElement | null>, studio: Stu
         maximum: 1,
       });
     const scale = fit(availW);
+    // Centre the phone and console on the height when the phone does not fill it: at its 100%
+    // limit, or held smaller by the width. Half the spare height becomes the grid's top padding
+    // (--phone-centre), which leaves the grid's own box, and so this measure, unchanged. The page
+    // name stays put at the top (owner, 2026-12-13).
+    if (grid) {
+      const inset = bodyInset(studio.device.value);
+      const phoneH = (studio.device.value.h + inset.y * 2) * (scale > 0 ? scale : 1);
+      const spare = availH - phoneH;
+      // Equal room above the phone (from the stage's top, or from the name row on top) and below
+      // it: 16px or 6px stand above the grid, and 18px stays below the phone.
+      const padTop = studio.pageNameOnTop.value ? 6 : 16;
+      const centre =
+        isStacked || studio.previewScaleMode.value !== "fit"
+          ? 0
+          : Math.max(0, Math.min(spare, Math.floor((spare + 18 - padTop) / 2)));
+      grid.style.setProperty("--phone-centre", `${centre}px`);
+    }
+    // The page name goes level above the phone only if Auto-fit would still show the phone at 100%
+    // with that row taken: 6px more top padding + the 24px row + 6px gap - the 16px padding the
+    // upright name leaves = 20px. Measured the same way from either layout, so it cannot flip.
+    const rowH = studio.pageNameOnTop.value ? 0 : PAGE_NAME_ROW;
+    studio.pageNameOnTop.value =
+      isStacked ||
+      resolvePhoneScale({ width: availW, height: availH - rowH }, studio.device.value, {
+        mode: "fit",
+        height: studio.previewHeight.value,
+        maximum: 1,
+      }) >= 0.999;
     // Crowded: with the console beside them, two phones would be smaller than the height allows.
     // The grid's width does not change when the console goes, so this cannot flip back and forth.
     studio.compareCrowded.value =

@@ -567,6 +567,24 @@ onBeforeUnmount(() => {
 
               <!-- Flexible split: phone controls left, page and size tools right. -->
               <div class="studio-tool-cluster studio-tool-cluster--right">
+                <!-- Moved from the page name's row, which now stands upright (owner, 2026-12-13). -->
+                <div v-if="activeStateLabel || consoleHidden" class="studio-tool-group studio-directory-actions">
+                  <UiButton
+                    v-if="activeStateLabel"
+                    size="sm"
+                    variant="ghost"
+                    @click="studio.choosePage('ready')"
+                  >
+                    Reset state
+                  </UiButton>
+                  <UiSwitch
+                    v-if="consoleHidden"
+                    v-model="consoleOn"
+                    label="Console"
+                    class="studio-console-inline"
+                  />
+                </div>
+                <span v-if="activeStateLabel || consoleHidden" class="studio-tool-sep" aria-hidden="true" />
                 <div class="studio-tool-group">
                   <UiTooltip text="Copy page ID">
                     <UiIconButton
@@ -603,10 +621,16 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div class="studio-stage-canvas">
-            <!-- Concise route status bar -->
-            <div class="studio-stage-head">
-              <div class="studio-directory">
+          <div class="studio-stage-canvas"
+            :class="{ 'studio-stage-canvas--name-on-top': studio.pageNameOnTop.value }">
+            <!-- The page shown, turned upright at the stage's left edge like the side labels, so the phone
+               gets the height a row of its own took (owner, 2026-12-13). -->
+              <div
+                class="studio-directory"
+                :class="{ 'studio-page-name': !studio.pageNameOnTop.value }"
+                role="status"
+                :title="`${studio.studioRouteTitle.value} #${studio.route.value}`"
+              >
                 <span class="studio-directory-title">{{
                   studio.studioRouteTitle.value
                 }}</span>
@@ -654,36 +678,28 @@ onBeforeUnmount(() => {
                 <UiBadge v-if="isProjectNewRoute" tone="accent"
                   >Custom design</UiBadge
                 >
-                <UiBadge
+                <UiTooltip
                   v-else-if="
                     isProjectRedesignedRoute && !studio.originalOnly.value
                   "
-                  tone="note"
+                  class="studio-page-tag"
+                  text="This page is modified from one of the original pages."
+                  :side="studio.pageNameOnTop.value ? undefined : 'right'"
                 >
-                  Modified
-                </UiBadge>
+                  <UiBadge tone="note" tabindex="0">Modified</UiBadge>
+                </UiTooltip>
                 <UiBadge v-if="activeStateLabel" tone="warning">
                   State: {{ activeStateLabel }}
                 </UiBadge>
 
-                <div class="studio-directory-actions">
-                  <UiButton
-                    v-if="activeStateLabel"
-                    size="sm"
-                    variant="ghost"
-                    @click="studio.choosePage('ready')"
-                  >
-                    Reset state
-                  </UiButton>
-                  <UiSwitch
-                    v-if="consoleHidden"
-                    v-model="consoleOn"
-                    label="Console"
-                    class="studio-console-inline"
-                  />
-                </div>
               </div>
 
+
+            <!-- Warnings only, above the phone, when there is one. -->
+            <div
+              v-if="projects.saveFailed.value || studio.storageNotice.value || studio.designNotice.value"
+              class="studio-stage-head"
+            >
               <UiNotice v-if="projects.saveFailed.value" tone="warning">
                 <div class="ui-row ui-row--between ui-row--wrap">
                   <span

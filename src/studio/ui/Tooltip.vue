@@ -5,6 +5,8 @@ defineOptions({ name: "UiTooltip" });
 
 const props = defineProps<{
   text?: string;
+  /** Beside the item instead of under it, for an item with text close below (an upright label). */
+  side?: "right";
 }>();
 
 const visible = ref(false);
@@ -15,8 +17,11 @@ function show(event: MouseEvent | FocusEvent) {
   const el = event.currentTarget as HTMLElement | null;
   if (!el) return;
   const rect = el.getBoundingClientRect();
-  const top = rect.bottom + 42 > window.innerHeight ? rect.top - 30 : rect.bottom + 6;
-  const left = Math.max(8, Math.min(window.innerWidth - 260, rect.left));
+  const beside = props.side === "right";
+  const top = beside
+    ? rect.top
+    : rect.bottom + 42 > window.innerHeight ? rect.top - 30 : rect.bottom + 6;
+  const left = Math.max(8, Math.min(window.innerWidth - 260, beside ? rect.right + 6 : rect.left));
   pos.value = { left, top };
   visible.value = true;
 }

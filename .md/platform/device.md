@@ -42,6 +42,17 @@ The display keeps its true logical size; only the scale changes (`previewScale.t
 
 `phoneScale` is the result. Judge a design at 100%: a fitted phone is a thumbnail.
 
+`pageNameOnTop` (set by `usePhoneScale.ts`): the page name sits level in a row above the phone only
+while Auto-fit would still show the phone at 100% with that row taken (`PAGE_NAME_ROW`, 20px more than
+the upright name leaves); otherwise it stands upright at the stage's left edge, read top to bottom like
+the side labels, page tag first, so a small screen gives the phone that height (owner, 2026-12-13).
+The test is measured the same way from either layout, so it cannot flip back and forth.
+
+When the fitted phone does not fill the height (at its 100% limit, or held smaller by the width),
+`usePhoneScale.ts` splits the spare height evenly above and below the phone: `--phone-centre`, the
+stage grid's top padding, which leaves the grid's own box (and so the measure) unchanged. The console
+moves with the phone; the page name, level or upright, stays fixed at the top (owner, 2026-12-13).
+
 ## Text size
 
 `textSize` and `setTextSize(id)` step through the sizes the design system declares

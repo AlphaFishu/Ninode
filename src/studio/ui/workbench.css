@@ -20,17 +20,25 @@
   }
 
   .studio-stage-canvas {
+    position: relative;
     flex: 1;
     min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: var(--studio-space-3);
-    padding: var(--studio-space-3) var(--studio-space-6) var(--studio-space-4);
+    /* 16px above the phone and console (owner, 2026-12-13). Below, the fit in usePhoneScale leaves
+       18px inside the phone's own area, where its shadow has faded out. */
+    padding: var(--studio-space-6) var(--studio-space-6) 0;
     overflow: hidden;
     background-color: var(--studio-canvas, var(--studio-background));
     background-image: radial-gradient(var(--studio-canvas-dot) 1px, transparent 1px);
     background-size: 20px 20px;
+  }
+
+  /* The page name level on top: its row starts where it always did, 6px under the tools. */
+  .studio-stage-canvas--name-on-top {
+    padding-top: var(--studio-space-3);
   }
 
   /* Route status bar & notices above the phone + test columns */
@@ -61,6 +69,9 @@
     justify-content: center;
     gap: var(--studio-space-9);
     overflow: hidden;
+    /* --phone-centre: half the height the phone leaves free, set by usePhoneScale, so the phone and
+       console sit centred on the height while the page name stays at the top (owner, 2026-12-13). */
+    padding-top: var(--phone-centre, 0px);
   }
 
   /* Fit never overflows, so the phone casts its shadow freely; fixed sizes scroll. */
@@ -277,6 +288,50 @@
     margin-left: auto;
   }
 
+  /* The page name stands upright at the stage's left edge, so the phone gets the height its row
+     took. Every upright label reads top to bottom, as Settings does (owner, 2026-12-13). It starts
+     level with the top of the stage; a name too long for the height ends in "…". */
+  .studio-page-name {
+    position: absolute;
+    /* Placed by eye from the stage's top corner (owner, 2026-12-13). */
+    top: calc(var(--studio-space-4) + var(--studio-space-3));
+    left: calc(var(--studio-space-2) + var(--studio-space-4));
+    z-index: 1;
+    width: auto;
+    height: auto;
+    max-height: calc(100% - 2 * var(--studio-space-7));
+    padding: 0;
+    writing-mode: vertical-rl;
+    overflow: hidden;
+  }
+
+  /* Upright, everything a step smaller than the level row (owner, 2026-12-13). */
+  .studio-page-name .studio-directory-title {
+    font-size: var(--studio-text-xs);
+    min-height: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .studio-page-name .studio-directory-route {
+    flex: none;
+    font-size: 10px;
+  }
+
+  /* Padding is set by side, not by reading direction: upright, the chip's ends get the room its
+     sides have level, so it is as slim as the level chip. */
+  /* Upright, a page tag (Modified, Custom design…) comes first, then the name (owner, 2026-12-13). */
+  .studio-page-name .studio-page-tag {
+    flex: none;
+    order: -1;
+  }
+  .studio-page-name .ui-badge {
+    flex: none;
+    order: -1;
+    padding: 6px 1px;
+    font-size: 10px;
+  }
+
   .studio-directory .studio-console-inline {
     height: auto;
     padding: 0;
@@ -351,9 +406,9 @@
     user-select: all;
   }
 
+  /* Reads top to bottom, as Settings does (owner, 2026-12-13). */
   .studio-pageid-vertical {
     writing-mode: vertical-rl;
-    transform: rotate(180deg);
     white-space: nowrap;
   }
 
