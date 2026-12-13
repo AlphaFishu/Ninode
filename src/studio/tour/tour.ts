@@ -6,9 +6,9 @@ import { readStored, writeStored } from "../../platform/engine/storage";
  * step, opens either of the author's samples from there and is walked through the studio, one lit spot at a time: a dark overlay with a hole cut
  * around the spot and a box beside it with Previous, Next and a close (Skip). A step that asks for a click can be
  * clicked, or Next clicks it for them. It ends back on the start page ("you can always start from
- * here"). Many people press Next instead of clicking (owner, 2026-12-13): then a mouse glides from
- * Next to the step's own fixed spot and clicks it for them, so every step still shows what the
- * click does. Typing "Start Ninode Tutorial" to the agent while the studio runs starts it again
+ * here"). Many people press Next instead of clicking (owner, 2026-12-13): then the Ninode Guide, a
+ * green cursor with its name, flies in and clicks the step's own fixed spot for them, so every step
+ * still shows what the click does. Never on the last step: copying the prompt is theirs to do. Typing "Start Ninode Tutorial" to the agent while the studio runs starts it again
  * (`npm run tour`, which tells the open studio tab). It is their first run until the tour is
  * finished or skipped once (owner, 2026-12-12): till then the studio opens on the start page with
  * the tour (`workspace.ts`). The tour always runs with the Console on and Show original off
@@ -234,7 +234,7 @@ export const tourSteps: TourStep[] = [
     // Back on the start page: the one step that gets them going (owner, 2026-12-12).
     id: "prompt",
     target: [".sk3-prompt"],
-    click: ".sk3-prompt",
+    // No guide here: copying the prompt is theirs to do, never done for them (owner, 2026-12-13).
     title: "This is how you get started",
     body: "Click Copy prompt, then paste it into your agent's chat. Your agent brings your app in.",
   },

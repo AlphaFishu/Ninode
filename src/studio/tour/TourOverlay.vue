@@ -230,8 +230,8 @@ function onClick(event: MouseEvent) {
 
 /**
  * Next (owner, 2026-12-13: many people press Next instead of clicking): the Ninode Guide, a green
- * cursor with its name beside it like a teammate's in a shared design file, flies in from the lit
- * spot's bottom corner, clicks the step's spot and leaves a ripple where it clicked, so the click's
+ * cursor with its name beside it like a teammate's in a shared design file, flies in from the middle of
+ * the lit spot's right edge, clicks the step's spot and leaves a ripple where it clicked, so the click's
  * job is still seen. A step with nothing to click only moves on.
  */
 const guide = ref<{ x: number; y: number; moving: boolean; pressed: boolean; leaving: boolean } | null>(null);
@@ -254,15 +254,15 @@ function ripple(x: number, y: number) {
   setTimeout(() => (ripples.value = ripples.value.filter((r) => r.id !== id)), 700);
 }
 
-/** Where the guide comes from: just outside the lit spot's bottom right corner, on screen. */
+/** Where the guide comes from: just outside the middle of the lit spot's right edge, on screen. */
 function guideStart(target: DOMRect) {
   const h = hole.value;
-  const corner = h
-    ? { x: h.left + h.width, y: h.top + h.height }
-    : { x: target.right, y: target.bottom };
+  const edge = h
+    ? { x: h.left + h.width, y: h.top + h.height / 2 }
+    : { x: target.right, y: target.top + target.height / 2 };
   return {
-    x: Math.min(corner.x + 18, window.innerWidth - 150),
-    y: Math.min(corner.y + 18, window.innerHeight - 40),
+    x: Math.min(edge.x + 18, window.innerWidth - 150),
+    y: Math.min(edge.y, window.innerHeight - 40),
   };
 }
 
