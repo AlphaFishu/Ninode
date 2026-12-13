@@ -33,6 +33,15 @@ export interface TourContext {
   pageHasJourney: (route: string) => boolean;
 }
 
+/**
+ * One move of the Ninode Guide: a click on an element, or a finger's drag: press at (x, y), pull
+ * up by `distance` screen pixels, let go. The page answers it as it answers a person's drag (a
+ * page scrolls, Farnest's photo feed turns to the next stay); a drag clicks nothing.
+ */
+export type GuideMove =
+  | { kind: "click"; el: HTMLElement }
+  | { kind: "drag"; x: number; y: number; distance: number };
+
 export interface TourStep {
   id: string;
   /** What to light up: the hole spans every match that is found. */
@@ -46,7 +55,12 @@ export interface TourStep {
    */
   click?: string;
   pick?: (ctx: TourContext) => HTMLElement | null;
-  /** After the mouse's click, how long the tour stays so its result is seen (the phone). */
+  /**
+   * Several moves in place of one click (the phone: drag to scroll, then tap a tab). Runs in
+   * order; `pick` and `click` are not used when this is set.
+   */
+  moves?: (ctx: TourContext) => GuideMove[];
+  /** After the guide's click, how long the tour stays so its result is seen (the phone). */
   linger?: number;
   /** A click on the spot only moves the tour on; the spot's own action does not run. */
   swallow?: boolean;
@@ -77,16 +91,42 @@ function shown(selector: string, root: ParentNode = document): HTMLElement | nul
   return null;
 }
 
-/** On the phone: a tab not picked yet, inside the screen (Meridian's One way, Farnest's Design). */
-function phoneTab(): HTMLElement | null {
-  const viewport = document.querySelector(".studio-phone-column .device-scroll-viewport");
-  if (!viewport) return null;
-  const v = viewport.getBoundingClientRect();
-  for (const el of viewport.querySelectorAll<HTMLElement>('[role="tab"]:not([aria-selected="true"])')) {
-    const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom) return el;
+/** Parts of a page that do a job when pressed: the guide's drag never starts on one. */
+const PRESSABLE = 'button, a[href], input, select, textarea, label, [role="button"], [role="tab"], [role="switch"]';
+
+/**
+ * Where the guide presses to drag: the first empty spot of the page, looking up from low on the
+ * screen (Meridian: between Recent searches and the membership card), so the press opens nothing.
+ * A page of photos has no empty spot: the press lands on the photo (Farnest's feed).
+ */
+function emptySpot(scroller: HTMLElement) {
+  const v = scroller.getBoundingClientRect();
+  const x = v.left + v.width / 2;
+  for (let f = 0.8; f >= 0.45; f -= 0.02) {
+    const y = v.top + v.height * f;
+    const el = document.elementFromPoint(x, y);
+    if (!el || !scroller.contains(el) || el.closest(PRESSABLE) || el.tagName === "IMG") continue;
+    if ([...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) continue;
+    return { x, y };
   }
-  return null;
+  return { x, y: v.top + v.height * 0.68 };
+}
+
+/**
+ * The phone's lesson (owner, 2026-12-13): press on the page and drag up, as a finger does (Meridian
+ * scrolls, Farnest's photo feed turns to the next stay), then tap Trips in the tab bar. Both
+ * samples have a Trips tab; another app's second tab stands in.
+ */
+function phoneMoves(): GuideMove[] {
+  const screen = document.querySelector<HTMLElement>(".studio-phone-column .device-scroll-viewport");
+  if (!screen) return [];
+  const moves: GuideMove[] = [
+    { kind: "drag", ...emptySpot(screen), distance: screen.getBoundingClientRect().height * 0.38 },
+  ];
+  const tabs = [...document.querySelectorAll<HTMLElement>(".studio-phone-column .device-bottom-chrome nav button")];
+  const trips = tabs.find((el) => el.textContent?.trim() === "Trips") ?? tabs[1];
+  if (trips) moves.push({ kind: "click", el: trips });
+  return moves;
 }
 
 /** In the Console: another event condition, else a sheet preview, else another page state. */
@@ -120,7 +160,7 @@ export const tourSteps: TourStep[] = [
     arrive: (ctx) => ctx.openSampleProject(),
     prepare: (ctx) => ctx.showBuild(),
     anyClick: true,
-    pick: phoneTab,
+    moves: phoneMoves,
     linger: 900,
     // The title is the owner's words (2026-12-13).
     title: "This is a working app: swipe to scroll, or click and drag like a phone.",

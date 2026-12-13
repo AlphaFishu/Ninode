@@ -10,7 +10,9 @@ import {
   tour,
   tourCount,
   tourSteps,
+  type GuideMove,
   type TourContext,
+  type TourStep,
 } from "./tour";
 
 defineOptions({ name: "StudioTourOverlay" });
@@ -255,51 +257,125 @@ function ripple(x: number, y: number) {
 }
 
 /** Where the guide comes from: just outside the middle of the lit spot's right edge, on screen. */
-function guideStart(target: DOMRect) {
+function guideStart(x: number, y: number) {
   const h = hole.value;
-  const edge = h
-    ? { x: h.left + h.width, y: h.top + h.height / 2 }
-    : { x: target.right, y: target.top + target.height / 2 };
+  const edge = h ? { x: h.left + h.width, y: h.top + h.height / 2 } : { x: x + 80, y };
   return {
     x: Math.min(edge.x + 18, window.innerWidth - 150),
     y: Math.min(edge.y, window.innerHeight - 40),
   };
 }
 
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The guide flies to a point: from its start on the first move, from where it is after. */
+async function flyTo(x: number, y: number) {
+  if (!guide.value) {
+    guide.value = { ...guideStart(x, y), moving: false, pressed: false, leaving: false };
+    await nextFrame();
+  }
+  guide.value = { ...guide.value!, x, y, moving: true, pressed: false };
+  await wait(GUIDE_FLIGHT + 60);
+}
+
+/** A click: fly there, press, ripple, click. */
+async function guideClick(el: HTMLElement, hold: boolean) {
+  el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!reducedMotion()) {
+    const r = el.getBoundingClientRect();
+    await flyTo(r.left + r.width / 2, r.top + r.height / 2);
+    guide.value = { ...guide.value!, pressed: true };
+    await wait(120);
+  }
+  const r = el.getBoundingClientRect();
+  ripple(r.left + r.width / 2, r.top + r.height / 2);
+  holdingClick = hold;
+  el.click();
+  holdingClick = false;
+  if (guide.value) guide.value = { ...guide.value, pressed: false };
+}
+
+/**
+ * A drag: a finger's press, pull and release, sent to the page as pointer events where the guide
+ * is, so the page answers it as it answers a person (it scrolls, or a photo feed swipes).
+ */
+async function guideDrag(move: Extract<GuideMove, { kind: "drag" }>) {
+  const fire = (type: "pointerdown" | "pointermove" | "pointerup", x: number, y: number) => {
+    const target = document.elementFromPoint(x, y) ?? document.body;
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        button: type === "pointermove" ? -1 : 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+  };
+  const reduced = reducedMotion();
+  if (!reduced) {
+    await flyTo(move.x, move.y);
+    guide.value = { ...guide.value!, moving: false, pressed: true };
+    ripple(move.x, move.y);
+    await wait(160);
+  }
+  fire("pointerdown", move.x, move.y);
+  const length = reduced ? 1 : GUIDE_DRAG;
+  const started = performance.now();
+  await new Promise<void>((resolve) => {
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - started) / length);
+      const eased = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      const y = move.y - move.distance * eased;
+      if (guide.value) guide.value = { ...guide.value, y };
+      fire("pointermove", move.x, y);
+      if (p < 1) requestAnimationFrame(tick);
+      else resolve();
+    };
+    requestAnimationFrame(tick);
+  });
+  fire("pointerup", move.x, move.y - move.distance);
+  if (reduced) return;
+  await wait(90);
+  guide.value = { ...guide.value!, pressed: false };
+  await wait(300);
+}
+
+/** What the guide does on this step: its own moves, else one click on its spot. Null: nothing. */
+function movesOf(current: TourStep): GuideMove[] | null {
+  if (current.moves) return current.moves(props.ctx);
+  if (!current.click && !current.pick) return null;
+  const el = spotToClick();
+  return el ? [{ kind: "click", el }] : [];
+}
+
 async function next() {
   const current = step.value;
   if (!current || demoing.value) return;
-  if (!current.click && !current.pick) return nextTourStep();
   const at = tour.step;
-  let el = spotToClick();
-  if (!el) {
+  let moves = movesOf(current);
+  if (moves === null) return nextTourStep();
+  if (!moves.length) {
     // The spot went away (a menu closed): bring it back first.
     current.prepare?.(props.ctx);
     await wait(150);
-    el = spotToClick();
+    moves = movesOf(current) ?? [];
   }
-  if (!el) return nextTourStep();
-  el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!moves.length) return nextTourStep();
   demoing.value = true;
   try {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let end = el.getBoundingClientRect();
-    if (!reduced) {
-      guide.value = { ...guideStart(end), moving: false, pressed: false, leaving: false };
-      await nextFrame();
-      end = el.getBoundingClientRect();
-      guide.value = { x: end.left + end.width / 2, y: end.top + end.height / 2, moving: true, pressed: false, leaving: false };
-      await wait(GUIDE_FLIGHT + 60);
-      guide.value = { ...guide.value, pressed: true };
-      await wait(120);
+    // A step with several moves, or one that lingers, holds its clicks from moving the tour on.
+    const hold = Boolean(current.linger || current.moves);
+    for (const move of moves) {
+      if (tour.step !== at) break;
+      if (move.kind === "click") await guideClick(move.el, hold);
+      else await guideDrag(move);
     }
-    if (tour.step !== at) return;
-    end = el.getBoundingClientRect();
-    ripple(end.left + end.width / 2, end.top + end.height / 2);
-    holdingClick = Boolean(current.linger);
-    el.click();
-    holdingClick = false;
-    if (guide.value) guide.value = { ...guide.value, pressed: false };
     // A step whose click moved the tour on is already past; the guide stays a moment so the click
     // is seen, then fades.
     await wait(current.linger ?? 360);
@@ -312,6 +388,8 @@ async function next() {
     demoing.value = false;
   }
 }
+/** How long the guide pulls the page up on a drag. */
+const GUIDE_DRAG = 750;
 /** How long the guide flies to the spot (the CSS uses the same). */
 const GUIDE_FLIGHT = 650;
 
