@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeAtomic } from "./local-write.mjs";
+import { findRawColorsInScreen } from "./check-ui-boundaries.mjs";
 import { checkpointDesign, projectRevision, seedDesignerNotes } from "./project-history.mjs";
 import {
   computeForkDrift,
@@ -852,6 +853,20 @@ export function mergeProject(rootDir, slug, { pages: only } = {}) {
       const merged = rewriteRelativeImportsForFork(stripForkBanner(fork), forkAbs, master.abs);
       return { route: page.id, master, forkAbs, forkRel: page.file, before, fork, merged };
     });
+
+    // Master screens use design-system colour names only (owner, 2026-12-07). Check every page
+    // before creating a restore point or touching Master, so a refusal writes nothing.
+    const rawColorHits = [];
+    for (const p of plan) {
+      for (const hit of findRawColorsInScreen(p.merged, p.forkRel)) {
+        rawColorHits.push(
+          `Page "${p.route}" (${p.forkRel}) uses raw colour "${hit.prop}: ${hit.value}". Give that colour a design-system name in foundations.json first, then merge into Master.`,
+        );
+      }
+    }
+    if (rawColorHits.length) {
+      throw new ProjectError(400, rawColorHits.join("\n"));
+    }
 
     // Restore point, inside the project, before Master is touched.
     const mergedRoot = path.join(dir, "merged");

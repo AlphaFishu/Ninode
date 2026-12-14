@@ -100,15 +100,20 @@ Never merge without their word, never present merging as something they owe, and
 on your own because a project has grown or run long: inside the project their work is already
 real to them.
 
-## When the designer pastes a studio prompt (owner, 2026-12-11)
+## When the designer pastes a studio prompt (owner, 2026-12-11; un-hobbled 2026-12-14)
 
 The designer works with this chat beside the studio and acts through you: the studio never
 creates, renames or imports on its own. Its menus copy a one-line command for them to paste here,
-sometimes followed by "(Send it as is: your AI agent will ask what it needs.)". Find the command
-by its first words in `src/studio/projects/agentPrompts.json` and send its reply at once, with
-the names filled in; after their answers, do what its entry says. Designers build in the unknown
-and correct as they go: take what they have, never wait for a complete answer, and end by inviting
-them to ask about anything they are not sure of.
+sometimes followed by "(Send it as is: your AI agent will ask what it needs.)".
+
+- **If they pasted the line bare (nothing else attached):** find the matching starter reply in
+  `src/studio/projects/agentPrompts.json`, fill in the names, and send it.
+- **If they already attached material or instructions alongside the line** (screenshots, a Figma
+  link, code, or what they want built): skip every question they already answered and start directly
+  from what they gave. Never send a canned questionnaire asking for material already sitting in
+  their message.
+- Designers build in the unknown and correct as they go: take what they have, never wait for a
+  complete spec, state what you guessed, and invite them to ask about anything they are unsure of.
 
 The same goes when they only type ("call Home B's copy Night Home", "put this project away",
 "bring back Night Home"): it is the same action. Renaming, duplicating, archiving and bringing back

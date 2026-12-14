@@ -96,20 +96,41 @@ export const productDir = (rootDir, id) => listProducts(rootDir).find((p) => p.i
 export const designSystemDir = (rootDir, id) =>
   listDesignSystems(rootDir).find((d) => d.id === id)?.dir ?? null;
 
+/** Every project folder across samples, user profiles and user work on author samples. */
+export function listProjectRoots(rootDir) {
+  const out = [];
+  for (const home of ["samples", PROFILE_HOME, AUTHOR_SAMPLES_HOME]) {
+    for (const productId of subdirs(path.join(rootDir, home))) {
+      const projectsDir = path.join(rootDir, home, productId, "projects");
+      for (const slug of subdirs(projectsDir)) {
+        out.push({
+          productId,
+          slug,
+          dir: `${home}/${productId}/projects/${slug}`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
 /** True for any path inside a Source, whatever its layout. */
 export const isSourcePath = (rel) =>
   rel.startsWith("src/products") ||
   rel.startsWith("src/design-systems") ||
-  SOURCE_HOMES.some((home) => rel.startsWith(home + "/"));
+  SOURCE_HOMES.some((home) => rel.startsWith(home + "/")) ||
+  rel.startsWith(AUTHOR_SAMPLES_HOME + "/");
 
 /** Read the folders once, then answer "whose file is this?" for many paths. */
 export function createSourceIndex(rootDir) {
   const products = listProducts(rootDir);
   const designSystems = listDesignSystems(rootDir);
+  const projects = listProjectRoots(rootDir);
   return {
     products,
     designSystems,
-    /** { kind, id, rest } for a repo-relative file inside a Source's app or design system. */
+    projects,
+    /** { kind, id, rest, slug? } for a repo-relative file inside a Source's app, design system or project. */
     ofFile(rel) {
       for (const p of products) {
         if (rel.startsWith(p.dir + "/")) return { kind: "product", id: p.id, rest: rel.slice(p.dir.length + 1) };
@@ -117,6 +138,11 @@ export function createSourceIndex(rootDir) {
       for (const d of designSystems) {
         if (rel.startsWith(d.dir + "/")) {
           return { kind: "design-system", id: d.id, rest: rel.slice(d.dir.length + 1) };
+        }
+      }
+      for (const pr of projects) {
+        if (rel.startsWith(pr.dir + "/")) {
+          return { kind: "project", id: pr.productId, slug: pr.slug, rest: rel.slice(pr.dir.length + 1) };
         }
       }
       return null;

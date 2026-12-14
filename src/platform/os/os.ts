@@ -171,6 +171,8 @@ export interface OsController {
   resetEnvironment: () => void;
   sendOsNotification: (title: string, body: string) => boolean;
   dismissBanner: () => void;
+  /** Clears transient OS overlays (banner, permission prompt, keyboard, camera dot). */
+  dismissTransient: () => void;
   dispose: () => void;
 }
 
@@ -308,7 +310,11 @@ function formatDeviceDate(date: Date): string {
 /** How long a notification banner stays before it lifts away by itself. */
 export const BANNER_MS = 4200;
 
-export function createOsController(productId: string, appName: string): OsController {
+export function createOsController(
+  productId: string,
+  appName: string,
+  options: { onAppKilled?: () => void } = {},
+): OsController {
   const storageKey = `${productId}:os`;
   const saved = readStored<PersistedOsState>(storageKey);
 
@@ -602,7 +608,9 @@ export function createOsController(productId: string, appName: string): OsContro
     runningApps.value = runningApps.value.filter((item) => item !== app);
     if (app === "app") {
       cancelActivePromptWithoutDenying();
+      dismissBanner();
       closeKeyboard();
+      cameraInUse.value = false;
       appProcessRevision.value += 1;
       // Authentic iOS & Android behavior: killing an app revokes temporary "Allow Once" / "Only this time" grants
       let changed = false;
@@ -617,6 +625,7 @@ export function createOsController(productId: string, appName: string): OsContro
         permissions.value = nextPerms;
         persist();
       }
+      options.onAppKilled?.();
       if (surface.value === "app") surface.value = "home";
     } else if (app === "settings") {
       settingsStack.value = ["root"];
@@ -685,6 +694,9 @@ export function createOsController(productId: string, appName: string): OsContro
       ...denialCounts.value,
       [kind]: defaultDenialCountFor(status),
     };
+    if (kind === "camera" && !isAllowedStatus(status)) {
+      cameraInUse.value = false;
+    }
     persist();
   }
 
@@ -695,6 +707,7 @@ export function createOsController(productId: string, appName: string): OsContro
 
   function revokeAllPermissions() {
     cancelActivePromptWithoutDenying();
+    cameraInUse.value = false;
     permissions.value = {
       notifications: "permanently-denied",
       camera: "permanently-denied",
@@ -711,6 +724,7 @@ export function createOsController(productId: string, appName: string): OsContro
 
   function resetPermissions() {
     cancelActivePromptWithoutDenying();
+    cameraInUse.value = false;
     permissions.value = { ...DEFAULT_PERMISSIONS };
     denialCounts.value = { ...DEFAULT_DENIAL_COUNTS };
     persist();
@@ -822,6 +836,13 @@ export function createOsController(productId: string, appName: string): OsContro
     activeBanner.value = null;
   }
 
+  function dismissTransient() {
+    cancelActivePromptWithoutDenying();
+    dismissBanner();
+    closeKeyboard();
+    cameraInUse.value = false;
+  }
+
   function dispose() {
     clearTimeout(bannerTimer);
     if (clockTimer) clearInterval(clockTimer);
@@ -876,6 +897,7 @@ export function createOsController(productId: string, appName: string): OsContro
     resetEnvironment,
     sendOsNotification,
     dismissBanner,
+    dismissTransient,
     dispose,
   };
 }

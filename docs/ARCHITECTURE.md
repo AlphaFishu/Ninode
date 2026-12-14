@@ -64,8 +64,8 @@ All boundaries live in `src/platform/app/types.ts` and `src/platform/app/flowTyp
 
 `usePrototypeStudio.ts` is a thin composition root wiring single-purpose modules:
 - **Navigation (`navigation/`):** hash route (`#/<route>`), history, Back vs Close (`captureReturn`/`closeTo`), Previous step checkpoints, completed-step non-replay.
-- **Cancellation & operations (`operations.ts`):** `requestEpoch` guard; `runOperation` captures inputs before waiting, stops on stale epoch, never mutates on failure, records pending until single resolution.
+- **Cancellation & operations (`operations.ts`):** `requestEpoch` guard; OS offline gate (`offlineOk` opt-in); `runOperation` captures inputs before waiting, stops on stale epoch, never mutates on failure, records pending until single resolution; epoch-bound `waitFor(ms)` for cancellable trigger delays.
 - **In-place edits (`previewData.ts`):** `editPreviewData` mutates mounted data while preserving scroll offsets and suppressing transition motion.
-- **Presentation (`presentation/pagePolicy.ts`, `usePagePresentation.ts`):** separates surface placement from cause; publishes visible presentation identity.
-- **Resets (`resets.ts`):** Refresh page, Run from start, Previous step, Clear cache (`interactions` vs `all`).
-- **Persistence (`storage.ts`, `data/validation.ts`):** namespaced browser storage with schema migrations, validation, and explicit failure notices.
+- **Presentation (`presentation/pagePolicy.ts`, `usePagePresentation.ts`):** separates surface placement from cause; publishes visible presentation identity; `pageReferenceFull` adds `@<view>` reproduction context on top of permanent `SSSS-JJJJJJ-PPPP-CCCCCC`.
+- **Resets (`resets.ts`):** Refresh page, Run from start, Previous step, Clear cache (`interactions` vs `all`), `clearTransientState()`, and OS cold-launch `onAppKilled`.
+- **Persistence (`storage.ts`, `data/validation.ts`):** namespaced browser storage with schema migrations, validation, explicit failure notices, and bounded LRU session caches.

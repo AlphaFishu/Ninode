@@ -51,6 +51,16 @@ fixed before release:
   first, with no install scripts run.
 - The daily update check sends no sign-in, talks only to GitHub, and has time and size limits.
 
+**0.1.1 (December 2026).** Source review and live black-box testing against the exported `0.1.1`
+copy (dev server, production preview, and CLI tools). Hardened before release:
+
+- The optional responsive checker (`scripts/check-responsive.mjs`) refuses remote or `file://`
+  URLs, route path traversal, and symlinked output paths — only local loopback URLs are allowed.
+- Page ID view-context parsing caps length and blocks prototype-pollution keys.
+- Local saved setups inside sample projects (`samples/*/projects/*/setup.json` and `local/`) are
+  blocked by the private-file wall, and the empty `workspace/profiles/.gitkeep` placeholder is
+  verified as an ordinary 0-byte file with no symlinks.
+
 ## Reporting a problem
 
 Please report a security problem privately, with **Report a vulnerability** in this repository's

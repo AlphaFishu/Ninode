@@ -18,6 +18,8 @@ export const AppBottomBar = defineComponent({
   props: {
     /** A colour token by name, e.g. "surface" or "surface-page"; "transparent" for none. */
     fill: { type: String, default: "surface" },
+    /** Float over the bottom of the scroll area without reserving a solid bar band (e.g. Map/List pill, FAB). */
+    floating: { type: Boolean, default: false },
   },
   setup(props, { slots }) {
     const anchor = ref<HTMLElement | null>(null);
@@ -31,20 +33,39 @@ export const AppBottomBar = defineComponent({
       mounted.value = true;
     });
     return () => {
-      const bar = h(
-        "div",
-        {
-          class: "app-bottom-bar",
-          style: {
-            background:
-              props.fill === "transparent"
-                ? "transparent"
-                : `var(--app-color-${props.fill})`,
-            paddingBottom: "var(--app-bottom-inset, 0px)",
-          },
-        },
-        slots.default?.(),
-      );
+      const bar = props.floating
+        ? h(
+            "div",
+            {
+              class: "app-floating-bottom",
+              "data-floating": "",
+              style: {
+                position: "absolute",
+                left: "0",
+                right: "0",
+                bottom: "0",
+                display: "flex",
+                justifyContent: "center",
+                pointerEvents: "none",
+                paddingBottom: "var(--app-bottom-inset, 0px)",
+              },
+            },
+            slots.default?.(),
+          )
+        : h(
+            "div",
+            {
+              class: "app-bottom-bar",
+              style: {
+                background:
+                  props.fill === "transparent"
+                    ? "transparent"
+                    : `var(--app-color-${props.fill})`,
+                paddingBottom: "var(--app-bottom-inset, 0px)",
+              },
+            },
+            slots.default?.(),
+          );
       // Outside the phone (e.g. a catalog preview) the bar simply renders in place.
       if (!mounted.value) return h("span", { ref: anchor, hidden: true });
       return host.value

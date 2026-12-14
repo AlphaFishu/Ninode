@@ -85,6 +85,89 @@ const STRICT_ZERO_PX_PROP =
   /^(?:font|font-size|line-height|border-(?:(?:top|bottom)-(?:left|right)-)?radius|box-shadow)$/i;
 const HAIRLINE_PX_PROP =
   /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block))?$|^(?:row-|column-)?gap$/i;
+const FIXED_PHONE_WIDTH_PROP = /^(?:width|min-width)$/i;
+
+function hasMeasuredComment(decl) {
+  const prev = decl.prev();
+  if (prev && prev.type === "comment" && /\bmeasured\b/i.test(prev.text)) return true;
+  if (decl.raws?.between && /\bmeasured\b/i.test(decl.raws.between)) return true;
+  const next = decl.next();
+  if (next && next.type === "comment" && /\bmeasured\b/i.test(next.text)) return true;
+  return false;
+}
+
+/**
+ * Checks a product or project screen's CSS for touch-only, token, colour, fixed-phone-width, and
+ * raw-px rules. On Master/product screens, raw colours, :hover and fixed phone widths (300..500px)
+ * are hard errors. On Project exploration branches, real phone breakage (:hover, fixed widths) is
+ * still a hard error, while raw colours warn by default (and become errors under `strictColors`)
+ * so designers can test rough A/B ideas without polluting Master's foundations.json first.
+ */
+function checkScreenStyleBlock(
+  cssText,
+  relative,
+  { strictPx = false, allowExploreColors = false },
+  errors,
+  warnings,
+) {
+  const rootCss = postcss.parse(cssText, { from: relative });
+  rootCss.walkRules((rule) => {
+    const inKeyframes = isInsideKeyframes(rule);
+    if (!inKeyframes) {
+      for (const sel of rule.selectors ?? [rule.selector]) {
+        if (/:hover\b/.test(sel)) {
+          errors.push(
+            `${relative}: screen rule "${sel}" uses :hover; phone surfaces are touch-only.`,
+          );
+        }
+      }
+    }
+    rule.walkDecls((decl) => {
+      const prop = decl.prop.trim();
+      const val = decl.value.trim();
+      if (prop.startsWith("--")) return;
+
+      // 1. Raw colours banned on Master/DS screens; warning-only on Project exploration branches
+      //    until promoted into Master (or checked with --strict-colors).
+      if (
+        RAW_HEX_COLOR.test(val) ||
+        RAW_FN_COLOR.test(val) ||
+        (COLOR_BEARING_PROP.test(prop) && RAW_NAMED_COLOR.test(val))
+      ) {
+        const msg = `${relative}: raw colour in "${prop}: ${val}". Use a --app-color-* or --app-shadow-* token from foundations.json before merging into Master.`;
+        if (allowExploreColors) warnings.push(msg);
+        else errors.push(msg);
+      }
+
+      // 2. Hardcoded phone-frame widths (300px..500px) break narrow (360px) and wide (440px) phones
+      if (FIXED_PHONE_WIDTH_PROP.test(prop)) {
+        const match = /^(\d+(?:\.\d+)?)px$/i.exec(val);
+        if (match) {
+          const px = Number(match[1]);
+          if (px >= 300 && px <= 500) {
+            errors.push(
+              `${relative}: fixed phone width "${prop}: ${val}" breaks smaller and larger phone screens; use 100% or flexible layout instead.`,
+            );
+          }
+        }
+      }
+
+      // 3. Raw px on typography, spacing, border-radius or shadows (unless marked /* measured */)
+      if ((STRICT_ZERO_PX_PROP.test(prop) || HAIRLINE_PX_PROP.test(prop)) && !hasMeasuredComment(decl)) {
+        const allowHairline = HAIRLINE_PX_PROP.test(prop);
+        for (const match of val.matchAll(/(-?\d*\.?\d+)px\b/gi)) {
+          const num = Math.abs(Number(match[1]));
+          if (num === 0) continue;
+          if (allowHairline && num <= 1) continue;
+          const msg = `${relative}: raw px value "${match[0]}" in "${prop}: ${val}". Use a --app-* contract token from foundations.json (or mark with /* measured */ if intentionally one-off).`;
+          if (strictPx) errors.push(msg);
+          else warnings.push(msg);
+          break;
+        }
+      }
+    });
+  });
+}
 
 function checkDsStyleBlock(cssText, relative, dsId, { requireSurfaceScope }, errors) {
   const expectedSurface = `.app-ui[data-ds="${dsId}"]`;
@@ -191,11 +274,14 @@ function checkTemplateSurface(vueText, expectedMarker, fileLabel, errors) {
   }
 }
 
-export function checkUiBoundaries(rootDir) {
+export function checkUiBoundaries(rootDir, options = {}) {
+  const strictPx = Boolean(options.strictPx);
+  const strictColors = Boolean(options.strictColors);
   const errors = [];
+  const warnings = [];
   const srcDir = path.join(rootDir, "src");
   if (!fs.existsSync(srcDir)) {
-    return { ok: false, errors: ["src/ directory does not exist."] };
+    return { ok: false, errors: ["src/ directory does not exist."], warnings };
   }
 
   // Collect installed design-system IDs to detect private/foreign token leaks.
@@ -257,12 +343,13 @@ export function checkUiBoundaries(rootDir) {
     );
   }
 
-  // 4. Walk every file in src/, and the app and design system of each Source kept in its own folder
+  // 4. Walk every file in src/, the app and design system of each Source, AND every project's pages/
   const files = [
     ...walk(srcDir),
     ...[...sources.products, ...sources.designSystems]
       .filter((s) => !s.dir.startsWith("src/"))
       .flatMap((s) => walk(path.join(rootDir, s.dir))),
+    ...sources.projects.flatMap((pr) => walk(path.join(rootDir, pr.dir, "pages"))),
   ];
   for (const file of files) {
     const relative = rel(rootDir, file);
@@ -273,11 +360,14 @@ export function checkUiBoundaries(rootDir) {
     const isStudio = relative.startsWith("src/studio/");
     const owner = sources.ofFile(relative);
     const isProduct = owner?.kind === "product";
+    const isProject = owner?.kind === "project";
+    const isScreenCode = isProduct || isProject;
     const isDs = owner?.kind === "design-system";
     const dsId = isDs ? owner.id : null;
     const isDsComponent = isDs && owner.rest.startsWith("components/");
     const isConsumerAdapter =
       relative === "src/platform/device/DevicePreview.vue" ||
+      relative === "src/platform/device/FollowingPhone.vue" ||
       relative === "src/platform/device/PageStateLayer.vue" ||
       relative.startsWith("src/studio/design-system/");
 
@@ -306,26 +396,26 @@ export function checkUiBoundaries(rootDir) {
         if (isStudioUi && isSourcePath(target)) {
           errors.push(`${relative}: workbench UI must not import product/DS code ("${spec}").`);
         }
-        if ((isProduct || isDs) && target.startsWith("src/studio")) {
-          errors.push(`${relative}: product/DS code must not import workbench code ("${spec}").`);
+        if ((isScreenCode || isDs) && target.startsWith("src/studio")) {
+          errors.push(`${relative}: product/project/DS code must not import workbench code ("${spec}").`);
         }
-        if ((isProduct || isDs) && spec.startsWith("@fontsource/ibm-plex")) {
-          errors.push(`${relative}: product/DS code must not import workbench fonts ("${spec}").`);
+        if ((isScreenCode || isDs) && spec.startsWith("@fontsource/ibm-plex")) {
+          errors.push(`${relative}: product/project/DS code must not import workbench fonts ("${spec}").`);
         }
       }
     }
 
     // Foreign asset paths
-    if ((isProduct || isDs) && /\/assets\/studio\//.test(raw)) {
-      errors.push(`${relative}: product/DS code must not reference workbench assets.`);
+    if ((isScreenCode || isDs) && /\/assets\/studio\//.test(raw)) {
+      errors.push(`${relative}: product/project/DS code must not reference workbench assets.`);
     }
     if (isStudioUi && (/\/assets\/products\//.test(raw) || /\/assets\/design-systems\//.test(raw))) {
       errors.push(`${relative}: reusable workbench UI must not reference product/DS assets.`);
     }
 
     // Foreign token references
-    if ((isProduct || isDs) && /--studio-[a-z0-9-]+/.test(raw)) {
-      errors.push(`${relative}: product/DS code must not reference workbench --studio-* tokens.`);
+    if ((isScreenCode || isDs) && /--studio-[a-z0-9-]+/.test(raw)) {
+      errors.push(`${relative}: product/project/DS code must not reference workbench --studio-* tokens.`);
     }
     if (isStudio && !isConsumerAdapter) {
       if (dsTokenPattern && dsTokenPattern.test(raw)) {
@@ -337,8 +427,8 @@ export function checkUiBoundaries(rootDir) {
       }
     }
 
-    // Private --<dsId>-* token references forbidden in products and DS code (use --app-* contract)
-    if ((isProduct || isDs) && dsTokenPattern) {
+    // Private --<dsId>-* token references forbidden in products, projects and DS code (use --app-* contract)
+    if ((isScreenCode || isDs) && dsTokenPattern) {
       dsTokenPattern.lastIndex = 0;
       const foundPrivate = raw.match(dsTokenPattern);
       if (foundPrivate && foundPrivate.length) {
@@ -366,6 +456,16 @@ export function checkUiBoundaries(rootDir) {
       if (isDs && dsId) {
         checkDsStyleBlock(raw, relative, dsId, { requireSurfaceScope: true }, errors);
       }
+
+      if (isScreenCode) {
+        checkScreenStyleBlock(
+          raw,
+          relative,
+          { strictPx, allowExploreColors: isProject && !strictColors },
+          errors,
+          warnings,
+        );
+      }
     }
 
     if (ext === ".vue") {
@@ -386,33 +486,83 @@ export function checkUiBoundaries(rootDir) {
         }
       }
 
-      if (isProduct) {
+      if (isScreenCode) {
+        const allowExploreColors = isProject && !strictColors;
         for (const block of styles) {
-          const rootCss = postcss.parse(block.content, { from: relative });
-          rootCss.walkRules((rule) => {
-            if (isInsideKeyframes(rule)) return;
-            for (const sel of rule.selectors ?? [rule.selector]) {
-              if (/:hover\b/.test(sel)) {
-                errors.push(
-                  `${relative}: product rule "${sel}" uses :hover; phone surfaces are touch-only.`,
-                );
-              }
+          checkScreenStyleBlock(
+            block.content,
+            relative,
+            { strictPx, allowExploreColors },
+            errors,
+            warnings,
+          );
+        }
+        if (templateContent) {
+          for (const m of templateContent.matchAll(/\bstyle="([^"]+)"/g)) {
+            const inline = m[1];
+            if (RAW_HEX_COLOR.test(inline) || RAW_FN_COLOR.test(inline)) {
+              const msg = `${relative}: raw colour in inline style "${inline}". Use a --app-color-* token from foundations.json before merging into Master.`;
+              if (allowExploreColors) warnings.push(msg);
+              else errors.push(msg);
             }
-          });
+          }
         }
       }
     }
   }
 
-  return { ok: errors.length === 0, errors };
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+/**
+ * Scans a Vue screen's `<style>` blocks and static inline `style="..."` attributes for raw colours
+ * (hex, rgb/rgba/hsl/oklch/lab/lch, or named colours on colour-bearing properties). Used both by
+ * `checkUiBoundaries` and by `mergeProject` so raw project exploration colours never reach Master.
+ */
+export function findRawColorsInScreen(vueText, label = "screen.vue") {
+  const hits = [];
+  const { descriptor } = parseSfc(vueText, { filename: label });
+  for (const block of descriptor.styles ?? []) {
+    const rootCss = postcss.parse(block.content, { from: label });
+    rootCss.walkDecls((decl) => {
+      const prop = decl.prop.trim();
+      const val = decl.value.trim();
+      if (prop.startsWith("--")) return;
+      if (
+        RAW_HEX_COLOR.test(val) ||
+        RAW_FN_COLOR.test(val) ||
+        (COLOR_BEARING_PROP.test(prop) && RAW_NAMED_COLOR.test(val))
+      ) {
+        hits.push({ prop, value: val });
+      }
+    });
+  }
+  const tpl = descriptor.template?.content ?? "";
+  if (tpl) {
+    for (const m of tpl.matchAll(/\bstyle="([^"]+)"/g)) {
+      const inline = m[1];
+      if (RAW_HEX_COLOR.test(inline) || RAW_FN_COLOR.test(inline)) {
+        hits.push({ prop: "inline style", value: inline });
+      }
+    }
+  }
+  return hits;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const rootDir = fileURLToPath(new URL("..", import.meta.url));
-  const result = checkUiBoundaries(rootDir);
+  const strictPx = process.argv.includes("--strict-px");
+  const strictColors = process.argv.includes("--strict-colors");
+  const result = checkUiBoundaries(rootDir, { strictPx, strictColors });
+  if (result.warnings.length && process.argv.includes("--show-warnings")) {
+    for (const w of result.warnings) console.warn("BOUNDARY WARN:", w);
+  }
   if (!result.ok) {
     for (const err of result.errors) console.error("BOUNDARY ERROR:", err);
     process.exit(1);
   }
-  console.log("UI boundary check passed.");
+  const warnNote = result.warnings.length
+    ? ` (${result.warnings.length} raw-px notice(s); run with --show-warnings or --strict-px)`
+    : "";
+  console.log(`UI boundary check passed.${warnNote}`);
 }

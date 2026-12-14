@@ -40,7 +40,7 @@ Ninode Studio maintains two strictly separate UI libraries:
 
 ## 3. Must have (every design system)
 
-1. **`foundations.json` (the contract):** Must fill all required colour tokens (`surface-page`, `surface`, `background-brand`, `text`, `text-secondary`, `text-on-brand`, `text-success`, `text-danger`, `text-warning`, `border-subtle`) and pass `resolveFoundations()`. Tokens of the design system's own are allowed and encouraged in `foundations.json` rather than hardcoded in CSS; name and describe them by [design-system-guide.md](design-system-guide.md).
+1. **`foundations.json` (the contract):** Must fill the four core un-guessable colour tokens (`surface-page`, `surface`, `text`, `background-brand`) and pass `resolveFoundations()`. Secondary and status roles not shown yet in early screenshots (`text-secondary`, `border-subtle`, `text-on-brand`, `text-success`, `text-danger`, `text-warning`) derive or fall back to safe placeholder defaults with a warning until replaced. Tokens of the design system's own are allowed and encouraged in `foundations.json` rather than hardcoded in CSS; name and describe them by [design-system-guide.md](design-system-guide.md).
 2. **Scoped surface reset (`surface.css` / `styles.css`):** Every rule sits under `.app-ui[data-ds="<id>"]` and resets `box-sizing`, `font`, `color`, and `background` from `--app-*`.
 3. **In-app navigation chrome (`adapter.ts` → `chrome`):**
    - `NavHeader` (required) — pushed-screen top bar styled by the DS.
@@ -58,10 +58,11 @@ Ninode Studio maintains two strictly separate UI libraries:
 ## 4. Never
 
 - **Never define or read private `--<id>-*` tokens** or redeclare `--app-*` bridge blocks in CSS. All values come from `foundations.json`.
-- **Never write raw colours** (`#hex`, `rgb()`, `hsl()`, named colours except `transparent` / `currentColor`) in design-system CSS or `components/*.vue`.
-- **Never write raw `px` values** for typography (`font-size`, `line-height`), spacing (`padding`, `margin`, `gap`), border-radius, or `box-shadow` in design-system CSS or `components/*.vue` (except `0` / `1px` hairline borders and `50%`).
+- **Never write raw colours** (`#hex`, `rgb()`, `hsl()`, named colours except `transparent` / `currentColor`) in design-system CSS, `components/*.vue`, or Master product screens. On **Project exploration branches** (`pages/forks/`, `pages/new/`), raw colours warn while exploring so a designer can try quick A/B ideas without polluting Master's `foundations.json`, and become hard errors under `--strict-colors` when promoting into Master.
+- **Never write fixed phone-frame widths (`300px`–`500px`)** in product or project screens; layouts must flex across 360 px to 440 px phones.
+- **Never write raw `px` values** for typography (`font-size`, `line-height`), spacing (`padding`, `margin`, `gap`), border-radius, or `box-shadow` in design-system CSS or `components/*.vue` (except `0` / `1px` hairline borders and `50%`). On product and project screens, unmarked raw `px` triggers a boundary notice (and fails under `--strict-px`) unless marked with `/* measured */`.
 - **Never re-implement platform OS parts** inside a design system: no `StatusBar.vue`, no `HomeIndicator.vue`, no custom keyboard, no custom sheet drag/detent/scrim mechanics (`AppSheet` owns those), no manual safe-area bottom bars (`AppBottomBar` owns those).
-- **Never add `:hover` styles** inside phone surfaces (`src/design-systems/*/*.css`, `src/design-systems/*/components/*.vue`, `src/products/**/*.vue`). Phone prototypes are touch-only.
+- **Never add `:hover` styles** inside phone surfaces (`src/design-systems/*/*.css`, `src/design-systems/*/components/*.vue`, product pages, or project pages). Phone prototypes are touch-only.
 - **Never reference `--studio-*` tokens**, workbench assets (`/assets/studio/`), or `src/studio/` code.
 - **Never bundle proprietary fonts** without redistribution rights; use installed-only aliases with documented fallbacks.
 - **Fonts come from the designer's computer by default (owner, 2026-12-13).** Ninode hosts nothing and fetches no font. A screen uses a font installed on the computer (the samples use the system's, with fallbacks) or a font file in the designer's own app or workspace; the workbench's two faces are installed with the studio (`@fontsource/ibm-plex-*`). Never add a web font link (Google Fonts, Adobe Fonts, a CDN) on your own, to the studio, a sample or any design system: it would be an outside connection `SECURITY.md` says there is not. A web font is not forbidden: you may suggest one when it fits, saying it would be fetched from the web each time the app opens, and the designer decides. One they choose, or that their own app already loads, stays in their app.
@@ -74,7 +75,7 @@ Ninode Studio maintains two strictly separate UI libraries:
 
 | Group | Contract roles | Rule |
 | --- | --- | --- |
-| `color` | Semantic tokens, named `<element>-<role>-<emphasis>-<state>` with the element first (`surface`, `background`, `text`, `border`, `icon`, `overlay`, `skeleton`). Standard set: `surface-page`, `surface`, `surface-sunken`, `background-brand(-pressed, -subtle)`, `background-neutral-strong`, `background-neutral-bold`, `background-success(-subtle)`, `background-danger-subtle`, `background-warning-subtle`, `text`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-brand`, `text-on-brand`, `text-success`, `text-danger`, `text-warning`, `border-subtle`, `border-strong`, `border-bold`, `border-brand`, `border-danger`, `border-focused`, `overlay` (+ the design system's own) | A name must start with its element. Valid CSS colour. Ten are required (section 3); the rest are derived from them until set. Names from before 2026-12-10 still resolve for saved projects only (`LEGACY_COLOR_NAMES`). Naming rules, vocabulary and the old-to-new map: [design-system-guide.md](design-system-guide.md). |
+| `color` | Semantic tokens, named `<element>-<role>-<emphasis>-<state>` with the element first (`surface`, `background`, `text`, `border`, `icon`, `overlay`, `skeleton`). Standard set: `surface-page`, `surface`, `surface-sunken`, `background-brand(-pressed, -subtle)`, `background-neutral-strong`, `background-neutral-bold`, `background-success(-subtle)`, `background-danger-subtle`, `background-warning-subtle`, `text`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-brand`, `text-on-brand`, `text-success`, `text-danger`, `text-warning`, `border-subtle`, `border-strong`, `border-bold`, `border-brand`, `border-danger`, `border-focused`, `overlay` (+ the design system's own) | A name must start with its element. Valid CSS colour. Four core roles (`surface-page`, `surface`, `text`, `background-brand`) are required (section 3); secondary/status roles derive or fall back to warned placeholders on day-1 rough drafts until the real designs show them. Names from before 2026-12-10 still resolve for saved projects only (`LEGACY_COLOR_NAMES`). Naming rules, vocabulary and the old-to-new map: [design-system-guide.md](design-system-guide.md). |
 | `type` | `display`, `title-1`, `title-2`, `title-3`, `body`, `body-strong`, `subhead`, `label`, `caption`, `caption-small` (+ team roles) | Craft: whole px; `line >= size`; weight in steps of 100; descending ladder `display > title-1 > title-2 > title-3 >= body >= subhead >= caption >= caption-small`; `body >= 14px`; `caption-small >= 10px`. |
 | `space` | Ascending array of px steps (e.g. `[0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64]`) | Craft: unique ascending even whole px. |
 | `layout` | `screen-margin`, `section-gap`, `group-gap`, `inline-gap`, `card-padding` | Craft: each must be a step of `space`. |
@@ -98,7 +99,7 @@ A design system that has grown past its first screens records colour in three gr
 
 **Dark (owner, 2026-12-11: "its app so dark mode ok"):** a design system whose app has a dark mode adds a `dark` group: `"dark": { "surface-page": "{palette.ink-950}", "text": "{palette.white}" }`. It gives an existing colour token (semantic or component) its dark value; every token not named there is followed again with the dark values, so one written in terms of others follows them into dark. Without a `dark` group the app stays light, as a real app without dark mode does. Contrast is checked in dark too. Take it from the team's source; never invent a dark set for an app that has none.
 
-With a `palette` present, a raw colour written in `color`, `component` or `dark` is refused, and each own token must carry a `$description`. `npm run check:packs` also refuses a colour that a file uses but its design system does not define. How to name, write and add one, and how the Design System tab shows the record: [design-system-guide.md](design-system-guide.md).
+With a `palette` present, a raw colour written in `color`, `component` or `dark` is refused, and any own token without a `$description` is warned. `npm run check:packs` also refuses a colour that a file uses but its design system does not define. How to name, write and add one, and how the Design System tab shows the record: [design-system-guide.md](design-system-guide.md).
 
 ### Using contract tokens in CSS
 
@@ -148,12 +149,15 @@ The workbench search engine (`src/studio/design-system/catalogSearch.ts`) adds s
 
 ## 8. Verification checklist
 
-- [ ] `npm run check:ui-boundaries` — passes (no raw colours, no raw `px` on type/space/radius/shadow, no private `--<id>-*` tokens, no `:hover` on phone surfaces, strict CSS scope & import boundaries).
-- [ ] `npm run check:packs` — passes (all required contract slots filled, valid foundations, required chrome/presentation/icon roles present, no DS `StatusBar`/`HomeIndicator`).
-- [ ] `node scripts/knowledge.mjs --check` — passes (no broken shard paths or links).
+- [ ] `npm run check:conformance` — one-command static gate covering `check:layers`, `check:ui-boundaries` (Master + project branch pages: no fixed `300..500px` phone widths, no private `--<id>-*` tokens, no `:hover`; raw colours error on Master/DS and warn during Project exploration, erroring under `--strict-colors`), `check:packs` (including undefined tokens in project pages and banning raw `setTimeout`/`setInterval` in `scenarios.ts`), `check:projects`, and `knowledge --check`.
+- [ ] Optional: `npm run check:responsive -- --product <id>` — drives the studio's real OS, device, text-size, dark-mode, and language controls in headless Chrome (`Galaxy S24 360px XL`, `iPhone SE 375×667 XL`, `iPhone 17 Pro Max 440px Dark`, `iPhone 16 XL` longest locale) to catch horizontal overflow, clipped text, safe-area collisions, and iOS 44 pt / Android 48 dp touch targets on demand.
 - [ ] `npm run lint` and `npm run build` — pass with zero warnings/errors.
-- [ ] `npm test` — passes (including `foundations.test.mjs`, `ui-boundaries.test.mjs`, `packs.test.mjs`).
-- [ ] Browser review on **iOS** and **Android**: Design System catalog renders cleanly, editing a `foundations.json` value visibly updates components, and text-size `Regular / L / XL` scales cleanly.
+- [ ] `npm test` — passes (including `foundations.test.mjs`, `ui-boundaries.test.mjs`, `packs.test.mjs`, `conformance-negative-controls.test.mjs`, `cross-feature-invariants.test.mjs`).
+- [ ] Browser review on **iOS** and **Android**: Design System catalog renders cleanly, editing a `foundations.json` value visibly updates components, and text-size `Regular / L / XL` scales cleanly on both Master and project pages.
+
+> **Core architecture.** This note describes how the platform works for every app, not one app or
+> sample. Change it only when the owner re-architects it, and then update its rules and their
+> reasons in the same change, so the next agent reads why, not only what.
 
 ## Recheck only when
 

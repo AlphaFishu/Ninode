@@ -15,10 +15,12 @@ import { parseBoundedJson } from "./data/validation";
 import { readStored, writeStored, type StorageFailure } from "./storage";
 import { useScenePlanner } from "./scenarios/useScenePlanner";
 import {
+  appendPageViewContext,
   encodePageReference,
   scopePageReference,
   withProjectPages,
 } from "./pageReferences/model";
+import { closeAllSheets } from "../app/sheetStack";
 import type {
   AppChrome,
   BaseData,
@@ -61,7 +63,10 @@ export function usePrototypeStudio<TData extends BaseData>(
 ): StudioContext<TData> {
   const routeRegistry = createPackRouteRegistry(pack);
   const lang = createAppLanguage(pack.locales, pack.id);
-  const os = createOsController(pack.id, pack.name);
+  let onAppKilledHandler: (() => void) | null = null;
+  const os = createOsController(pack.id, pack.name, {
+    onAppKilled: () => onAppKilledHandler?.(),
+  });
   const storageNotice = ref<StorageFailure | null>(null);
   const onStorageFailure = (failure: StorageFailure) => {
     storageNotice.value = failure;
@@ -181,6 +186,10 @@ export function usePrototypeStudio<TData extends BaseData>(
       pageTitle.value = null;
       designNotice.value = null;
     },
+    onHashNavigate: (target) => {
+      if (projectHooks.onHashNavigate) projectHooks.onHashNavigate(target);
+      else router.navigate(target, true);
+    },
   });
 
   const boundaries = createReturnBoundary(router, pack.homeRoute);
@@ -194,6 +203,7 @@ export function usePrototypeStudio<TData extends BaseData>(
     resolveOverride?: (route: RouteId) => Component | null;
     onDataChanged?: () => void;
     pageConditions?: (route: RouteId) => readonly string[] | null;
+    onHashNavigate?: (route: RouteId) => void;
   } = {};
   // A page a project adds is unknown to the product, so its condition sets come from its own code
   // (the project layer reads it); every other page keeps the product's declaration.
@@ -236,9 +246,16 @@ export function usePrototypeStudio<TData extends BaseData>(
   }
   const sceneJourney = computed(() => inEffect(planner.sceneScope.value, planner.sceneJourney.value));
   const pageConditionSets = computed(() => {
-    const mains = projectConditions(router.route.value) ?? [planner.sceneScope.value];
+    const route = router.route.value;
+    const projectSets = projectConditions(route);
+    const mains =
+      projectSets ??
+      (pack.scenarios.journeyScopes
+        ? [...pack.scenarios.journeyScopes(route)]
+        : [planner.sceneScope.value]);
     const out: string[] = [];
     for (const main of mains) {
+      if (!main) continue;
       for (const set of [main, ...(pack.scenarios.conditionSets?.(main) ?? [])]) {
         if (!out.includes(set) && pack.scenarios.journeyChoices(set).length > 1) out.push(set);
       }
@@ -250,9 +267,39 @@ export function usePrototypeStudio<TData extends BaseData>(
   const operations = createOperationsEngine<TData>({
     getData: () => data.value,
     getOutcome: (scope) => outcomeIn(scope),
+    isOffline: () => os.isOffline.value,
     defaultLatencyMs: options.latencyMs,
   });
   operationsRef = operations;
+
+  function clearTransientState() {
+    operations.bumpEpoch();
+    operations.clearPending();
+    closeAllSheets();
+    dismissToast();
+    os.dismissTransient();
+    designNotice.value = null;
+  }
+
+  // Force-closing the app from the OS switcher performs a real cold launch reset: clears transient
+  // UI, pending waits, navigation stack and session picks so reopening starts cleanly at startRoute.
+  onAppKilledHandler = () => {
+    clearTransientState();
+    boundaries.clear();
+    checkpoints.clear();
+    pack.sessionState?.clear();
+    router.restore(
+      {
+        route: startRoute.value,
+        history: [startRoute.value],
+        previousRoute: null,
+      },
+      "none",
+    );
+    pagePresentation.value = "normal";
+    pageOwnsHomeIndicator.value = false;
+    pageTitle.value = null;
+  };
 
   // --- In-place Preview Data Editing ----------------------------------------
   let previewViewport: Element | null = null;
@@ -282,6 +329,15 @@ export function usePrototypeStudio<TData extends BaseData>(
     boundaries,
     bumpEpoch: operations.bumpEpoch,
     clearPending: operations.clearPending,
+    clearTransient: () => {
+      closeAllSheets();
+      dismissToast();
+      os.dismissTransient();
+      designNotice.value = null;
+    },
+    resetAllConditions: () => {
+      planner.restoreScenePlan({ journeys: {}, pages: {}, sections: {} });
+    },
     setPresentation: (value) => {
       pagePresentation.value = value;
     },
@@ -674,6 +730,7 @@ export function usePrototypeStudio<TData extends BaseData>(
     latency: operations.latency,
     fullscreenLoading: operations.fullscreenLoading,
     beginFullscreenLoading: operations.beginFullscreenLoading,
+    waitFor: operations.waitFor,
 
     scenePlan: planner.scenePlan,
     sceneScope: planner.sceneScope,
@@ -701,9 +758,10 @@ export function usePrototypeStudio<TData extends BaseData>(
       const route = router.route.value;
       const flag = pack.pageReferences.flag?.read(ctx as unknown as StudioContext) ?? false;
       try {
-        const model = route.startsWith("p.")
-          ? withProjectPages(pack.pageReferences, pack.id, [{ route }])
-          : pack.pageReferences;
+        const inRegistry = pack.pageReferences.registry.pages.some((p) => p.route === route);
+        const model = inRegistry
+          ? pack.pageReferences
+          : withProjectPages(pack.pageReferences, pack.id, [{ route }]);
         const page = encodePageReference(model, {
           route,
           presetId: startingData.value,
@@ -724,6 +782,46 @@ export function usePrototypeStudio<TData extends BaseData>(
         return null;
       }
     }),
+    pageReferenceFull: computed(() => {
+      const base = ctx.pageReference.value;
+      if (!base) return null;
+      // Include non-default secondary condition sets and non-default section states alongside the
+      // visible phone environment. Stay compact (bare permanent ID) when everything is at default.
+      const extraConds: Record<string, string> = {};
+      for (const set of pageConditionSets.value) {
+        if (set === planner.sceneScope.value) continue;
+        const picked = outcomeIn(set).outcome;
+        const defaultId = pack.scenarios.journeyChoices(set)[0]?.id;
+        if (picked && picked !== defaultId) extraConds[set] = picked;
+      }
+      const activeSections: Record<string, string> = {};
+      for (const [slot, st] of Object.entries(planner.sectionScenes.value)) {
+        if (st && st !== "ready") activeSections[slot] = st;
+      }
+      const defaultLocale = pack.locales[0]?.id ?? "en";
+      const defaultTextSize = designSystem.textSizeSteps?.[0]?.id ?? "regular";
+      const defaultDevice = initialDevice.id;
+      const isDefaultView =
+        os.platform.value === "ios" &&
+        device.value.id === defaultDevice &&
+        lang.activeLocale.value.id === defaultLocale &&
+        textSize.value === defaultTextSize &&
+        appearance.value === "light" &&
+        !os.isOffline.value &&
+        Object.keys(extraConds).length === 0 &&
+        Object.keys(activeSections).length === 0;
+      if (isDefaultView) return base;
+      return appendPageViewContext(base, {
+        platform: os.platform.value,
+        device: device.value.id,
+        locale: lang.activeLocale.value.id,
+        textSize: textSize.value,
+        appearance: appearance.value,
+        offline: os.isOffline.value || undefined,
+        conditions: Object.keys(extraConds).length ? extraConds : undefined,
+        sections: Object.keys(activeSections).length ? activeSections : undefined,
+      });
+    }),
     toast,
     showToast,
     dismissToast,
@@ -736,6 +834,7 @@ export function usePrototypeStudio<TData extends BaseData>(
     previousStep,
     canPreviousStep: checkpoints.canPreviousStep,
     clearCache: resets.clearCache,
+    clearTransientState,
     runRevision: resets.runRevision,
     suspendPreview: resets.suspendPreview,
     setPreviewViewport: (el) => {

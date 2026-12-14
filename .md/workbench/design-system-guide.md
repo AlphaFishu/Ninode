@@ -299,3 +299,7 @@ Read on 2026-12-10:
 - **Ant Design** (`ant.design/docs/react/customize-theme`, `/docs/spec/colors`): seed, map and
   alias tokens in layers, each derived from the one before; palettes as ten-step ramps; a Design
   Token table on every component page.
+
+> **Core architecture.** This note describes how the platform works for every app, not one app or
+> sample. Change it only when the owner re-architects it, and then update its rules and their
+> reasons in the same change, so the next agent reads why, not only what.

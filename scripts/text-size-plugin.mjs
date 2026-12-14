@@ -104,7 +104,11 @@ export default function textSizePlugin() {
       if (rel.startsWith("src/studio/")) return null;
 
       const owner = sources.ofFile(rel);
-      const dsId = !owner ? null : owner.kind === "design-system" ? owner.id : (productToDs.get(owner.id) ?? null);
+      const dsId = !owner
+        ? null
+        : owner.kind === "design-system"
+          ? owner.id
+          : (productToDs.get(owner.id) ?? null);
       const innerRel = owner?.rest ?? rel;
       if (!dsId || !configs.has(dsId)) return null;
       const cfg = configs.get(dsId);

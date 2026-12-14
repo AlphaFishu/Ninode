@@ -27,6 +27,7 @@ export function createResetController<TData extends BaseData>(deps: {
   bumpEpoch: () => number;
   clearPending: () => void;
   setPresentation: (presentation: string) => void;
+  clearTransient?: () => void;
   resetAllConditions?: () => void;
   onDataReplaced?: () => void;
 }): ResetController {
@@ -75,6 +76,7 @@ export function createResetController<TData extends BaseData>(deps: {
   function clearCache(scope: CacheResetScope = "interactions") {
     deps.bumpEpoch();
     deps.clearPending();
+    deps.clearTransient?.();
     deps.boundaries.clear();
     deps.checkpoints.clear();
     deps.pack.sessionState?.clear();
@@ -90,6 +92,7 @@ export function createResetController<TData extends BaseData>(deps: {
       }
       deps.data.value = fresh;
       deps.router.clearCompleted();
+      deps.resetAllConditions?.();
       deps.onDataReplaced?.();
     }
 

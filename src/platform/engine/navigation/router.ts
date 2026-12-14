@@ -19,6 +19,8 @@ export interface RouterOptions {
   syncHash?: boolean;
   onBeforeNavigate?: (from: RouteId, to: RouteId) => void;
   onNavigate?: (from: RouteId, to: RouteId) => void;
+  /** Optional arrival interceptor for direct URL hash changes (`location.hash = '#/...'`). */
+  onHashNavigate?: (to: RouteId) => void;
 }
 
 export interface RouterStateSnapshot {
@@ -150,6 +152,10 @@ export function createStudioRouter(options: RouterOptions): StudioRouter {
     const parsed = routeFromHash(window.location.hash);
     const valid = resolveValid(parsed);
     if (valid === route.value) return;
+    if (options.onHashNavigate) {
+      options.onHashNavigate(valid);
+      return;
+    }
     navigate(valid, true);
   }
 

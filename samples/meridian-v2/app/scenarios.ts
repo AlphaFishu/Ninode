@@ -178,6 +178,11 @@ export const meridianScenarios: ScenarioModel = {
   conditionSets(scope) {
     return scope === "scan" ? ["scan-read"] : [];
   },
+  conditionMode(scope) {
+    // Home's travel-day switch and Scan's camera target change the screen immediately ("context");
+    // booking, check-in and scan-read outcomes wait passively until the user acts ("outcome").
+    return scope === "home" || scope === "scan" ? "context" : "outcome";
+  },
   pageStates() {
     return COMMON_PAGE_STATES;
   },
@@ -561,40 +566,6 @@ export const meridianScenarios: ScenarioModel = {
       ],
     },
 
-    // Sheet previews on Book
-    book: {
-      label: "Booking sheet previews",
-      defaultPage(studio) {
-        studio.editPreviewData((cur) => {
-          (cur as MeridianData).interactions.activeSheet = "none";
-        });
-      },
-      branches: [
-        {
-          id: "sheet-origin",
-          label: "Departure airport picker",
-          target: "Bottom sheet",
-          icon: "popup",
-          run(studio) {
-            studio.editPreviewData((cur) => {
-              (cur as MeridianData).interactions.activeSheet = "origin";
-            });
-          },
-        },
-        {
-          id: "sheet-dest",
-          label: "Destination airport picker",
-          target: "Bottom sheet",
-          icon: "popup",
-          run(studio) {
-            studio.editPreviewData((cur) => {
-              (cur as MeridianData).interactions.activeSheet = "destination";
-            });
-          },
-        },
-      ],
-    },
-
     // Pending ticket confirmation on Trips
     trips: {
       label: "Airline ticketing confirmation",
@@ -648,33 +619,111 @@ export const meridianScenarios: ScenarioModel = {
       ],
     },
   },
+  // User-tappable airport pickers are State/Presentation previews, not Journey triggers.
+  sheetPreviews: {
+    book: {
+      label: "Booking sheet previews",
+      defaultPage(studio) {
+        studio.editPreviewData((cur) => {
+          (cur as MeridianData).interactions.activeSheet = "none";
+        });
+      },
+      branches: [
+        {
+          id: "sheet-origin",
+          label: "Departure airport picker",
+          target: "Bottom sheet",
+          icon: "popup",
+          run(studio) {
+            studio.editPreviewData((cur) => {
+              (cur as MeridianData).interactions.activeSheet = "origin";
+            });
+          },
+        },
+        {
+          id: "sheet-dest",
+          label: "Destination airport picker",
+          target: "Bottom sheet",
+          icon: "popup",
+          run(studio) {
+            studio.editPreviewData((cur) => {
+              (cur as MeridianData).interactions.activeSheet = "destination";
+            });
+          },
+        },
+      ],
+    },
+  },
+  // App-wide external events that can arrive on any screen (e.g. airline push tap).
+  appTriggers: [
+    {
+      label: "Airline push (any screen)",
+      kind: "app-wide",
+      branches: [
+        {
+          id: "app-push-boarding-open",
+          label: "Boarding call push tapped",
+          target: "Opens Boarding pass",
+          icon: "input",
+          opensPage: true,
+          triggerKind: "app-wide",
+          needs: needsFlight,
+          run(studio) {
+            const d = studio.data.value as MeridianData;
+            const target = resolveActiveBooking(d);
+            if (!target) return;
+            meridianSession.selectedBookingId = target.id;
+            studio.editPreviewData((cur) => {
+              const b = (cur as MeridianData).bookings.find((x) => x.id === target.id);
+              if (b && b.status !== "boarded") b.status = "boarding";
+            });
+            studio.os.sendOsNotification(
+              studio.t({ en: `Boarding now · ${target.flightNumber}`, fr: `Embarquement · ${target.flightNumber}`, de: `Boarding · ${target.flightNumber}` }),
+              studio.t({ en: `Proceed to gate ${target.gate}.`, fr: `Rendez-vous porte ${target.gate}.`, de: `Bitte zu Gate ${target.gate}.` }),
+            );
+            studio.os.openApp();
+            studio.navigate("boarding-pass", true);
+          },
+        },
+      ],
+    },
+  ],
 };
 
 // A real reader does not answer at once. Every scan, whichever side holds the code, is read first
 // (the frame locks or the gate beeps), then checked with the airline, and only then moves on.
+// Uses platform `studio.waitFor` so leaving the screen, resetting or switching branch cancels
+// cleanly with zero zombie navigation, and the Journey console awaits real completion.
 const READ_MS = 700;
 const CHECK_MS = 1500;
 for (const route of ["boarding-pass", "scan"] as const) {
-  for (const branch of meridianScenarios.branches?.[route]?.branches ?? []) {
-    const answer = branch.run;
-    branch.run = (studio) => {
-      if (meridianSession.scanPhase !== "idle") return;
-      meridianSession.scanError = null;
-      meridianSession.gateAlert = null;
-      // A code the camera can't read never locks: no "Code found", no airline check, just the
-      // message after a moment. An expired one reads, then the airline turns it down.
-      if (route === "scan" && studio.conditionIn("scan-read") === "unreadable") {
-        setTimeout(() => answer(studio), READ_MS);
-        return;
-      }
-      meridianSession.scanPhase = "reading";
-      setTimeout(() => {
-        meridianSession.scanPhase = "checking";
-        setTimeout(() => {
+  const entry = meridianScenarios.branches[route];
+  const groups = !entry ? [] : Array.isArray(entry) ? entry : [entry];
+  for (const group of groups) {
+    for (const branch of group.branches) {
+      const answer = branch.run;
+      branch.run = async (studio: StudioContext) => {
+        if (meridianSession.scanPhase !== "idle") return;
+        meridianSession.scanError = null;
+        meridianSession.gateAlert = null;
+        // A code the camera can't read never locks: no "Code found", no airline check, just the
+        // message after a moment. An expired one reads, then the airline turns it down.
+        if (route === "scan" && studio.conditionIn("scan-read") === "unreadable") {
+          if (!(await studio.waitFor(READ_MS))) return;
+          await answer(studio);
+          return;
+        }
+        meridianSession.scanPhase = "reading";
+        try {
+          if (!(await studio.waitFor(READ_MS))) return;
+          meridianSession.scanPhase = "checking";
+          if (!(await studio.waitFor(CHECK_MS))) return;
           meridianSession.scanPhase = "idle";
-          answer(studio);
-        }, CHECK_MS);
-      }, READ_MS);
-    };
+          await answer(studio);
+        } finally {
+          meridianSession.scanPhase = "idle";
+        }
+      };
+    }
   }
 }

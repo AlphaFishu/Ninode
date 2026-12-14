@@ -25,9 +25,10 @@ after SaaS product tours.
   (`scripts/tour.mjs`), which asks the dev server (`/__studio/tour`,
   `scripts/studio-projects-plugin.mjs`) to tell every open studio tab to start the tour again from
   the start page.
-- Whenever it starts, the Console is switched on and Show original off (owner, 2026-12-12), and the
-  Journey / State / Data step switches the Console on again if they turned it off
-  (`setUpStudioForTour` in `StudioShell.vue`).
+- Whenever it starts, the Console is switched on, its tab reset to Journey whatever was left open,
+  and Show original turned off (owner, 2026-12-12 and 2026-12-13: friends landed on the Data tab
+  they did not know), and the Journey / State / Data step switches the Console on again if they
+  turned it off (`setUpStudioForTour` in `StudioShell.vue`).
 - The studio steps always show a sample's project branch (owner, 2026-12-12: "i told you to select
   the project branch already"): as the phone step and the variants step open, with no project open
   (Master, or a product of the designer's own) the tour opens the project the sample's View opens,
@@ -36,11 +37,12 @@ after SaaS product tours.
 
 ## Steps
 
-Ten steps: the phone, the project's variants (its flow cards), the master's arrow, the map,
-Journey / State / Data, Clear cache, Build / Flows / Design System, the Project menu, then
-"+ Create new product profile" in the profiles (opened for them) back to the start page, where the
-Copy prompt tile is lit as how to get started (clicking it copies), then a closing window: "You can
-always start from here" and how to get the tour again.
+Eleven steps (`id` in `tour.ts`): open a sample (`open-sample`), the phone, the project's variants
+(its flow cards), the master's arrow (`master-map`), the map, Journey / State / Data (`logic`), Clear
+cache, Build / Flows / Design System (`views`), the Project menu, then "+ Create new product profile"
+in the profiles (opened for them, `create`) back to the start page, where the Copy prompt tile is
+lit as how to get started (`prompt`), then a closing window: "You can always start from here" and
+how to get the tour again.
 
 ## Clicks
 
@@ -48,8 +50,7 @@ always start from here" and how to get the tour again.
   cache only moves on, no window). Only a click on something that does a job counts (a button, a
   tab, a switch, a link): empty space in a lit panel does nothing (owner, 2026-12-12, the map and
   Journey panels). The phone is the one exception: any tap on it moves on, as tapping it is trying
-  it (`anyClick`). On a step whose click matters (the master arrow, the menu,
-  Create) Next clicks it for them.
+  it (`anyClick`).
 - Parts in a spot that belong to a later step are blocked: on the variants step a click on a card's
   arrow shakes the box and a red note hanging 8 px under the box, as wide as it, says the arrows come
   next (above the box when there is no room; owner, 2026-12-12: "this box should be red and below
@@ -60,6 +61,26 @@ always start from here" and how to get the tour again.
 - Skip asks first, calmly, and says how to get it again; OK ends it for good.
 - Steps point at the studio's own parts (a `data-tour` mark or a stable label), never at a product's
   pages; a spot the window does not have is passed after a few seconds.
+
+## The Ninode Guide (Next clicks for you)
+
+Most people press Next instead of clicking the screen (owner, 2026-12-13, from testing with users;
+he had asked for it on 2026-12-12: "I want user to click a place or next which system will click
+for you"). So on Next, a guide does the step's action for them:
+
+- A green cursor (`--tour-guide`, #1fbf55) in the style of a multiplayer cursor, with a "Ninode
+  Guide" name tag, flies in from the middle of the cutout's right edge, clicks the step's spot and
+  leaves a green ripple; the tour moves on after the step's `linger`.
+- Each step says what the guide does: `click` (a fixed selector), `pick(ctx)` (chosen by rule), or
+  `moves(ctx)` (a list of clicks and drags). Targets are chosen by rule so the next step always has
+  something to try: on the map, the first page that is not the current one and has Journey events
+  (`ctx.pageHasJourney`, `src/studio/scenarios/registry.ts`); on the variants, a card not already
+  selected whose page has events; on the Console, a Journey control.
+- On the phone step the guide drags like a finger (real pointer events, so Meridian's page scrolls
+  and Farnest's photo feed swipes to the next stay), then taps the Trips tab.
+- It never copies a prompt: the last step only lights Copy prompt. Copying a prompt into an agent's
+  chat is always the user's own act (owner, 2026-12-13: "i dont want to do prompt injection without
+  user action").
 
 ## Words
 

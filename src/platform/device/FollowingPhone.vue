@@ -26,23 +26,102 @@ const studio = useStudioContext();
 const ownChrome = ref<Partial<AppChrome> | null>(null);
 const ownTitle = ref<string | null>(null);
 const noop = () => {};
+// Read-only OS wrapper: mirrors all reactive OS state (platform, offline, permissions, keyboard,
+// appearance) while preventing Master's mounted component from mutating the live OS controller.
+const readonlyOs = Object.assign(Object.create(studio.os), {
+  setCameraInUse: noop,
+  setPlatform: noop,
+  goHome: noop,
+  openApp: noop,
+  openOsSettings: noop,
+  pushSettingsRoute: noop,
+  popSettingsRoute: () => false,
+  openSwitcher: noop,
+  quickSwitchApp: () => false,
+  killApp: noop,
+  killAllApps: noop,
+  openKeyboard: noop,
+  closeKeyboard: noop,
+  pushKeyboard: noop,
+  setKeyboardMeasuredHeight: noop,
+  setHardwareKeyboard: noop,
+  requestPermission: async (kind: Parameters<typeof studio.os.checkPermission>[0]) =>
+    studio.os.checkPermission(kind),
+  resolvePrompt: noop,
+  setPermission: noop,
+  revokePermission: noop,
+  revokeAllPermissions: noop,
+  resetPermission: noop,
+  resetPermissions: noop,
+  setEnvironment: noop,
+  resetEnvironment: noop,
+  sendOsNotification: () => false,
+  dismissBanner: noop,
+  dismissTransient: noop,
+  dispose: noop,
+});
 const follower = Object.assign(Object.create(studio) as StudioContext, {
+  os: readonlyOs,
   setPageChrome: (chrome: Partial<AppChrome> | null) => (ownChrome.value = chrome),
   setPageTitle: (title: string | null) => (ownTitle.value = title),
   publishPagePresentation: noop,
   setPreviewViewport: noop,
   dispatchAction: noop,
-  // Going somewhere from here goes nowhere: the phone stays on the page it follows.
+  // Going somewhere or writing data/state from Master's comparison phone is blocked so Master
+  // can never mutate the live project being inspected.
   navigate: () => studio.route.value,
   back: () => false,
   returnToRoute: () => studio.route.value,
   closeTo: () => studio.route.value,
+  captureReturn: noop,
+  markStepCompleted: noop,
+  editPreviewData: noop,
+  applyStartingData: noop,
+  applyProfile: noop,
+  saveProfile: (candidate: Parameters<StudioContext["saveProfile"]>[0]) => candidate,
+  importData: () => ({ ok: false, error: "Comparison phone is read-only." }),
+  runOperation: async <TInput, TResult>(opts: { capture: () => TInput }) => ({
+    outcome: "cancelled",
+    status: "cancelled" as const,
+    input: opts.capture(),
+  }),
+  resolvePending: () => null,
+  waitFor: async () => false,
+  chooseJourney: noop,
+  choosePage: noop,
+  setSectionScene: noop,
+  resetSceneTab: noop,
+  restoreScenePlan: () => ({ ok: false, error: "Comparison phone is read-only." }),
+  clearCache: noop,
+  clearTransientState: noop,
+  refreshPage: noop,
+  runFromStart: noop,
+  previousStep: () => false,
+  setStartRoute: noop,
+  setLanguage: noop,
+  setDevice: noop,
+  setTextSize: noop,
+  setAppAppearance: noop,
   showToast: noop,
+  dismissToast: noop,
+  showStudioToast: noop,
+  dismissStudioToast: noop,
 } satisfies Partial<StudioContext>);
 provide(StudioKey, follower);
 provide(FollowingPhoneKey, true);
 const sheetHostRef = ref<HTMLElement | null>(null);
 provide(SheetPortalKey, sheetHostRef);
+
+const osSurface = computed(() => studio.os.surface.value);
+const keyboardInsetPx = computed(() =>
+  studio.os.keyboard.value.visible ? `${studio.os.keyboard.value.insetHeight}px` : "0px",
+);
+const surfacePauseLabel = computed(() => {
+  if (osSurface.value === "home") return "Viewing OS Home Screen";
+  if (osSurface.value === "settings") return "Viewing OS Settings";
+  if (osSurface.value === "switcher") return "Viewing App Switcher";
+  return "";
+});
 
 watch(
   () => studio.route.value,
@@ -165,7 +244,7 @@ onBeforeUnmount(() => document.removeEventListener("scroll", followScroll, true)
               '--app-nav-height': navBar.height + 'px',
               '--app-nav-button': navBar.button + 'px',
               '--app-nav-inset': navBar.inset + 'px',
-              '--app-keyboard-inset': '0px',
+              '--app-keyboard-inset': keyboardInsetPx,
             }"
           >
             <div class="device-inert-body">
@@ -212,7 +291,7 @@ onBeforeUnmount(() => document.removeEventListener("scroll", followScroll, true)
                       </div>
                       <PageStateLayer v-if="pageComponent && policy.surface === 'page'" placement="page" />
                     </div>
-                    <div class="device-page-bottom" data-page-bottom :style="{ '--app-bottom-inset': (showTabBar ? 0 : safeBottom) + 'px' }" />
+                    <div v-show="!policy.hidesContent" class="device-page-bottom" data-page-bottom :style="{ '--app-bottom-inset': (showTabBar ? 0 : safeBottom) + 'px' }" />
                   </div>
                 </div>
                 <div v-if="showTabBar" class="device-bottom-chrome" style="background: var(--app-surface, var(--app-header-fill, #ffffff))">
@@ -223,6 +302,9 @@ onBeforeUnmount(() => document.removeEventListener("scroll", followScroll, true)
             </div>
             <div ref="sheetHostRef" class="device-sheet-host" />
             <PageStateLayer v-if="pageComponent && policy.surface === 'sheet'" placement="sheet" />
+            <div v-if="surfacePauseLabel" class="following-os-pause" aria-hidden="true">
+              <span>{{ surfacePauseLabel }}</span>
+            </div>
           </div>
 
           <div class="device-os-status-layer">
@@ -254,5 +336,23 @@ onBeforeUnmount(() => document.removeEventListener("scroll", followScroll, true)
 }
 .following-none p {
   margin: 0;
+}
+.following-os-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-color-overlay, rgba(0, 0, 0, 0.35));
+  padding: 0 24px;
+  text-align: center;
+}
+.following-os-pause span {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--app-color-surface, #ffffff);
+  color: var(--app-color-text, #111111);
+  font: var(--app-font-caption);
 }
 </style>

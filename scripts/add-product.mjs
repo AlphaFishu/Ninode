@@ -105,8 +105,8 @@ defineProps<{ data: ${pascal}Data }>();
 <style scoped>
 .home-page {
   display: grid;
-  gap: 10px;
-  padding: 20px 16px;
+  gap: var(--app-space-12);
+  padding: var(--app-space-20) var(--app-space-16);
 }
 </style>
 `,

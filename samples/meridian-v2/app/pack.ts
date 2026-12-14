@@ -47,6 +47,20 @@ function pickTheFlight(studio: StudioContext) {
   if (next) meridianSession.selectedBookingId = next.id;
 }
 
+/**
+ * Booking steps after Home (Select flight through Review and pay) require a route and dates to
+ * list flights or price a trip: with an unfilled search form (e.g. a clean account on Home B:
+ * search first), a direct jump opens them with data that carries a search.
+ */
+const needsASearch = (studio: StudioContext) => {
+  const { origin, destination, departDate } = (studio.data.value as MeridianData).search;
+  return origin && destination && departDate ? null : "a destination and dates";
+};
+
+function resetBookingTrip() {
+  meridianSession.trip = emptyTrip();
+}
+
 export default definePack<MeridianData>({
   id: "meridian-v2",
   sample: true,
@@ -107,6 +121,8 @@ export default definePack<MeridianData>({
           id: "flight-results",
           title: { en: "Select flight", fr: "Choisir un vol", de: "Flug wählen" },
           component: FlightResultsPage,
+          needs: needsASearch,
+          arrive: resetBookingTrip,
           // The page draws the top bar itself: it carries the search.
           chrome: { scrollUnderStatus: true },
         },
@@ -114,6 +130,8 @@ export default definePack<MeridianData>({
           id: "return-results",
           title: { en: "Select flight back", fr: "Choisir le vol retour", de: "Rückflug wählen" },
           component: ReturnResultsPage,
+          needs: needsASearch,
+          arrive: resetBookingTrip,
           // The page draws the top bar itself: it carries the search.
           chrome: { scrollUnderStatus: true },
         },
@@ -121,6 +139,8 @@ export default definePack<MeridianData>({
           id: "passenger-details",
           title: { en: "Travellers", fr: "Voyageurs", de: "Reisende" },
           component: PassengerDetailsPage,
+          needs: needsASearch,
+          arrive: resetBookingTrip,
           // The page draws the top bar itself (parts/BookingHeader): it carries the trip and the steps.
           // The four steps share it, so Next and Back between them change the page in place.
           chrome: { scrollUnderStatus: true, continues: "booking-steps" },
@@ -129,6 +149,8 @@ export default definePack<MeridianData>({
           id: "seat-select",
           title: { en: "Choose seats", fr: "Choisir les sièges", de: "Sitzplätze wählen" },
           component: SeatSelectPage,
+          needs: needsASearch,
+          arrive: resetBookingTrip,
           // The page draws the top bar itself (parts/BookingHeader): it carries the trip and the steps.
           // The four steps share it, so Next and Back between them change the page in place.
           chrome: { scrollUnderStatus: true, continues: "booking-steps" },
@@ -137,6 +159,8 @@ export default definePack<MeridianData>({
           id: "trip-extras",
           title: { en: "Extras", fr: "Options", de: "Zusatzleistungen" },
           component: ExtrasPage,
+          needs: needsASearch,
+          arrive: resetBookingTrip,
           // The page draws the top bar itself (parts/BookingHeader): it carries the trip and the steps.
           // The four steps share it, so Next and Back between them change the page in place.
           chrome: { scrollUnderStatus: true, continues: "booking-steps" },
@@ -145,6 +169,8 @@ export default definePack<MeridianData>({
           id: "confirm-booking",
           title: { en: "Review and pay", fr: "Vérifier et payer", de: "Prüfen und bezahlen" },
           component: ConfirmBookingPage,
+          needs: needsASearch,
+          arrive: resetBookingTrip,
           // The page draws the top bar itself (parts/BookingHeader): it carries the trip and the steps.
           // The four steps share it, so Next and Back between them change the page in place.
           chrome: { scrollUnderStatus: true, continues: "booking-steps" },

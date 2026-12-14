@@ -162,8 +162,11 @@ test("colour is recorded in three layers: palette, roles pointing at it, compone
   });
   assert.deepEqual(theirs.errors, []);
   assert.match(theirs.warnings.join("\n"), /Source kept: color\.champagne does not start with what it colours/);
-  // With a palette, a token of the system's own must say what it is for.
-  assert.match(errs({ color: { ...roles, "background-highlight": "{palette.sand-100}" } }), /color\.background-highlight has no "\$description"/);
+  // With a palette, an own token without a $description warns (never blocks a rough draft).
+  assert.match(
+    resolveFoundations({ palette, color: { ...roles, "background-highlight": "{palette.sand-100}" }, component }).warnings.join("\n"),
+    /color\.background-highlight has no "\$description"/,
+  );
   // A token is a role or a component colour, and belongs to one component.
   assert.match(errs({ component: { seat: { text: "{palette.white}" } } }), /has the name of a colour role/);
   assert.match(errs({ component: { seat: { "seat-a": "{palette.white}" }, cabin: { "seat-a": "{palette.white}" } } }), /already a colour of another component/);
@@ -203,4 +206,21 @@ test("a dark group gives tokens their dark values; the rest follow them; without
   const bad = resolveFoundations({ palette, color, dark: { "surface-nope": "{palette.ink-950}", text: "#000000" } });
   assert.ok(bad.errors.some((e) => e.includes("dark.surface-nope is not a colour token")));
   assert.ok(bad.errors.some((e) => e.includes("dark.text writes a colour")));
+});
+
+test("a rough day-1 design system with only the 4 core colours resolves with clear placeholder warnings", () => {
+  const rough = resolveFoundations({
+    color: {
+      "surface-page": "#fafaf9",
+      surface: "#ffffff",
+      text: "#111111",
+      "background-brand": "#1e4b3e",
+    },
+  });
+  assert.deepEqual(rough.errors, []);
+  assert.ok(rough.defaulted.includes("color.text-danger"));
+  assert.ok(rough.defaulted.includes("color.border-subtle"));
+  assert.match(rough.warnings.join("\n"), /color\.text-danger uses a placeholder default/);
+  assert.equal(rough.color["text-on-brand"], "#ffffff");
+  assert.match(rough.color["text-secondary"], /^color-mix\(/);
 });

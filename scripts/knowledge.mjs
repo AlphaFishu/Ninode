@@ -148,36 +148,51 @@ export function checkKnowledge(rootDir) {
     const catalogPath = path.join(base, "sources/catalog.json");
     const decisionsPath = path.join(base, "sources/decisions/index.json");
     const refIndexPath = path.join(base, "sources/reference-index.json");
+    const isWorkspaceProfile = where.startsWith("workspace/profiles/");
 
-    for (const required of [
-      "README.md",
-      "icons.md",
-      "sources/README.md",
-      "sources/catalog.json",
-      "sources/decisions/index.json",
-      "sources/reference-index.json",
-      "sources/record-template.md",
-      "sources/recheck.md",
-    ]) {
+    // Designer workspace profiles only need a README.md to start (no 8-file boilerplate ceremony
+    // before building rough screens). Structured source JSON files are still validated whenever
+    // present; shipped templates and samples keep the full structure.
+    const requiredFiles = isWorkspaceProfile
+      ? ["README.md"]
+      : [
+          "README.md",
+          "icons.md",
+          "sources/README.md",
+          "sources/catalog.json",
+          "sources/decisions/index.json",
+          "sources/reference-index.json",
+          "sources/record-template.md",
+          "sources/recheck.md",
+        ];
+
+    for (const required of requiredFiles) {
       if (!fs.existsSync(path.join(base, required))) {
         errors.push(`${where}: missing required file ${required}`);
       }
     }
-    if (!fs.existsSync(catalogPath) || !fs.existsSync(decisionsPath)) continue;
-
-    let catalog;
-    let decisions;
-    try {
-      catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
-    } catch (error) {
-      errors.push(`${where}/sources/catalog.json: invalid JSON (${error.message})`);
-      continue;
+    if (!fs.existsSync(catalogPath) && !fs.existsSync(decisionsPath)) continue;
+    if (fs.existsSync(catalogPath) !== fs.existsSync(decisionsPath)) {
+      if (!isWorkspaceProfile) continue;
     }
-    try {
-      decisions = JSON.parse(fs.readFileSync(decisionsPath, "utf8"));
-    } catch (error) {
-      errors.push(`${where}/sources/decisions/index.json: invalid JSON (${error.message})`);
-      continue;
+
+    let catalog = { schemaVersion: 1, features: [] };
+    let decisions = { schemaVersion: 1, decisions: [] };
+    if (fs.existsSync(catalogPath)) {
+      try {
+        catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+      } catch (error) {
+        errors.push(`${where}/sources/catalog.json: invalid JSON (${error.message})`);
+        continue;
+      }
+    }
+    if (fs.existsSync(decisionsPath)) {
+      try {
+        decisions = JSON.parse(fs.readFileSync(decisionsPath, "utf8"));
+      } catch (error) {
+        errors.push(`${where}/sources/decisions/index.json: invalid JSON (${error.message})`);
+        continue;
+      }
     }
     if (fs.existsSync(refIndexPath)) {
       try {

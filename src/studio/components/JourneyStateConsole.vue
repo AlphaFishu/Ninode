@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useStudioContext } from "../../platform/app/context";
-import { activeBranchGroup } from "../scenarios/registry";
+import {
+  activeAppTriggerGroups,
+  activeBranchGroups,
+  activeSheetPreviewGroup,
+} from "../scenarios/registry";
 import { studioIcons } from "../iconRegistry";
 import type { SceneChoice } from "../../platform/app/types";
 import { UiBadge, UiButton, UiChoiceCard, UiSectionLabel, UiSelect } from "../ui";
@@ -33,13 +37,29 @@ const activeTab = computed<"journey" | "state" | "data">({
   },
 });
 
-const branchGroup = computed(() => activeBranchGroup(studio.pack, studio.route.value, studio));
-// The condition sets this page acts on, one pick in each; never the sets of a later page.
+const branchGroups = computed(() => activeBranchGroups(studio.pack, studio.route.value, studio));
+const appTriggerGroups = computed(() => activeAppTriggerGroups(studio.pack, studio));
+const hasPageTriggers = computed(() => branchGroups.value.length > 0);
+const hasAppTriggers = computed(() => appTriggerGroups.value.length > 0);
+const hasTriggerBlocks = computed(() => hasPageTriggers.value || hasAppTriggers.value);
+const sheetPreviewGroup = computed(() =>
+  activeSheetPreviewGroup(studio.pack, studio.route.value, studio),
+);
+// The condition sets this page acts on, split cleanly into:
+// - passive event conditions ("outcome": armed now, applied on the user's next tap/action)
+// - live world/context switches ("context": changes what the screen shows immediately)
 const conditionSets = computed(() =>
   studio.pageConditionSets.value.map((scope) => ({
     scope,
+    mode: studio.pack.scenarios.conditionMode?.(scope) ?? "outcome",
     choices: studio.pack.scenarios.journeyChoices(scope),
   })),
+);
+const outcomeConditionSets = computed(() =>
+  conditionSets.value.filter((set) => set.mode === "outcome"),
+);
+const contextConditionSets = computed(() =>
+  conditionSets.value.filter((set) => set.mode === "context"),
 );
 const pageStates = computed(() => studio.pack.scenarios.pageStates(studio.route.value));
 const sectionSlots = computed(() => studio.pack.scenarios.sectionSlots(studio.route.value));
@@ -51,10 +71,13 @@ const dataModules = computed(() =>
 // A page that arrives with a push or a toast can play that arrival again.
 const hasArrival = computed(() => Boolean(arrivalOf(studio, studio.route.value)));
 const hasJourneyControls = computed(
-  () => hasArrival.value || Boolean(branchGroup.value) || conditionSets.value.length > 0,
+  () => hasArrival.value || hasTriggerBlocks.value || conditionSets.value.length > 0,
 );
 const hasStateControls = computed(
-  () => pageStates.value.length > 1 || sectionSlots.value.length > 0,
+  () =>
+    pageStates.value.length > 1 ||
+    sectionSlots.value.length > 0 ||
+    Boolean(sheetPreviewGroup.value),
 );
 const hasDataControls = computed(
   () =>
@@ -175,89 +198,148 @@ const stateModified = computed(
     <div class="studio-test-body">
       <template v-if="activeTab === 'journey'">
         <ArrivalReplay />
-        <hr v-if="hasArrival && (branchGroup || conditionSets.length)" class="ui-divider" />
-        <ScenarioBranches />
-        <hr v-if="branchGroup && conditionSets.length" class="ui-divider" />
-        <div v-if="conditionSets.length" class="ui-stack ui-stack--sm">
+        <hr v-if="hasArrival && (hasPageTriggers || conditionSets.length || hasAppTriggers)" class="ui-divider" />
+        <ScenarioBranches scope="page" />
+        <hr v-if="hasPageTriggers && conditionSets.length" class="ui-divider" />
+        <div v-if="outcomeConditionSets.length" class="ui-stack ui-stack--sm">
           <div class="ui-row ui-row--between">
             <UiSectionLabel icon="journey">Event conditions</UiSectionLabel>
           </div>
-          <!-- One list per set, one pick in each. More than one set: each set has a line down its
-               left, so the sets read apart (owner, 2026-12-10). -->
+          <!-- Passive pre-conditions: armed here, applied when the user acts on the page. -->
           <div
-            v-for="set in conditionSets"
+            v-for="set in outcomeConditionSets"
             :key="set.scope"
             class="studio-outcome-list"
-            :class="{ 'studio-outcome-list--set': conditionSets.length > 1 }"
+            :class="{ 'studio-outcome-list--set': outcomeConditionSets.length > 1 }"
             role="radiogroup"
             aria-label="Event conditions"
           >
             <template v-for="(choice, i) in set.choices" :key="choice.id">
-            <div v-if="needOf(choice)" class="studio-outcome-row studio-outcome-row--needs">
-              <span class="studio-outcome-meta">
+              <div v-if="needOf(choice)" class="studio-outcome-row studio-outcome-row--needs">
+                <span class="studio-outcome-meta">
+                  <span class="studio-outcome-label">
+                    {{ choice.label }}
+                    <UiBadge v-if="i === 0">Default</UiBadge>
+                  </span>
+                  <span class="studio-branch-note">{{ needOf(choice)?.reason }}</span>
+                </span>
+                <UiSelect
+                  v-if="waysOf(choice).length"
+                  model-value=""
+                  size="sm"
+                  placeholder="Fix"
+                  :options="waysOf(choice)"
+                  :aria-label="`Fix: ${needOf(choice)?.reason}`"
+                  @update:model-value="(index) => take(choice, set.scope, index)"
+                />
+              </div>
+              <label
+                v-else
+                class="studio-outcome-row"
+                :class="{ 'studio-outcome-row--selected': studio.conditionIn(set.scope) === choice.id }"
+              >
+                <input
+                  type="radio"
+                  :name="`journey-outcome-${set.scope}`"
+                  :value="choice.id"
+                  :checked="studio.conditionIn(set.scope) === choice.id"
+                  :disabled="choice.disabled"
+                  @change="studio.chooseJourney(choice.id, set.scope)"
+                />
                 <span class="studio-outcome-label">
                   {{ choice.label }}
                   <UiBadge v-if="i === 0">Default</UiBadge>
                 </span>
-                <span class="studio-branch-note">{{ needOf(choice)?.reason }}</span>
-              </span>
-              <UiSelect
-                v-if="waysOf(choice).length"
-                model-value=""
-                size="sm"
-                placeholder="Fix"
-                :options="waysOf(choice)"
-                :aria-label="`Fix: ${needOf(choice)?.reason}`"
-                @update:model-value="(index) => take(choice, set.scope, index)"
-              />
-            </div>
-            <label
-              v-else
-              class="studio-outcome-row"
-              :class="{ 'studio-outcome-row--selected': studio.conditionIn(set.scope) === choice.id }"
-            >
-              <input
-                type="radio"
-                :name="`journey-outcome-${set.scope}`"
-                :value="choice.id"
-                :checked="studio.conditionIn(set.scope) === choice.id"
-                :disabled="choice.disabled"
-                @change="studio.chooseJourney(choice.id, set.scope)"
-              />
-              <!-- The first condition is where the page starts: tagged Default, so going back is one
-                   click on it, with no Reset button popping up (owner, 2026-12-10). -->
-              <span class="studio-outcome-label">
-                {{ choice.label }}
-                <UiBadge v-if="i === 0">Default</UiBadge>
-              </span>
-              <svg
-                v-if="studio.conditionIn(set.scope) === choice.id"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path :d="studioIcons.check" />
-              </svg>
-            </label>
+                <svg
+                  v-if="studio.conditionIn(set.scope) === choice.id"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path :d="studioIcons.check" />
+                </svg>
+              </label>
             </template>
           </div>
         </div>
+        <hr v-if="outcomeConditionSets.length && contextConditionSets.length" class="ui-divider" />
+        <div v-if="contextConditionSets.length" class="ui-stack ui-stack--sm">
+          <div class="ui-row ui-row--between">
+            <UiSectionLabel icon="journey">World &amp; context</UiSectionLabel>
+          </div>
+          <!-- Live context switches: change what the screen shows immediately (e.g. camera target, travel-day mode). -->
+          <div
+            v-for="set in contextConditionSets"
+            :key="set.scope"
+            class="studio-outcome-list"
+            :class="{ 'studio-outcome-list--set': contextConditionSets.length > 1 }"
+            role="radiogroup"
+            aria-label="World and context"
+          >
+            <template v-for="(choice, i) in set.choices" :key="choice.id">
+              <div v-if="needOf(choice)" class="studio-outcome-row studio-outcome-row--needs">
+                <span class="studio-outcome-meta">
+                  <span class="studio-outcome-label">
+                    {{ choice.label }}
+                    <UiBadge v-if="i === 0">Default</UiBadge>
+                  </span>
+                  <span class="studio-branch-note">{{ needOf(choice)?.reason }}</span>
+                </span>
+                <UiSelect
+                  v-if="waysOf(choice).length"
+                  model-value=""
+                  size="sm"
+                  placeholder="Fix"
+                  :options="waysOf(choice)"
+                  :aria-label="`Fix: ${needOf(choice)?.reason}`"
+                  @update:model-value="(index) => take(choice, set.scope, index)"
+                />
+              </div>
+              <label
+                v-else
+                class="studio-outcome-row"
+                :class="{ 'studio-outcome-row--selected': studio.conditionIn(set.scope) === choice.id }"
+              >
+                <input
+                  type="radio"
+                  :name="`journey-context-${set.scope}`"
+                  :value="choice.id"
+                  :checked="studio.conditionIn(set.scope) === choice.id"
+                  :disabled="choice.disabled"
+                  @change="studio.chooseJourney(choice.id, set.scope)"
+                />
+                <span class="studio-outcome-label">
+                  {{ choice.label }}
+                  <UiBadge v-if="i === 0">Default</UiBadge>
+                </span>
+                <svg
+                  v-if="studio.conditionIn(set.scope) === choice.id"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path :d="studioIcons.check" />
+                </svg>
+              </label>
+            </template>
+          </div>
+        </div>
+        <hr v-if="hasAppTriggers && (hasPageTriggers || conditionSets.length)" class="ui-divider" />
+        <ScenarioBranches scope="app" />
         <div v-if="!hasJourneyControls" class="ui-empty-card">
           <p>This screen has no external events or branch conditions to override.</p>
-          <div class="ui-row ui-row--wrap">
-            <UiButton v-if="hasStateControls" size="sm" @click="activeTab = 'state'">
-              Open 2 State
-            </UiButton>
-            <UiButton v-if="hasDataControls" size="sm" @click="activeTab = 'data'">
-              Open 3 Data
-            </UiButton>
-          </div>
         </div>
       </template>
 
@@ -288,6 +370,37 @@ const stateModified = computed(
             />
           </div>
           <SectionStateControls />
+          <template v-if="sheetPreviewGroup">
+            <hr class="ui-divider" />
+            <div class="ui-stack ui-stack--sm">
+              <UiSectionLabel>{{ sheetPreviewGroup.label || "Sheet previews" }}</UiSectionLabel>
+              <div class="studio-branch-list">
+                <button
+                  v-if="sheetPreviewGroup.defaultPage"
+                  type="button"
+                  class="studio-branch-btn"
+                  @click="sheetPreviewGroup.defaultPage?.(studio)"
+                >
+                  <span class="studio-branch-meta">
+                    <span class="studio-branch-label">Base page</span>
+                    <span class="studio-branch-target">Dismiss active sheet</span>
+                  </span>
+                </button>
+                <button
+                  v-for="branch in sheetPreviewGroup.branches"
+                  :key="branch.id"
+                  type="button"
+                  class="studio-branch-btn"
+                  @click="branch.run(studio)"
+                >
+                  <span class="studio-branch-meta">
+                    <span class="studio-branch-label">{{ branch.label }}</span>
+                    <span v-if="branch.target" class="studio-branch-target">{{ branch.target }}</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </template>
         </template>
         <div v-else class="ui-empty-card">
           <p>No alternate page or section states are configured for this screen.</p>

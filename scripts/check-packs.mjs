@@ -1,4 +1,4 @@
-import { listDesignSystems, listProducts } from "./source-paths.mjs";
+import { listDesignSystems, listProducts, listProjectRoots } from "./source-paths.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -289,9 +289,17 @@ export async function checkPacks(rootDir) {
           seenCodes.add(page.entryCode);
           registeredRoutes.add(page.route);
         }
+        const isWorkspaceProfile = dir.startsWith("workspace/profiles/");
         for (const route of routes) {
           if (!registeredRoutes.has(route)) {
-            errors.push(`Product "${pack.id}" route "${route}" is missing from pageReferences registry.`);
+            const msg = `Product "${pack.id}" route "${route}" is missing from pageReferences registry.`;
+            if (isWorkspaceProfile) {
+              warnings.push(
+                `${msg} (It still gets a live page ID while prototyping; lock it in pageReferences/registry.json when stable.)`,
+              );
+            } else {
+              errors.push(msg);
+            }
           }
         }
         const checkCodeTable = (name, table, max) => {
@@ -324,10 +332,16 @@ export async function checkPacks(rootDir) {
         // The same reading the Test panel gives a page a project adds (conditionReads.ts).
         const productCode = conditionReads(readTsOutsidePages(path.join(rootDir, dir)));
         for (const route of routes) {
-          const main = sc.journeyScope(route) || `page:${route}`;
-          const sets = [main, ...(sc.conditionSets?.(main) ?? [])].filter(
-            (set) => sc.journeyChoices(set).length > 1,
-          );
+          const mains = sc.journeyScopes
+            ? [...sc.journeyScopes(route)]
+            : [sc.journeyScope(route) || `page:${route}`];
+          const sets = [];
+          for (const main of mains) {
+            if (!main) continue;
+            for (const set of [main, ...(sc.conditionSets?.(main) ?? [])]) {
+              if (!sets.includes(set) && sc.journeyChoices(set).length > 1) sets.push(set);
+            }
+          }
           if (!sets.length) continue;
           const file = fileOf.get(route);
           const page = conditionReads(
@@ -336,19 +350,43 @@ export async function checkPacks(rootDir) {
               : "",
           );
           for (const set of sets) {
+            const isMain = mains.includes(set);
             const acts =
               page.sets.includes(set) ||
-              (set === main && page.ownSet) ||
+              (isMain && page.ownSet) ||
               // A further set may be read by the page's triggers, which live in the product's code.
-              (set !== main && productCode.sets.includes(set));
+              (!isMain && productCode.sets.includes(set));
             if (!acts) {
               errors.push(
                 `Product "${pack.id}" lists the event conditions "${set}" on page "${route}", but that page never acts on them ` +
-                  `(no studio.conditionIn("${set}"), no operation with scope "${set}"${set === main ? ", no studio.sceneJourney" : ""} in ${file ?? "its page file"}). ` +
+                  `(no studio.conditionIn("${set}"), no operation with scope "${set}"${isMain ? ", no studio.sceneJourney" : ""} in ${file ?? "its page file"}). ` +
                   `A condition is listed only on the page it changes: give the set to that page alone in scenarios.journeyScope.`,
               );
             }
           }
+        }
+      }
+
+      // Async triggers in scenarios.ts must use platform `studio.waitFor(ms)` or `studio.runOperation`,
+      // never raw setTimeout/setInterval, so leaving the screen cancels them cleanly.
+      const scenarioFiles = [
+        path.join(rootDir, dir, "scenarios.ts"),
+        ...(fs.existsSync(path.join(rootDir, dir, "scenarios"))
+          ? fs
+              .readdirSync(path.join(rootDir, dir, "scenarios"))
+              .filter((f) => f.endsWith(".ts"))
+              .map((f) => path.join(rootDir, dir, "scenarios", f))
+          : []),
+      ];
+      for (const sf of scenarioFiles) {
+        if (!fs.existsSync(sf)) continue;
+        const src = fs.readFileSync(sf, "utf8");
+        const stripped = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+        if (/\b(?:setTimeout|setInterval)\s*\(/.test(stripped)) {
+          const relSf = path.relative(rootDir, sf).split(path.sep).join("/");
+          errors.push(
+            `${relSf}: raw setTimeout/setInterval in scenarios bypasses request cancellation and breaks trigger watching; use await studio.waitFor(ms) or studio.runOperation().`,
+          );
         }
       }
 
@@ -372,21 +410,18 @@ export async function checkPacks(rootDir) {
           }
         }
         const flows = [...scenarios0(pack)];
-        const projectsDir = path.join(rootDir, dir, "..", "projects");
-        if (fs.existsSync(projectsDir)) {
-          for (const slug of fs.readdirSync(projectsDir).sort()) {
-            const flowFile = path.join(projectsDir, slug, "flow.json");
-            if (!fs.existsSync(flowFile)) continue;
-            let doc;
-            try {
-              doc = normalizeFlow(JSON.parse(fs.readFileSync(flowFile, "utf8")));
-            } catch {
-              continue;
-            }
-            for (const flow of doc.flows) {
-              const chart = chartOf(flow);
-              flows.push({ ...chart, title: `${slug}: ${chart.title}`, borrows: true });
-            }
+        for (const project of listProjectRoots(rootDir).filter((p) => p.productId === pack.id)) {
+          const flowFile = path.join(rootDir, project.dir, "flow.json");
+          if (!fs.existsSync(flowFile)) continue;
+          let doc;
+          try {
+            doc = normalizeFlow(JSON.parse(fs.readFileSync(flowFile, "utf8")));
+          } catch {
+            continue;
+          }
+          for (const flow of doc.flows) {
+            const chart = chartOf(flow);
+            flows.push({ ...chart, title: `${project.slug}: ${chart.title}`, borrows: true });
           }
         }
         const firstPreset = pack.data.presets[0].id;
@@ -397,6 +432,7 @@ export async function checkPacks(rootDir) {
             { get: (target, prop) => (prop in target ? target[prop] : () => undefined) },
           );
         for (const flow of flows) {
+          const entryRoute = flow.nodes?.find((node) => node.route)?.route;
           for (const node of flow.nodes ?? []) {
             const route = node.route && findRoute(pack, node.route);
             if (!route?.needs) continue;
@@ -422,6 +458,21 @@ export async function checkPacks(rootDir) {
                 `Product "${pack.id}" flow "${flow.title}": step "${node.label}" (${node.route}) borrows a Master page that needs ${unmet}; ` +
                   `the flow's opening has none, so a jump there opens it with data that has it.`,
               );
+            } else if (unmet && flow.start && node.route !== entryRoute) {
+              // Later steps in a flow whose entry screen starts blank (e.g. a search form on step 1)
+              // are valid as long as another flow or starting data lets a direct jump open them.
+              const fallback = wayToArrive(studio, node.route, flows, flow);
+              if (fallback && "unmet" in fallback) {
+                errors.push(
+                  `Product "${pack.id}" flow "${flow.title}": step "${node.label}" (${node.route}) cannot open, ` +
+                    `because its page needs ${unmet} and neither the flow's opening nor any starting data has it.`,
+                );
+              } else {
+                notes.push(
+                  `Product "${pack.id}" flow "${flow.title}": step "${node.label}" (${node.route}) needs ${unmet} after "${entryRoute}"; ` +
+                    `a direct jump opens it with data that has it.`,
+                );
+              }
             } else if (unmet) {
               errors.push(
                 `Product "${pack.id}" flow "${flow.title}": step "${node.label}" (${node.route}) cannot open, ` +
@@ -558,10 +609,20 @@ export async function checkPacks(rootDir) {
       }
     };
     for (const ds of dsFolders) checkColours(ds.dir, ds.id);
+    const productDs = new Map();
     for (const product of productFolders) {
       const packText = fs.readFileSync(path.join(rootDir, product.dir, "pack.ts"), "utf8");
       const dsId = /designSystem:\s*"([^"]+)"/.exec(packText)?.[1];
-      if (dsId) checkColours(product.dir, dsId);
+      if (dsId) {
+        productDs.set(product.id, dsId);
+        checkColours(product.dir, dsId);
+      }
+    }
+    // Project pages (samples, user profiles and author-sample branches) must also use only tokens
+    // defined by their product's design system.
+    for (const project of listProjectRoots(rootDir)) {
+      const dsId = productDs.get(project.productId);
+      if (dsId) checkColours(`${project.dir}/pages`, dsId);
     }
     // The Platform and the tool are drawn with every design system, so they may use only the
     // tokens every design system has (or give a fallback).

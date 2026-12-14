@@ -141,10 +141,89 @@ export function splitPageReference(input: string): {
   project: string | null;
   page: string;
 } {
-  const match = SCOPED_PATTERN.exec(input);
+  const core = input.split("@", 1)[0];
+  const match = SCOPED_PATTERN.exec(core);
   return match
     ? { source: match[1], project: match[2], page: match[3] }
-    : { source: null, project: null, page: input };
+    : { source: null, project: null, page: core };
+}
+
+/**
+ * Active visual & environment context appended optionally to a Page Reference (`SSSS-JJJJJJ-PPPP-CCCCCC@<view>`).
+ * Keeps the 30-bit page case untouched and permanent while letting a copied Page ID capture the exact
+ * phone, OS, language, text size, appearance, offline state, extra conditions and section states.
+ */
+export interface PageViewContext {
+  platform: "ios" | "android";
+  device: string;
+  locale: string;
+  textSize: string;
+  appearance: "light" | "dark";
+  offline?: boolean;
+  conditions?: Record<string, string>;
+  sections?: Record<string, string>;
+}
+
+const SAFE_TOKEN = /^[a-zA-Z0-9_-]{1,40}$/;
+const FORBIDDEN_MAP_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const MAX_VIEW_CONTEXT_LEN = 512;
+const MAX_VIEW_PAIRS = 20;
+
+function isSafeMapKey(key: string): boolean {
+  return SAFE_TOKEN.test(key) && !FORBIDDEN_MAP_KEYS.has(key);
+}
+
+function cleanPairs(map?: Record<string, string>): [string, string][] {
+  if (!map) return [];
+  return Object.entries(map)
+    .filter(([k, v]) => isSafeMapKey(k) && SAFE_TOKEN.test(v))
+    .slice(0, MAX_VIEW_PAIRS)
+    .sort(([a], [b]) => a.localeCompare(b));
+}
+
+export function formatPageViewContext(ctx: PageViewContext): string {
+  const parts = [ctx.platform, ctx.device, ctx.locale, ctx.textSize, ctx.appearance];
+  if (ctx.offline) parts.push("offline");
+  const conds = cleanPairs(ctx.conditions);
+  if (conds.length) parts.push(`c=${conds.map(([k, v]) => `${k}:${v}`).join(",")}`);
+  const secs = cleanPairs(ctx.sections);
+  if (secs.length) parts.push(`s=${secs.map(([k, v]) => `${k}:${v}`).join(",")}`);
+  return parts.join(".");
+}
+
+export function appendPageViewContext(reference: string, ctx: PageViewContext): string {
+  return `${reference}@${formatPageViewContext(ctx)}`;
+}
+
+export function parsePageViewContext(input: string): PageViewContext | null {
+  if (typeof input !== "string" || input.length > MAX_VIEW_CONTEXT_LEN) return null;
+  const at = input.indexOf("@");
+  if (at < 0) return null;
+  const raw = input.slice(at + 1).trim();
+  if (!raw) return null;
+  const parts = raw.split(".");
+  if (parts.length < 5 || parts.length > 16) return null;
+  const [platform, device, locale, textSize, appearance, ...rest] = parts;
+  if (platform !== "ios" && platform !== "android") return null;
+  if (appearance !== "light" && appearance !== "dark") return null;
+  if (!SAFE_TOKEN.test(device) || !SAFE_TOKEN.test(locale) || !SAFE_TOKEN.test(textSize)) return null;
+  const out: PageViewContext = { platform, device, locale, textSize, appearance };
+  for (const seg of rest) {
+    if (seg === "offline") {
+      out.offline = true;
+    } else if (seg.startsWith("c=") || seg.startsWith("s=")) {
+      const pairs: Record<string, string> = Object.create(null);
+      for (const pair of seg.slice(2).split(",").slice(0, MAX_VIEW_PAIRS)) {
+        const [k, v] = pair.split(":");
+        if (k && v && isSafeMapKey(k) && SAFE_TOKEN.test(v)) pairs[k] = v;
+      }
+      if (Object.keys(pairs).length) {
+        if (seg.startsWith("c=")) out.conditions = { ...pairs };
+        else out.sections = { ...pairs };
+      }
+    }
+  }
+  return out;
 }
 
 /**

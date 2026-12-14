@@ -19,12 +19,16 @@ A whole reference reads **source, project, page**: `SSSS-JJJJJJ-PPPP-CCCCCC` (ow
     - Bit 29: Pack-defined mode flag (0–1)
 - The page part stays 10 characters, not 8: the page ID and the case already need 46 bits, and keeping them as they were keeps every existing reference valid.
 
+## Context suffix (`@<view>`)
+
+The permanent base ID `SSSS-JJJJJJ-PPPP-CCCCCC` never changes. When copying a reference from the studio (`Copy page ID`), `studio.pageReferenceFull` stays compact (the bare permanent ID) on default settings, and appends `@<view>` (for example `@ios.iphone-16.en.regular.dark.offline`, plus optional `.c=...` extra conditions and `.s=...` section states) whenever any non-default OS, phone model, language, text size, dark appearance, offline state, extra condition scope, or section override is active. The vertical gutter beside the phone stays compact (`SSSS-JJJJJJ-PPPP-CCCCCC`) with the full reference in its tooltip.
+
 ## Stability & decoding
 
 - Append only; never renumber or reuse page ids, entry codes, or code-table values. Never change how the source, project or page part is derived: a reference is permanent.
 - Entry codes above 255 fail explicitly, requesting a new codec version.
-- `npm run page-ref -- <reference>` accepts the whole form, the page part alone (`PPPP-CCCCCC`, as made before 2026-12-10) or `PPPP`. With a source it looks only in that product; with a project it names the project (or Master) and can find a page the project added. It rejects an unknown source or project, unknown values, values `>= 2^30`, and non-canonical strings that do not round-trip.
-- **Copy page ID** copies the whole reference only.
+- `npm run page-ref -- <reference>` accepts the full form with `@<view>`, the bare whole form (`SSSS-JJJJJJ-PPPP-CCCCCC`), the page part alone (`PPPP-CCCCCC`, as made before 2026-12-10), or `PPPP`. When `@<view>` is present, it prints a `View:` line with the decoded phone/OS/locale/text-size/appearance/offline/section context. It rejects an unknown source or project, unknown values, values `>= 2^30`, and non-canonical strings that do not round-trip.
+- **Copy page ID** copies `pageReferenceFull`.
 
 ## Recheck only when
 

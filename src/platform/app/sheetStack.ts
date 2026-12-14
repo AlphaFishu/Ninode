@@ -38,3 +38,15 @@ export function closeTopSheet(): boolean {
   if (top.dismissible) top.close();
   return true;
 }
+
+/** Dismiss every open sheet on the phone (branch switch, cache clear, force-close). */
+export function closeAllSheets(): void {
+  for (const entry of [...stack].reverse()) {
+    try {
+      entry.close();
+    } catch {
+      // ignore teardown errors from already-unmounting sheets
+    }
+  }
+  stack.splice(0, stack.length);
+}

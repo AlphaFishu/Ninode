@@ -28,6 +28,19 @@ below the scroll area, and:
 </AppBottomBar>
 ```
 
+For a **floating bottom pill / FAB** (such as a `Map view` toggle over a scrolling feed), pass
+`floating`:
+
+```vue
+<AppBottomBar floating>
+  <button class="my-fab">Map view</button>
+</AppBottomBar>
+```
+
+`floating` pins the control outside the scroll container right above the tab bar or home indicator
+without reserving a solid strip or moving upward when the list reaches its bottom padding, and lets
+taps around the pill pass through to the feed underneath.
+
 - Put your own element inside and style that element (a class on `AppBottomBar` itself does not
   reach scoped styles).
 - Side padding `var(--app-screen-margin)`, a `border-top` in `var(--app-color-line)` when the
@@ -35,9 +48,11 @@ below the scroll area, and:
 
 ## Never
 
-- `position: sticky` / `fixed` / `absolute` bottom bars, fixed bottom padding (24, 26, 34 px) for
-  the home indicator, or a spacer under the bar.
-- A bottom bar that scrolls away with the content.
+- `position: sticky` / `fixed` / `absolute` bottom bars or floating bottom pills inside a scrolling
+  page (sticky bottom pills get pushed upward by bottom scroll padding when the user reaches the end
+  of the list), fixed bottom padding (24, 26, 34 px) for the home indicator, or a spacer under the
+  bar.
+- A bottom bar or floating pill that scrolls away or shifts with the content.
 
 ## Recheck only when
 

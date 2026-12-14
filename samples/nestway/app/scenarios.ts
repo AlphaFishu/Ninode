@@ -66,38 +66,6 @@ export const nestwayScenarios: ScenarioModel = {
     return { capabilities: [], fields: [] };
   },
   branches: {
-    explore: {
-      label: "Sheet previews",
-      defaultPage(studio) {
-        studio.editPreviewData((cur) => {
-          (cur as NestwayData).interactions.activeSheet = "none";
-        });
-      },
-      branches: [
-        {
-          id: "filters-sheet",
-          label: "Filters bottom sheet",
-          target: "Bottom sheet",
-          icon: "popup",
-          run(studio) {
-            studio.editPreviewData((cur) => {
-              (cur as NestwayData).interactions.activeSheet = "filters";
-            });
-          },
-        },
-        {
-          id: "price-info-sheet",
-          label: "Total price breakdown",
-          target: "Bottom sheet",
-          icon: "popup",
-          run(studio) {
-            studio.editPreviewData((cur) => {
-              (cur as NestwayData).interactions.activeSheet = "price-info";
-            });
-          },
-        },
-      ],
-    },
     trips: {
       label: "Next steps (Host decision)",
       when(studio) {
@@ -143,6 +111,41 @@ export const nestwayScenarios: ScenarioModel = {
               }
             });
             studio.showToast("Reservation request declined — card hold released");
+          },
+        },
+      ],
+    },
+  },
+  // User-tappable filter & price-breakdown sheets are State previews, not Journey triggers.
+  sheetPreviews: {
+    explore: {
+      label: "Sheet previews",
+      defaultPage(studio) {
+        studio.editPreviewData((cur) => {
+          (cur as NestwayData).interactions.activeSheet = "none";
+        });
+      },
+      branches: [
+        {
+          id: "filters-sheet",
+          label: "Filters bottom sheet",
+          target: "Bottom sheet",
+          icon: "popup",
+          run(studio) {
+            studio.editPreviewData((cur) => {
+              (cur as NestwayData).interactions.activeSheet = "filters";
+            });
+          },
+        },
+        {
+          id: "price-info-sheet",
+          label: "Total price breakdown",
+          target: "Bottom sheet",
+          icon: "popup",
+          run(studio) {
+            studio.editPreviewData((cur) => {
+              (cur as NestwayData).interactions.activeSheet = "price-info";
+            });
           },
         },
       ],

@@ -136,6 +136,9 @@ export function useProjects(studio: StudioContext) {
     setup: SavedProject | null;
     picks?: unknown;
   }
+  // Bounded LRU cache (always keeps "master" + most recent projects) so switching branches over a
+  // long session never grows RAM unboundedly (owner, 2026-12-14).
+  const MAX_KEPT_BRANCHES = 6;
   const kept = new Map<string, BranchTest>();
   let crossing = false;
 
@@ -147,9 +150,24 @@ export function useProjects(studio: StudioContext) {
     return slug && !masterSide ? `project:${slug}` : "master";
   }
 
-  /** Keeps the test of the branch being left, as it is now. */
+  /** Keeps the test of the branch being left, as it is now, bounded by LRU cap. */
   function keepBranch(key: string) {
+    if (kept.has(key)) kept.delete(key);
     kept.set(key, { setup: studio.snapshot(), picks: studio.pack.sessionState?.save?.() });
+    while (kept.size > MAX_KEPT_BRANCHES) {
+      const oldest = [...kept.keys()].find((k) => k !== "master" && k !== key);
+      if (!oldest) break;
+      kept.delete(oldest);
+    }
+  }
+
+  /** Drop cached session snapshots for projects that were archived or removed. */
+  function pruneKeptBranches(validSlugs: Set<string>) {
+    for (const key of [...kept.keys()]) {
+      if (key === "master") continue;
+      const slug = key.slice("project:".length);
+      if (!validSlugs.has(slug)) kept.delete(key);
+    }
   }
 
   /**
@@ -197,6 +215,7 @@ export function useProjects(studio: StudioContext) {
       clearTimeout(saveTimer);
       const leaving = branchOf(slug, fromMaster);
       keepBranch(leaving);
+      studio.clearTransientState();
       if (leaving !== "master" && !noSave && import.meta.env.DEV) {
         // The project's test as it was left goes to its setup.json now, not half a second later.
         const left = kept.get(leaving)!.setup!;
@@ -232,6 +251,7 @@ export function useProjects(studio: StudioContext) {
       studio.projectList.value = response.projects.filter(
         (item) => item.product === studio.pack.id,
       );
+      pruneKeptBranches(new Set(studio.projectList.value.map((item) => item.slug)));
       archivedProjects.value = (response.archived ?? []).filter(
         (item) => item.product === studio.pack.id,
       );
@@ -284,14 +304,16 @@ export function useProjects(studio: StudioContext) {
    */
   async function switchProject(slug: string | null, { keepPage = false } = {}) {
     const page = studio.route.value;
-    // The branch being left keeps its test; a project's pending save is written now, not dropped.
+    // The branch being left keeps its test (Master included, so its in-session picks and ?nosave
+    // state survive crossing to a project and back); pending project saves flush before leaving.
     const leaving = branchOf(studio.projectId.value, studio.originalOnly.value);
-    if (!keepPage && studio.projectId.value) {
+    if (!keepPage) {
       keepBranch(leaving);
       if (onProjectSide() && saveTimer !== undefined) {
         clearTimeout(saveTimer);
         await saveCurrentProjectSetup();
       }
+      studio.clearTransientState();
     }
     writeProjectToAddress(slug);
     clearTimeout(saveTimer);
@@ -378,12 +400,17 @@ export function useProjects(studio: StudioContext) {
   // A page the project adds is unknown to the product, so the Test panel lists the condition sets
   // its own code acts on, read from it the first time it shows; one that reads the page's own set
   // (sceneJourney) gets the set of the tab it stands in for (owner, 2026-12-12).
+  const MAX_PAGE_READS = 64;
   const addedPageReads = reactive(new Map<string, { sets: string[]; ownSet: boolean }>());
   watch(
     () => studio.route.value,
     async (route) => {
       const page = projectPagesIndex.newPages.get(route);
       if (!page || addedPageReads.has(route)) return;
+      if (addedPageReads.size >= MAX_PAGE_READS) {
+        const oldest = addedPageReads.keys().next().value;
+        if (oldest) addedPageReads.delete(oldest);
+      }
       addedPageReads.set(route, conditionReads(await projectPageSource(page)));
     },
     { immediate: true },

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import { useStudioContext } from "../../../../src/platform/app/context";
+import { AppBottomBar } from "../../../../src/platform/app/AppBottomBar";
 import type { ScreenAction } from "../../../../src/platform/app/types";
 import type { NestwayData, StayCategory } from "../data/types";
 import { nestwaySession } from "../data/session";
@@ -261,15 +262,25 @@ function resetFilters() {
       </NestwaySectionSlot>
     </div>
 
-    <!-- Floating Map / List toggle -->
+    <!-- Floating Map toggle (stays fixed above the tab bar while scrolling, including at list bottom) -->
+    <AppBottomBar v-if="!nestwaySession.mapMode" floating>
+      <button
+        type="button"
+        class="nw-map-fab"
+        @click="nestwaySession.mapMode = true"
+      >
+        <NestwayIcon role="map" :size="15" :stroke-width="2" />
+        <span>Map view</span>
+      </button>
+    </AppBottomBar>
     <button
+      v-else
       type="button"
-      class="nw-map-fab"
-      :class="{ 'nw-map-fab--map': nestwaySession.mapMode }"
-      @click="nestwaySession.mapMode = !nestwaySession.mapMode"
+      class="nw-map-fab nw-map-fab--map"
+      @click="nestwaySession.mapMode = false"
     >
-      <NestwayIcon :role="nestwaySession.mapMode ? 'list' : 'map'" :size="15" :stroke-width="2" />
-      <span>{{ nestwaySession.mapMode ? "List view" : "Map view" }}</span>
+      <NestwayIcon role="list" :size="15" :stroke-width="2" />
+      <span>List view</span>
     </button>
 
     <!-- Filters Bottom Sheet -->
@@ -554,10 +565,7 @@ function resetFilters() {
   font-weight: 600;
 }
 .nw-map-fab {
-  position: sticky;
-  bottom: var(--app-space-16);
-  align-self: center;
-  z-index: 22;
+  margin-bottom: var(--app-space-16);
   display: inline-flex;
   align-items: center;
   gap: var(--app-inline-gap);
@@ -572,8 +580,9 @@ function resetFilters() {
   box-shadow: var(--app-shadow-raised);
 }
 .nw-map-fab--map {
-  position: static;
+  align-self: center;
   margin-top: var(--app-space-4);
+  margin-bottom: 0;
 }
 .nw-empty-filter {
   display: grid;

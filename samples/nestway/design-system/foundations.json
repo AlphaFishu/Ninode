@@ -37,6 +37,38 @@
     "skeleton": "#E6ECE9",
     "skeleton-highlight": "#F3F6F4"
   },
+  "component": {
+    "map": {
+      "map-background-water": {
+        "$value": "#cbe4f8",
+        "$description": "Sea and ocean base on the regional stay map"
+      },
+      "map-text-city": {
+        "$value": "#2f3330",
+        "$description": "City labels on the regional map"
+      },
+      "map-text-region": {
+        "$value": "#555c57",
+        "$description": "Region labels on the regional map"
+      },
+      "map-text-peak": {
+        "$value": "#4f6f52",
+        "$description": "Mountain and park labels on the regional map"
+      },
+      "map-text-water": {
+        "$value": "#4e7ca8",
+        "$description": "Water body labels on the regional map"
+      },
+      "map-border-label-halo": {
+        "$value": "rgb(255 255 255 / 88%)",
+        "$description": "White halo around land labels on the map"
+      },
+      "map-border-water-halo": {
+        "$value": "rgb(203 228 248 / 80%)",
+        "$description": "Water-tinted halo around sea labels on the map"
+      }
+    }
+  },
   "type": {
     "display": {
       "size": 32,

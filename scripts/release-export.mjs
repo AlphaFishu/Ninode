@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   collectReleaseFiles,
   collectRouteInventory,
+  RELEASE_WORKSPACE_PLACEHOLDERS,
   sha256File,
 } from "./release-files.mjs";
 
@@ -118,6 +119,34 @@ export function exportProdRelease(rootDir, destDir, { refresh = false } = {}) {
   const manifestPath = path.join(absDest, ".ninode/release.json");
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+
+  // Pre-create empty designer workspace slots (synthesized fresh, never copied from master's
+  // workspace/ and never listed in release.json so upgrades leave workspace/ 100% user-owned).
+  const realDest = fs.realpathSync.native(absDest);
+  for (const rel of RELEASE_WORKSPACE_PLACEHOLDERS) {
+    const segments = rel.split("/");
+    let cur = realDest;
+    for (const dirSeg of segments.slice(0, -1)) {
+      cur = path.join(cur, dirSeg);
+      const st = fs.lstatSync(cur, { throwIfNoEntry: false });
+      if (st) {
+        if (st.isSymbolicLink() || !st.isDirectory()) {
+          throw new Error(`Refusing symlink or non-directory in release destination: ${rel}`);
+        }
+      } else {
+        fs.mkdirSync(cur);
+      }
+    }
+    const abs = path.join(cur, segments[segments.length - 1]);
+    const st = fs.lstatSync(abs, { throwIfNoEntry: false });
+    if (st) {
+      if (st.isSymbolicLink() || !st.isFile()) {
+        throw new Error(`Refusing symlink or special file at workspace placeholder: ${rel}`);
+      }
+    } else {
+      fs.writeFileSync(abs, "");
+    }
+  }
 
   return { destDir: absDest, manifest, backupDir, fileCount: Object.keys(fileHashes).length };
 }

@@ -6,12 +6,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listDesignSystems, listProducts, SOURCE_HOMES } from "./source-paths.mjs";
+import { AUTHOR_SAMPLES_HOME, listDesignSystems, listProducts, SOURCE_HOMES } from "./source-paths.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rel = (p) => path.relative(root, p).split(path.sep).join("/");
 
-const SOURCE_ROOTS = ["src/products/", "src/design-systems/", ...SOURCE_HOMES.map((home) => home + "/")];
+const SOURCE_ROOTS = [
+  "src/products/",
+  "src/design-systems/",
+  ...SOURCE_HOMES.map((home) => home + "/"),
+  AUTHOR_SAMPLES_HOME + "/",
+];
 /** The two lists every part may read to find the installed Sources. */
 const REGISTRIES = new Set(["src/products/index.ts", "src/design-systems/index.ts"]);
 function walk(dir, out = []) {
@@ -41,7 +46,7 @@ const sourceIds = new Set(
 
 const SPEC = /(?:\bfrom\s*|\bimport\s*\(?\s*|@import\s+)(["'])([^"'\n]+)\1/g;
 const problems = [];
-const files = ["src", ...SOURCE_HOMES].flatMap((d) => walk(path.join(root, d)));
+const files = ["src", ...SOURCE_HOMES, AUTHOR_SAMPLES_HOME].flatMap((d) => walk(path.join(root, d)));
 
 for (const abs of files) {
   const file = rel(abs);

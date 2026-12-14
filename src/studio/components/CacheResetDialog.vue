@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
           value="all"
           :checked="scope === 'all'"
           label="All cache"
-          detail="Restores the selected starting data and saved Profile, and discards unsaved overrides. Keeps saved Profiles, projects and authored conditions."
+          detail="Restores the selected starting data and saved Profile, resets Journey and State switches to default, and discards unsaved overrides. Keeps saved Profiles and projects."
           @select="scope = 'all'"
         />
       </div>

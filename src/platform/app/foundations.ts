@@ -266,18 +266,24 @@ export const SIZE_ROLES = {
   "icon-lg": "Navigation and tab icon",
 } as const;
 
+// Core brand & canvas roles that cannot be guessed from nothing. Status and secondary roles
+// (`text-secondary`, `border-subtle`, `text-on-brand`, `text-success`, `text-danger`, `text-warning`)
+// derive or fall back safely on day-1 rough drafts (e.g. two Home screenshots with no errors shown
+// yet) and report clearly as placeholder defaults so a designer sees their first screen fast.
 const REQUIRED_COLORS = [
   "surface-page",
   "surface",
   "text",
+  "background-brand",
+];
+const PLACEHOLDER_DEFAULT_COLORS = new Set([
   "text-secondary",
   "border-subtle",
-  "background-brand",
   "text-on-brand",
   "text-success",
   "text-danger",
   "text-warning",
-];
+]);
 
 /** Platform defaults: neutral, iOS-sized values. Easing follows Material 3 motion tokens. */
 export const PLATFORM_DEFAULTS: Omit<Foundations, "radius"> & { radius: Record<string, number | string> } = {
@@ -296,9 +302,15 @@ export const PLATFORM_DEFAULTS: Omit<Foundations, "radius"> & { radius: Record<s
     "background-success-subtle": "color-mix(in srgb, {color.text-success} 12%, {color.surface})",
     "background-danger-subtle": "color-mix(in srgb, {color.text-danger} 12%, {color.surface})",
     "background-warning-subtle": "color-mix(in srgb, {color.text-warning} 12%, {color.surface})",
+    "text-secondary": "color-mix(in srgb, {color.text} 68%, {color.surface-page})",
     "text-tertiary": "color-mix(in srgb, {color.text-secondary} 70%, {color.surface-page})",
     "text-disabled": "{color.border-strong}",
     "text-brand": "{color.background-brand}",
+    "text-on-brand": "#ffffff",
+    "text-success": "#16803c",
+    "text-danger": "#c62828",
+    "text-warning": "#b45309",
+    "border-subtle": "color-mix(in srgb, {color.text} 14%, {color.surface-page})",
     "border-strong": "color-mix(in srgb, {color.border-subtle}, {color.text} 18%)",
     "border-bold": "{color.text}",
     "border-brand": "{color.background-brand}",
@@ -557,10 +569,19 @@ export function resolveFoundations(source: unknown): ResolvedFoundations {
 
   // A design system with a palette writes each colour once, there. Roles and component colours
   // point at it (or at each other); mixing in black, white or transparent is still pointing.
+  for (const role of PLACEHOLDER_DEFAULT_COLORS) {
+    if (defaulted.includes(`color.${role}`)) {
+      warnings.push(
+        `color.${role} uses a placeholder default (not set in foundations.json yet); replace it once your designs show this role.`,
+      );
+    }
+  }
+
   if (Object.keys(palette).length) {
-    // A full record says what each of its own tokens is for; a standard one is already described.
+    // A full record says what each of its own tokens is for; warn during rough drafts instead of
+    // hard-blocking a first screen on prose descriptions.
     for (const [k, text] of Object.entries(describes)) {
-      if (!text) errors.push(`color.${k} has no "$description": say in a line what it is for.`);
+      if (!text) warnings.push(`color.${k} has no "$description": add a short line saying what it is for.`);
     }
     const used = new Set<string>();
     for (const [k, written] of Object.entries(pointsAt)) {

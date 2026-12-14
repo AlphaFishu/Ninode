@@ -16,8 +16,8 @@ Local architecture contract for `src/platform/engine/previewData.ts`, `src/platf
 - **Refresh page:** cancels pending work, remounts current view from top; keeps all data, history, conditions, profile.
 - **Run from start:** navigates to start page; keeps data, conditions, profile.
 - **Previous step:** restores prior navigation + presentation checkpoint; never undoes data or replays a completed step.
-- **Clear cache › only interaction cache (default):** calls `pack.data.clearInteractions` and `pack.sessionState.clear()`; keeps authored values, capabilities, history, setups, preferences; cancels pending work and returns to start page.
-- **Clear cache › all cache:** restores selected starting data and saved Profile, discards unsaved overrides, resets page-reference origin to direct entry; keeps saved Profile library, project files, language, device/scale, authored conditions.
+- **Clear cache › only interaction cache (default):** calls `clearTransientState()` (closes sheets, cancels pending operations and `waitFor` timers, clears toasts and transient OS overlays), calls `pack.data.clearInteractions` and `pack.sessionState.clear()`; keeps authored values, capabilities, history, setups, preferences, and Journey/State switches; returns to start page.
+- **Clear cache › all cache:** runs everything above, restores selected starting data and saved Profile, discards unsaved overrides, resets all Journey and State switches back to defaults, and resets page-reference origin to direct entry; keeps saved Profile library, project files, language, device/scale, and OS settings.
 
 ## Recheck only when
 

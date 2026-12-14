@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import { useStudioContext } from "../../platform/app/context";
-import { activeBranchGroup } from "../scenarios/registry";
+import { activeAppTriggerGroups, activeBranchGroups } from "../scenarios/registry";
 
 defineOptions({ name: "StudioScenarioBranchConnectors" });
 
@@ -30,11 +30,12 @@ interface LayoutGeometry {
 const geo = ref<LayoutGeometry | null>(null);
 const hoveredId = ref<string | null>(null);
 
-const triggerGroup = computed(() => {
-  const g = activeBranchGroup(studio.pack, studio.route.value, studio);
-  // Arrows only for triggers that move the journey on; popups and page conditions stay on this page.
-  if (!g || g.defaultPage || g.kind === "condition" || !g.branches.length) return null;
-  return g;
+const triggerBranchCount = computed(() => {
+  const groups = [
+    ...activeBranchGroups(studio.pack, studio.route.value, studio),
+    ...activeAppTriggerGroups(studio.pack, studio),
+  ].filter((g) => !g.defaultPage && g.kind !== "condition" && g.branches.length > 0);
+  return groups.reduce((acc, g) => acc + g.branches.length, 0);
 });
 
 function routeFullPath(x0: number, y0: number, xMid: number, x1: number, yTarget: number): string {
@@ -166,7 +167,7 @@ let scrollTarget: HTMLElement | null = null;
 
 function measure() {
   const stage = props.stageEl;
-  if (!stage || !triggerGroup.value) {
+  if (!stage || triggerBranchCount.value === 0) {
     geo.value = null;
     return;
   }
@@ -300,7 +301,7 @@ watch(
     () => studio.route.value,
     () => studio.device.value.id,
     () => studio.previewScaleMode.value,
-    () => triggerGroup.value?.branches.length ?? 0,
+    () => triggerBranchCount.value,
   ],
   () => {
     hoveredId.value = null;

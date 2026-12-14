@@ -42,6 +42,17 @@ export const RELEASE_FILES = [
   "tsconfig.projects.json",
 ];
 
+/**
+ * Empty folder placeholder synthesized fresh in every release export (never copied from the
+ * master's own `workspace/`) so new users immediately see where their own product profiles and
+ * projects live (owner, 2026-12-14). `workspace/author-samples/` is never pre-created — it only
+ * appears on demand if a user plays with a copy of an author sample. Never listed in
+ * `.ninode/release.json` so upgrades keep `workspace/` 100% designer-owned.
+ */
+export const RELEASE_WORKSPACE_PLACEHOLDERS = [
+  "workspace/profiles/.gitkeep",
+];
+
 const EXCLUDED_NAME =
   /^(?:\.DS_Store|\.env(?!\.example)(?:\..*)?|\.git|\.npmrc|\.netrc|\.ssh|\.aws|id_(?:rsa|dsa|ecdsa|ed25519)(?:[-_][^.]+)?)$|\.(?:log|crt|pem|key|p12|pfx|ppk)$/i;
 

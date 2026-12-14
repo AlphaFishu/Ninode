@@ -8,10 +8,17 @@ Local architecture contract for `src/studio/scenarios/**` and product `scenarios
 2. **STATE** (`Test › 2 State`): whole-page availability/loading states and independently composable section states. Never navigates, never remounts inputs, never replaces data; cancels stale work.
 3. **DATA** (`Test › 3 Data` & `Settings`): who the user is and what they have. Consent, onboarding, eligibility, and zero values are DATA, never error states. Edits apply to the single shared data object via `editPreviewData`.
 
-## Triggers vs page conditions (Journey branches)
+## Triggers, sheet previews, and conditions (Journey vs State)
 
-- A **trigger** group (default) is an outside event that moves the journey to another page; the phone draws a dashed arrow to each card.
-- A **condition** group (`kind: "condition"`) changes how the current page behaves and never leaves it: no arrow, no Trigger badge, and the option in effect shows a check via `active()`.
+- **Triggers (in `1 Journey`)** are outside or system-initiated events that push the phone forward or show a system interruption. A route may declare one group or an array of groups in `scenarios.branches[route]`, and a product may declare app-wide interruptions (e.g. a push notification tapped from any screen) in `scenarios.appTriggers`. Every trigger carries a `triggerKind` (or group `kind`):
+  - **Next page trigger (`next-page`, default):** moves to another page; the phone draws a dashed arrow to the card.
+  - **Page update trigger (`page-update`):** updates the current screen in place (for example, a live gate/status update or scanner readout).
+  - **System popup trigger (`system-sheet`):** a half-sheet, notice, alarm, or promotional sheet triggered by the system rather than by a user tap (owner, 2026-12-14).
+  - **Timer trigger (`timer`)** and **External return (`external-return`)**: timed expiry/countdown events and returns from external apps (3DS, Apple Pay, deep link).
+  - **App-wide trigger (`app-wide`):** available across routes via `scenarios.appTriggers`, rendered at the bottom of `1 Journey` below the current page's own triggers and conditions so screen-specific controls always come first.
+- **User-tappable sheet previews belong in `2 State`, not `1 Journey` (owner, 2026-12-14):** sheets a user opens directly on the page (a filter sheet, airport picker, or price breakdown) are declared in `scenarios.sheetPreviews[route]` and shown under `2 State › Sheet previews`, never mixed with Journey triggers.
+- **Page condition groups (`kind: "condition"`):** change how the current page behaves without leaving it: no arrow, no Trigger badge, and the active option carries a check via `active()`.
+- **Async triggers use `studio.waitFor(ms)`:** `ScenarioBranches.vue` awaits real trigger completion (plus a short paint settle) rather than a fixed timeout race, and cancels cleanly if the user navigates away. Raw `setTimeout` / `setInterval` in `scenarios.ts` is refused by `npm run check:packs`.
 
 ## A trigger always answers (owner, 2026-12-10)
 
@@ -53,9 +60,8 @@ and the flow picked in the pane. Leaving a branch keeps its test exactly as left
 restores it; nothing of one ever shows in another. A branch never opened starts from what is saved
 for it, or the app's defaults.
 
-- **Master's side of a project is the Master branch:** its row, its arrow and its flows' list
-  bring Master's own test, the same one Master has with no project open, never what a project flow
-  left (`studio/projects/useProjects.ts`, "Each branch keeps its own test").
+- **Master's side of a project is the Master branch:** leaving Master calls `keepBranch("master")`, and Master's row, its arrow and its flows' list bring Master's own test, never what a project flow left (`studio/projects/useProjects.ts`). Crossing any branch calls `studio.clearTransientState()` so open sheets, toasts, banners, prompts, keyboard, and in-flight operations never bleed across.
+- **Bounded RAM (owner, 2026-12-14):** in-memory branch snapshots cap at 6 (LRU, always retaining `"master"` and the active branch), scroll memory caps at 32 entries, and dynamic added-page condition reads cap at 64 entries.
 - **"Show original" is not a way across:** it compares one moment of the project on both phones,
   so it keeps the project's test.
 - **Kept where it was kept before:** Master's in this browser, a project's in its `setup.json`
@@ -65,10 +71,14 @@ for it, or the app's defaults.
 - **The safety net is separate:** a jump that still lacks something arrives as above; it never
   stands in for a branch that came back with another branch's test.
 
-## Event conditions (owner, 2026-12-12)
+## Event conditions vs World & context (owner, 2026-12-12; split 2026-12-14)
 
-Event conditions are one of the Journey panel's categories, beside Play Animation Again and the
-page update and next page triggers. Every product gets the same two rules:
+Condition scopes declared in `scenarios.journeyScope(route)` (or multi-scope `scenarios.journeyScopes(route)`) split cleanly by `scenarios.conditionMode(scope)` into two distinct sections in `1 Journey`:
+
+- **Event conditions (`mode: "outcome"`, default):** passive pre-conditions that change what happens *after* the user taps an action on the page ("Card declined", "Fare sold out", "Unreadable code"). Selecting one never mutates the screen immediately; the app's action consumes it.
+- **World & context (`mode: "context"`):** live screen-context conditions that change what the current screen shows right away ("Flight today: Boarding now", "Camera permission state").
+
+Both kinds follow the same two platform rules:
 
 - **Listed only on the page it changes.** A condition set appears on the page whose own code acts
   on the pick: the page that runs the operation reading it ("Fare sold out / Card declined" on
@@ -108,6 +118,10 @@ so the push will not show; the toast still plays"). Code: `ArrivalReplay.vue`,
 ## ScenePlan bounds
 
 - Maps capped at 250 entries; max 20 section slots per route; slot names match `^[a-z][a-z-]{0,39}$`. Validated against the active pack's declared ids.
+
+> **Core architecture.** This note describes how the platform works for every app, not one app or
+> sample. Change it only when the owner re-architects it, and then update its rules and their
+> reasons in the same change, so the next agent reads why, not only what.
 
 ## Recheck only when
 

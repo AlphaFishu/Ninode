@@ -467,15 +467,34 @@ const activeBase = computed<BaseScreenSnapshot>(
 );
 
 // Back returns a screen to where it was scrolled when it was left, as a real app does.
+// Bounded LRU cap + cleared on cold reset / branch switch so long sessions never grow RAM.
+const MAX_SCROLL_MEMORY = 32;
 const scrollMemory = new Map<string, ScrollMemory>();
 let lastDepth = studio.history.value.length;
+
+watch(
+  () => [studio.runRevision.value, studio.os.appProcessRevision.value, studio.projectId.value, studio.originalOnly.value],
+  () => {
+    scrollMemory.clear();
+    lastDepth = studio.history.value.length;
+  },
+);
 
 watch(
   () => studio.route.value,
   (to, from) => {
     const depth = studio.history.value.length;
     const leaving = baseScrollViewportRef.value;
-    if (leaving && depth > lastDepth) scrollMemory.set(`${lastDepth}:${from}`, captureScroll(leaving));
+    if (leaving && depth > lastDepth) {
+      const key = `${lastDepth}:${from}`;
+      if (scrollMemory.has(key)) scrollMemory.delete(key);
+      scrollMemory.set(key, captureScroll(leaving));
+      while (scrollMemory.size > MAX_SCROLL_MEMORY) {
+        const oldest = scrollMemory.keys().next().value;
+        if (!oldest) break;
+        scrollMemory.delete(oldest);
+      }
+    }
     const returning = depth < lastDepth ? scrollMemory.get(`${depth}:${to}`) : undefined;
     if (depth <= lastDepth) {
       for (const key of [...scrollMemory.keys()]) {
@@ -1013,6 +1032,7 @@ function onExpandLeave(el: Element, done: () => void) {
                            above the tab bar or keyboard; the bar pads the home-indicator area in its own fill. -->
                       <div
                         :ref="(el) => setBasePageBottomEl(el, activeBase.key)"
+                        v-show="!policy.hidesContent"
                         class="device-page-bottom"
                         data-page-bottom
                         :style="{
@@ -1099,6 +1119,7 @@ function onExpandLeave(el: Element, done: () => void) {
 
                     <div
                       ref="overlayPageBottomRef"
+                      v-show="!policy.hidesContent"
                       class="device-page-bottom"
                       data-page-bottom
                       :style="{

@@ -101,11 +101,22 @@
 }
 
 .device-page-bottom {
+  position: relative;
   flex: none;
   z-index: 20;
 }
-/* With a bottom bar the page ends at the bar: the bar, not the scroll padding, owns the safe area. */
-.device-screen-layer:has(> .device-page-bottom > *) > .device-scroll-viewport {
+/* Floating bottom pills/FABs (`<AppBottomBar floating>`) stay pinned above the tab bar or home
+   indicator without shifting when the scroll container reaches its bottom padding. */
+.device-page-bottom:has(> [data-floating]) {
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.device-page-bottom :deep([data-floating] > *) {
+  pointer-events: auto;
+}
+/* With a solid bottom bar the page ends at the bar: the bar, not the scroll padding, owns the safe area. */
+.device-screen-layer:has(> .device-page-bottom > :not([data-floating])) > .device-scroll-viewport {
   padding-bottom: 0 !important;
 }
 

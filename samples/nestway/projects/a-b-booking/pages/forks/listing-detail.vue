@@ -799,7 +799,7 @@ function amenityIcon(name: string): string {
   gap: var(--app-space-8);
   margin-top: var(--app-space-12);
   padding-top: var(--app-space-12);
-  border-top: 1px solid rgb(255 255 255 / 18%);
+  border-top: 1px solid color-mix(in srgb, var(--app-color-text-inverse) 18%, transparent);
 }
 .tp-total-line {
   display: flex;
@@ -813,7 +813,7 @@ function amenityIcon(name: string): string {
   justify-content: space-between;
   margin-top: var(--app-space-8);
   padding-top: var(--app-space-12);
-  border-top: 1px solid rgb(255 255 255 / 18%);
+  border-top: 1px solid color-mix(in srgb, var(--app-color-text-inverse) 18%, transparent);
   font: var(--app-font-body-strong);
 }
 .tp-total-pay strong {

@@ -53,11 +53,13 @@ export async function resolvePageRefAcrossProducts(rootDir, rawId) {
       deriveProjectId,
       deriveSourceId,
       MASTER_PROJECT_ID,
+      parsePageViewContext,
       splitPageReference,
       withProjectPages,
     } = await server.ssrLoadModule("/src/platform/engine/pageReferences/model.ts");
-    // SSSS-JJJJJJ-PPPP-CCCCCC, or only the page part as made before source and project existed.
+    // SSSS-JJJJJJ-PPPP-CCCCCC[@view], or only the page part as made before source and project existed.
     const { source, project, page } = splitPageReference(rawId);
+    const viewContext = parsePageViewContext(rawId);
     const matches = [];
     for (const { dir } of listProducts(rootDir)) {
       const packPath = `/${dir}/pack.ts`;
@@ -73,8 +75,17 @@ export async function resolvePageRefAcrossProducts(rootDir, rawId) {
         if (!branch) continue;
       }
       try {
-        const model = branch
-          ? withProjectPages(pack.pageReferences, pack.id, branch.pages)
+        const registeredRoutes = new Set(pack.pageReferences.registry.pages.map((p) => p.route));
+        const unregisteredMaster = [
+          ...(pack.rootScreens ?? []).map((r) => r.id),
+          ...(pack.domains ?? []).flatMap((d) => (d.routes ?? []).map((r) => r.id)),
+          ...(pack.featureRoutes ?? []).map((r) => r.id),
+        ]
+          .filter((r) => !registeredRoutes.has(r))
+          .map((route) => ({ route, file: "(unregistered draft route)" }));
+        const extraPages = [...unregisteredMaster, ...(branch?.pages ?? [])];
+        const model = extraPages.length
+          ? withProjectPages(pack.pageReferences, pack.id, extraPages)
           : pack.pageReferences;
         const decoded = decodePageReference(model, page);
         matches.push({
@@ -84,6 +95,7 @@ export async function resolvePageRefAcrossProducts(rootDir, rawId) {
           // A page the project redesigned: its own copy is the one to work on (owner, 2026-12-11).
           projectFile: branch?.forks[decoded.page.route] ?? null,
           decoded,
+          viewContext,
         });
       } catch {
         // Not in this product or invalid for this product's code tables.
@@ -124,6 +136,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const c = m.decoded.case;
       console.log(
         `  Case:    preset=${c.preset} state=${c.state} journey=${c.journey} presentation=${c.presentation} origin=${c.origin === "direct" ? "direct" : c.origin.route} flag=${c.flag}`,
+      );
+    }
+    if (m.viewContext) {
+      const v = m.viewContext;
+      const extras = [
+        v.offline ? "offline" : "",
+        v.conditions ? `conditions=${Object.entries(v.conditions).map(([k, val]) => `${k}:${val}`).join(",")}` : "",
+        v.sections ? `sections=${Object.entries(v.sections).map(([k, val]) => `${k}:${val}`).join(",")}` : "",
+      ].filter(Boolean);
+      console.log(
+        `  View:    ${v.platform} · ${v.device} · ${v.locale} · ${v.textSize} · ${v.appearance}${extras.length ? ` · ${extras.join(" · ")}` : ""}`,
       );
     }
   }

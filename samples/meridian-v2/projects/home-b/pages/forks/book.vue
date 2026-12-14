@@ -314,7 +314,7 @@ function openActiveFlight() {
          day photograph and the flight on it. -->
     <div
       class="mv-b-night"
-      :style="{ backgroundImage: `linear-gradient(180deg, rgb(8 12 22 / 55%) 0%, rgb(8 12 22 / 10%) 38%, rgb(8 12 22 / 70%) 100%), url(${meridianPhotos.jetNight})` }"
+      :style="{ backgroundImage: `linear-gradient(180deg, color-mix(in srgb, var(--app-color-surface-immersive) 55%, transparent) 0%, color-mix(in srgb, var(--app-color-surface-immersive) 10%, transparent) 38%, color-mix(in srgb, var(--app-color-surface-immersive) 70%, transparent) 100%), url(${meridianPhotos.jetNight})` }"
     >
       <header class="mv-b-top">
         <MeridianLogo lockup :size="13.5" />

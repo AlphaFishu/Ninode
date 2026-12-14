@@ -15,6 +15,7 @@ export interface OperationsEngine<TData extends BaseData> {
   pendingOperations: ShallowRef<PendingOperation[]>;
   bumpEpoch: () => number;
   beginFullscreenLoading: () => () => void;
+  waitFor: (ms: number) => Promise<boolean>;
   runOperation: <TInput, TResult>(
     options: OperationOptions<TData, TInput, TResult>,
   ) => Promise<OperationResult<TInput, TResult>>;
@@ -29,6 +30,7 @@ export interface OperationsEngine<TData extends BaseData> {
 export function createOperationsEngine<TData extends BaseData>(deps: {
   getData: () => TData;
   getOutcome: (scope: string) => { outcome: string; isHappy: boolean; isPending: boolean };
+  isOffline?: () => boolean;
   defaultLatencyMs?: number;
 }): OperationsEngine<TData> {
   const requestEpoch = ref(0);
@@ -36,6 +38,7 @@ export function createOperationsEngine<TData extends BaseData>(deps: {
   const latency = ref(deps.defaultLatencyMs ?? DEFAULT_LATENCY_MS);
   const pendingOperations = shallowRef<PendingOperation[]>([]);
   const loadingTokens = ref<Set<number>>(new Set());
+  const activeWaiters = new Set<{ timer: ReturnType<typeof setTimeout>; cancel: () => void }>();
 
   let disposed = false;
   let nextLoadingToken = 1;
@@ -44,8 +47,17 @@ export function createOperationsEngine<TData extends BaseData>(deps: {
   const busy = computed(() => activeCount.value > 0);
   const fullscreenLoading = computed(() => loadingTokens.value.size > 0);
 
+  function cancelWaiters() {
+    for (const waiter of [...activeWaiters]) {
+      clearTimeout(waiter.timer);
+      activeWaiters.delete(waiter);
+      waiter.cancel();
+    }
+  }
+
   function bumpEpoch(): number {
     requestEpoch.value += 1;
+    cancelWaiters();
     return requestEpoch.value;
   }
 
@@ -63,6 +75,30 @@ export function createOperationsEngine<TData extends BaseData>(deps: {
       updated.delete(token);
       loadingTokens.value = updated;
     };
+  }
+
+  function waitFor(ms: number): Promise<boolean> {
+    if (disposed) return Promise.resolve(false);
+    const epoch = requestEpoch.value;
+    if (ms <= 0) {
+      return Promise.resolve().then(() => !disposed && requestEpoch.value === epoch);
+    }
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+      const entry = {
+        timer: setTimeout(() => {
+          activeWaiters.delete(entry);
+          done(!disposed && requestEpoch.value === epoch);
+        }, ms),
+        cancel: () => done(false),
+      };
+      activeWaiters.add(entry);
+    });
   }
 
   async function waitMs(ms: number): Promise<void> {
@@ -95,7 +131,22 @@ export function createOperationsEngine<TData extends BaseData>(deps: {
       return { outcome: "cancelled", status: "cancelled", input };
     }
 
-    // 4. Read the JOURNEY outcome selected for this scope.
+    // 4. Platform offline gate: network operations block cleanly with a readable message when the
+    //    phone has no signal, unless the caller marked the operation as purely local (`offlineOk: true`).
+    //    Returning `status: "blocked"` lets even quick screens without custom offline checks surface
+    //    the real reason instead of falling into a "card declined" fallback.
+    if (!options.offlineOk && deps.isOffline?.()) {
+      const offline: OperationResult<TInput, TResult> = {
+        outcome: "offline",
+        status: "blocked",
+        input,
+        reason: "You are offline. Turn off Airplane Mode or reconnect to continue.",
+      };
+      options.onResult?.(offline);
+      return offline;
+    }
+
+    // 5. Read the JOURNEY outcome selected for this scope.
     const selected = deps.getOutcome(options.scope);
     const data = deps.getData();
 
@@ -225,6 +276,7 @@ export function createOperationsEngine<TData extends BaseData>(deps: {
     pendingOperations,
     bumpEpoch,
     beginFullscreenLoading,
+    waitFor,
     runOperation,
     resolvePending,
     clearPending,

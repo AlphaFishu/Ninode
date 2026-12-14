@@ -115,6 +115,12 @@ export interface StudioContext<TData extends BaseData = BaseData> {
   latency: Ref<number>;
   fullscreenLoading: ComputedRef<boolean>;
   beginFullscreenLoading: () => () => void;
+  /**
+   * Epoch-bound wait for multi-step triggers or animations. Resolves true only if the user stayed
+   * on the same state/route/branch; resolves false immediately if cancelled by navigation, reset,
+   * branch switch or force-close. Use instead of raw setTimeout.
+   */
+  waitFor: (ms: number) => Promise<boolean>;
 
   // Conditions
   scenePlan: Ref<ScenePlan>;
@@ -144,6 +150,12 @@ export interface StudioContext<TData extends BaseData = BaseData> {
   /** Replaces the route title in the top bar until the next navigation (contact or listing name). */
   setPageTitle: (title: string | null) => void;
   pageReference: ComputedRef<string | null>;
+  /**
+   * Full page reference including the active view context (platform, device, locale, text size,
+   * appearance, offline flag, secondary conditions and section states) for Copy page ID and
+   * `npm run page-ref`.
+   */
+  pageReferenceFull: ComputedRef<string | null>;
   toast: Ref<ToastMessage | null>;
   showToast: (title: string, tone?: ToastMessage["tone"]) => void;
   /** Close the phone toast now (its close button). */
@@ -160,6 +172,11 @@ export interface StudioContext<TData extends BaseData = BaseData> {
   previousStep: () => boolean;
   canPreviousStep: ComputedRef<boolean>;
   clearCache: (scope?: CacheResetScope) => void;
+  /**
+   * Clears in-flight waits, pending operations, open sheets, toasts, OS banners/prompts and the
+   * camera dot without resetting saved test data (used when crossing branches).
+   */
+  clearTransientState: () => void;
   runRevision: Ref<number>;
   suspendPreview: Ref<boolean>;
   setPreviewViewport: (el: Element | null) => void;
@@ -204,6 +221,8 @@ export interface StudioContext<TData extends BaseData = BaseData> {
     onDataChanged?: () => void;
     /** The condition sets a page a project adds acts on; null for every other page. */
     pageConditions?: (route: RouteId) => readonly string[] | null;
+    /** Runs the studio's arrival flow (`openStep`) when navigation starts from `location.hash`. */
+    onHashNavigate?: (route: RouteId) => void;
   }) => void;
 
   // Locale, OS simulator, and device

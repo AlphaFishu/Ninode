@@ -123,6 +123,10 @@ export function isPrivateRequestUrl(rawUrl, rootDir) {
         return true;
       }
     }
+    // Local saved setups and scratch folders inside shipped sample projects stay private too.
+    if (parts[0] === "samples" && parts[2] === "projects" && (parts[4] === "setup.json" || parts[4] === "local")) {
+      return true;
+    }
     return false;
   };
 

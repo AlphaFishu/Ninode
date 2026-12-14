@@ -13,4 +13,8 @@ local/
 /samples/*/projects/*/setup.json
 /samples/*/projects/*/local/
 # The designer's own product profiles, their projects and preferences: theirs, never the studio's repo or a release
-/workspace/
+# (only the empty profiles placeholder ships so new users see where their own profiles live)
+/workspace/*
+!/workspace/profiles/
+/workspace/profiles/*
+!/workspace/profiles/.gitkeep

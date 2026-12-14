@@ -109,6 +109,15 @@ test("knowledge --check fails on broken paths, non-portable paths, and unknown f
     assert.equal(checkKnowledge(tmp).ok, true);
     assert.match(runKnowledgeCli(tmp, ["--brief", "f1"]), /Use stack/);
     assert.match(runKnowledgeCli(tmp, ["--search", "Feature One"]), /f1/);
+
+    // A rough designer profile under workspace/profiles/ only needs README.md (no 8-file boilerplate ceremony).
+    const roughProfileKnowledge = path.join(tmp, "workspace/profiles/coffee/knowledge/app");
+    fs.mkdirSync(roughProfileKnowledge, { recursive: true });
+    fs.mkdirSync(path.join(tmp, "workspace/profiles/coffee/app"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "workspace/profiles/coffee/app/pack.ts"), "export default {};\n");
+    fs.writeFileSync(path.join(roughProfileKnowledge, "README.md"), "# Coffee App\nRough first draft.\n");
+    const withRough = checkKnowledge(tmp);
+    assert.equal(withRough.ok, true, withRough.errors.join("\n"));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

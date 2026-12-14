@@ -28,8 +28,13 @@ hardware: nothing here asks the computer for a camera, location or notifications
   in an app does; `returnedFromApp` remembers that it came from the app.
 - **Killing the app** (`killApp("app")`, `killAllApps()`): the app's process number
   (`appProcessRevision`) goes up, and the phone remounts the app from scratch because that number is
-  part of every screen's key. Any "once" permission goes back to never-asked. This is how a cold
-  start is tested.
+  part of every screen's key. It cancels active prompts without counting a refusal, dismisses any
+  banner, closes the keyboard, clears `cameraInUse`, resets any `"once"` permission back to
+  never-asked, and invokes `onAppKilled` so the engine clears transient UI, navigation checkpoints,
+  and `pack.sessionState` and resets the router to `startRoute` (matching iOS App Switcher and
+  Android Recents cold launches; see [cross-feature-invariants.md](cross-feature-invariants.md)).
+- `dismissTransient()` clears transient OS overlays (active banner, open permission prompt without
+  denying, software keyboard, and `cameraInUse`) whenever the workbench switches branch or resets.
 - `setPlatform("ios" | "android")` swaps the whole OS: transitions, Settings layout, keyboard
   height, permission rules. The app's data is untouched.
 
@@ -83,7 +88,9 @@ something a designer chooses to test.
   `resetEnvironment()`.
 - **Offline is derived, never set:** `isOffline` is true in airplane mode or when both wifi and
   cellular are off. Turning airplane mode on turns both off; turning it off with both still off
-  turns both on. A page reads `studio.os.isOffline`; it never keeps its own offline flag.
+  turns both on. A page reads `studio.os.isOffline`; it never keeps its own offline flag. While
+  `isOffline` is true, network `runOperation` calls block cleanly with `{ outcome: "offline", status: "blocked", reason: "You are offline…" }`
+  unless the operation sets `offlineOk: true`.
 - `clockText` and `dateText` are the status bar's time, refreshed every 10 seconds.
 
 ## Notifications

@@ -22,9 +22,12 @@ test("release export copies allow-list only, excludes private/owner files, ships
     assert.equal(fs.existsSync(path.join(dest, "work")), false);
     assert.equal(fs.existsSync(path.join(dest, "local")), false);
 
-    // No designer folder ships: the workspace and the old projects folder stay behind.
-    assert.equal(fs.existsSync(path.join(dest, "workspace")), false);
+    // No designer data ships: the old projects folder stays behind, and workspace/ contains ONLY
+    // the freshly synthesized empty profiles placeholder (never author-samples or master's workspace/).
     assert.equal(fs.existsSync(path.join(dest, "projects")), false);
+    assert.deepEqual(fs.readdirSync(path.join(dest, "workspace")), ["profiles"]);
+    assert.deepEqual(fs.readdirSync(path.join(dest, "workspace/profiles")), [".gitkeep"]);
+    assert.equal(fs.statSync(path.join(dest, "workspace/profiles/.gitkeep")).size, 0);
 
     // Distribution AGENTS.md template replaces Playground-only instructions
     const agentsText = fs.readFileSync(path.join(dest, "AGENTS.md"), "utf8");

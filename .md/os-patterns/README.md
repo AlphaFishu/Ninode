@@ -63,6 +63,10 @@ sheet. They live in `src/platform/os/` and follow the chosen platform (iOS 26/27
 **Real behaviour** (iOS / Android) → **The platform does** → **A screen does** → **Never** →
 **Not built yet** (what to do until it is). Facts carry their source or are marked as observed.
 
+> **Core architecture.** This note describes how the platform works for every app, not one app or
+> sample. Change it only when the owner re-architects it, and then update its rules and their
+> reasons in the same change, so the next agent reads why, not only what.
+
 ## Recheck only when
 
 A new iOS or Android major version changes a pattern, or the platform builds a "Not built yet" item.

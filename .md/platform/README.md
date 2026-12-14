@@ -30,10 +30,10 @@ platform is imported by an app (`npm run check:layers`). By group, with the page
 | Identity | `pack` (the product, plus anything its `extend` adds), `designSystem` (its adapter), `STUDIO_VERSION` | [product-pack.md](product-pack.md), [design-system-adapter.md](design-system-adapter.md) |
 | Navigation | `route`, `history`, `previousRoute`, `navigate`, `back`, `returnToRoute`, `captureReturn`, `closeTo`, `transitionName`, `routeTitle`, `studioRouteTitle`, `routeChrome`, `setPageChrome`, `activeComponent`, `isRoot`, `allRoutes`, `dispatchAction`, `markStepCompleted`, `isStepCompleted` | [navigation.md](navigation.md), [motion.md](motion.md) |
 | Data and profile | `data`, `startingData`, `startRoute`, `setStartRoute`, `applyStartingData`, `editPreviewData`, `importData`, `exportData`, `profile`, `applyProfile`, `profileLibrary`, `saveProfile` | [actions-and-data.md](actions-and-data.md), [../workbench/profiles-and-resets.md](../workbench/profiles-and-resets.md) |
-| Actions that wait | `runOperation`, `resolvePending`, `pendingOperations`, `requestEpoch`, `busy`, `latency`, `fullscreenLoading`, `beginFullscreenLoading` | [actions-and-data.md](actions-and-data.md) |
+| Actions that wait | `runOperation`, `resolvePending`, `pendingOperations`, `waitFor`, `requestEpoch`, `busy`, `latency`, `fullscreenLoading`, `beginFullscreenLoading` | [actions-and-data.md](actions-and-data.md) |
 | Conditions | `scenePlan`, `sceneScope`, `sceneJourney`, `pageScene`, `sectionScenes`, `chooseJourney`, `choosePage`, `setSectionScene`, `resetSceneTab`, `restoreScenePlan`, `designNotice` | [conditions-and-presentation.md](conditions-and-presentation.md); rules in [../workbench/journey-state-data.md](../workbench/journey-state-data.md) |
-| What is showing | `pagePresentation`, `pageOwnsHomeIndicator`, `publishPagePresentation`, `setPageTitle`, `pageReference`, `toast`, `showToast`, `dismissToast`, `studioToast`, `showStudioToast`, `dismissStudioToast` | [conditions-and-presentation.md](conditions-and-presentation.md); rules in [../os-patterns/feedback.md](../os-patterns/feedback.md), [../workbench/page-references.md](../workbench/page-references.md) |
-| Sessions | `runFromStart`, `refreshPage`, `previousStep`, `canPreviousStep`, `clearCache`, `runRevision`, `suspendPreview`, `setPreviewViewport` | [actions-and-data.md](actions-and-data.md), [../workbench/profiles-and-resets.md](../workbench/profiles-and-resets.md) |
+| What is showing | `pagePresentation`, `pageOwnsHomeIndicator`, `publishPagePresentation`, `setPageTitle`, `pageReference`, `pageReferenceFull`, `toast`, `showToast`, `dismissToast`, `studioToast`, `showStudioToast`, `dismissStudioToast` | [conditions-and-presentation.md](conditions-and-presentation.md); rules in [../os-patterns/feedback.md](../os-patterns/feedback.md), [../workbench/page-references.md](../workbench/page-references.md) |
+| Sessions | `runFromStart`, `refreshPage`, `previousStep`, `canPreviousStep`, `clearCache`, `clearTransientState`, `runRevision`, `suspendPreview`, `setPreviewViewport` | [actions-and-data.md](actions-and-data.md), [cross-feature-invariants.md](cross-feature-invariants.md), [../workbench/profiles-and-resets.md](../workbench/profiles-and-resets.md) |
 | Projects | `projectId`, `projectName`, `projectList`, `originalOnly`, `comparing`, `compareShown`, `compareCrowded`, `masterScreen`, `snapshot`, `switchProject`, `saveProject`, `storageNotice`, `setProjectHooks` | [../workbench/projects.md](../workbench/projects.md), [../workbench/flow-maps.md](../workbench/flow-maps.md) |
 | Locale, OS, device | `os`, `locale`, `locales`, `setLanguage`, `t`, `studioText`, `device`, `devices`, `setDevice`, `textSize`, `setTextSize`, `appAppearance`, `setAppAppearance`, `appearance`, `hasDarkAppearance`, `previewScaleMode`, `previewHeight`, `phoneScale`, `pageNameOnTop` | [os-system.md](os-system.md), [device.md](device.md), [actions-and-data.md](actions-and-data.md) |
 | Cleanup | `dispose` (the workbench calls it when a product is swapped; a page never does) | this page |
@@ -48,6 +48,10 @@ platform is imported by an app (`npm run check:layers`). By group, with the page
 workbench file ([../workbench/code-map.md](../workbench/code-map.md)), every member of the door
 above and every member of the OS controller that no page names. It runs inside
 `--check`, so a new platform part fails the knowledge check until a page explains it.
+
+> **Core architecture.** This note describes how the platform works for every app, not one app or
+> sample. Change it only when the owner re-architects it, and then update its rules and their
+> reasons in the same change, so the next agent reads why, not only what.
 
 ## Recheck only when
 

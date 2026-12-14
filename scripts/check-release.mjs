@@ -3,7 +3,12 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectReleaseFiles, isExcludedReleasePath, sha256File } from "./release-files.mjs";
+import {
+  collectReleaseFiles,
+  isExcludedReleasePath,
+  RELEASE_WORKSPACE_PLACEHOLDERS,
+  sha256File,
+} from "./release-files.mjs";
 
 function runGit(cwd, args) {
   const res = spawnSync("git", args, { cwd, encoding: null, maxBuffer: 64 * 1024 * 1024 });
@@ -32,11 +37,20 @@ export function checkReleaseIndex(rootDir) {
 
   const lsOut = runGit(rootDir, ["ls-files", "--stage", "-z"]).toString("utf8");
   const stagedFiles = new Set();
+  const allowedPlaceholders = new Set(RELEASE_WORKSPACE_PLACEHOLDERS);
   for (const record of lsOut.split("\0").filter(Boolean)) {
     const tab = record.indexOf("\t");
     if (tab < 0) continue;
+    const mode = record.slice(0, record.indexOf(" "));
     const rel = record.slice(tab + 1);
     stagedFiles.add(rel);
+    if (allowedPlaceholders.has(rel)) {
+      const bytes = runGit(rootDir, ["show", `:${rel}`]);
+      if (mode !== "100644" || bytes.length !== 0) {
+        errors.push(`Workspace placeholder must be an ordinary empty 0-byte file: ${rel}`);
+      }
+      continue;
+    }
     if (rel !== ".ninode/release.json" && isExcludedReleasePath(rel)) {
       errors.push(`Private or excluded file is staged in Git index: ${rel}`);
     }

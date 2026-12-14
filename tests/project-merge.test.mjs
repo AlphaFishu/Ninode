@@ -18,8 +18,8 @@ import {
 
 const HOME = "src/products/demo/pages/home/HomePage.vue";
 const BOOK = "src/products/demo/pages/book/BookPage.vue";
-const HOME_SOURCE = `<script setup lang="ts">\nimport { sharedValue } from "./model";\nimport Badge from "../shared/Badge.vue";\nvoid sharedValue; void Badge;\n</script>\n<template><div>Home</div></template>\n<style scoped>.x { color: black; }</style>\n`;
-const BOOK_SOURCE = `<script setup lang="ts">\nimport { sharedValue } from "../home/model";\nvoid sharedValue;\n</script>\n<template><div>Book</div></template>\n<style scoped>.y { color: black; }</style>\n`;
+const HOME_SOURCE = `<script setup lang="ts">\nimport { sharedValue } from "./model";\nimport Badge from "../shared/Badge.vue";\nvoid sharedValue; void Badge;\n</script>\n<template><div>Home</div></template>\n<style scoped>.x { color: var(--app-color-text); }</style>\n`;
+const BOOK_SOURCE = `<script setup lang="ts">\nimport { sharedValue } from "../home/model";\nvoid sharedValue;\n</script>\n<template><div>Book</div></template>\n<style scoped>.y { color: var(--app-color-text); }</style>\n`;
 
 function makeWorkspace() {
   const ws = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ninode-merge-")));
@@ -314,6 +314,37 @@ test("a notice ref is 5 stable letters and digits; ref finds the project only wh
     updateForkBase(ws, slug, "home");
     assert.deepEqual(findNoticeRef(ws, ref), []);
     assert.equal(projectStatus(ws, slug).ref, null);
+  } finally {
+    fs.rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test("merge refuses a project page that still uses a raw colour and writes nothing until tokenized", () => {
+  const { ws, dir, slug } = makeWorkspace();
+  try {
+    forkMasterPage(ws, slug, "home", HOME);
+    const forkPath = path.join(dir, "pages/forks/home.vue");
+    fs.writeFileSync(
+      forkPath,
+      read(forkPath) + "\n<style scoped>\n.x { color: #ff0099; }\n</style>\n",
+    );
+    const manifestBefore = read(path.join(dir, "project.json"));
+
+    assert.throws(
+      () => mergeProject(ws, slug),
+      (err) =>
+        err.status === 400 &&
+        /home/.test(err.message) &&
+        /#ff0099/.test(err.message) &&
+        /design-system name/i.test(err.message),
+    );
+    assertNothingWritten(ws, dir, manifestBefore);
+
+    // Replacing the raw colour with a contract token lets the merge succeed cleanly.
+    fs.writeFileSync(forkPath, read(forkPath).replace("#ff0099", "var(--app-color-text)"));
+    const merged = mergeProject(ws, slug);
+    assert.deepEqual(merged.merged, ["home"]);
+    assert.match(read(path.join(ws, HOME)), /var\(--app-color-text\)/);
   } finally {
     fs.rmSync(ws, { recursive: true, force: true });
   }

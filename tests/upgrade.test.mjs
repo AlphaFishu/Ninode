@@ -17,7 +17,10 @@ test("upgrade check, prepare, and validate preserve designer projects and reject
   const candidate = path.join(sandbox, "candidate-0.2.0");
 
   try {
-    // 1. Export current v0.1.0 installation
+    // 1. Export current installation
+    const currentVersion = JSON.parse(
+      fs.readFileSync(path.join(root, "release.config.json"), "utf8"),
+    ).version;
     exportProdRelease(root, installed);
     createProject(installed, "Designer Work", { product: "blank" });
     addProjectPage(installed, "designer-work", "New Flow");
@@ -53,7 +56,7 @@ test("upgrade check, prepare, and validate preserve designer projects and reject
     // 3. upgrade:check passes
     const check = upgradeCheck(installed, releaseV2);
     assert.equal(check.ok, true, check.blockers.join("\n"));
-    assert.equal(check.fromVersion, "0.1.0");
+    assert.equal(check.fromVersion, currentVersion);
     assert.equal(check.toVersion, "0.2.0");
 
     // 3b. A project of the designer's own app (a profile in workspace/) is checked against that

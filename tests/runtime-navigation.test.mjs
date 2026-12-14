@@ -126,3 +126,40 @@ test("an address naming a route that is added later opens it once the route exis
     globalThis.window = saved;
   }
 });
+
+test("hashchange delegates through onHashNavigate so direct #/route jumps obey the one-arrival rule", () => {
+  const saved = globalThis.window;
+  const listeners = new Map();
+  globalThis.window = {
+    location: { hash: "#/book", href: "http://localhost/#/book" },
+    history: { state: null, pushState() {}, replaceState() {} },
+    addEventListener(type, fn) {
+      listeners.set(type, fn);
+    },
+    removeEventListener(type) {
+      listeners.delete(type);
+    },
+  };
+  try {
+    const routes = new Set(["book", "confirm-booking"]);
+    let arrivedWith = null;
+    const router = createStudioRouter({
+      homeRoute: "book",
+      hasRoute: (r) => routes.has(r),
+      syncHash: true,
+      onHashNavigate: (target) => {
+        arrivedWith = target;
+        router.navigate(target, true);
+      },
+    });
+    assert.equal(router.route.value, "book");
+
+    globalThis.window.location.hash = "#/confirm-booking";
+    listeners.get("hashchange")?.();
+    assert.equal(arrivedWith, "confirm-booking");
+    assert.equal(router.route.value, "confirm-booking");
+    router.dispose();
+  } finally {
+    globalThis.window = saved;
+  }
+});

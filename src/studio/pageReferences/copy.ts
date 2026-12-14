@@ -1,6 +1,16 @@
-/** Copy only the exact page reference: source, project, page and case (no labels, URLs, or JSON). */
+/**
+ * Copy the page reference (source, project, page, case, plus optional `@<view>` context when
+ * present; no labels, URLs, or JSON).
+ */
 export async function copyPageReference(reference: string | null): Promise<boolean> {
-  if (!reference || !/^[0-9A-F]{4}-(?:MASTER|[0-9A-F]{6})-[0-9A-F]{4}-[0-9A-Z]{6}$/.test(reference)) return false;
+  if (
+    !reference ||
+    !/^[0-9A-F]{4}-(?:MASTER|[0-9A-F]{6})-[0-9A-F]{4}-[0-9A-Z]{6}(?:@[a-zA-Z0-9._:=,-]{5,240})?$/.test(
+      reference,
+    )
+  ) {
+    return false;
+  }
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(reference);

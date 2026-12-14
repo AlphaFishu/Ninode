@@ -47,8 +47,17 @@ a picture of the screen beside theirs. Adapt it to what they actually asked for.
     off a photo) and ask for the originals.
     Save them in `assets/` as `.webp` (`cwebp -q 86` for a photo, `cwebp -lossless` for a logo
     with a clear background), never `.jpg` or `.png`, as AGENTS.md asks of every picture.
-- **Figma**, when it is connected: read its variables and frames exactly. When it is not, ask for
-  the frames exported at 3x and treat them as screenshots.
+- **Figma (clean or messy):** Every Figma file is built differently. Clean files have Variables and
+  Auto Layout you can read directly; many real files are grouped chunks, copy-pasted frames,
+  detached components, fixed-width boxes, and near-duplicate raw hexes. Never copy that mess
+  literally (and never copy a fixed `390px` frame width into CSS): figure out the designer's intent,
+  consolidate near-duplicate colours and sizes into `foundations.json`, build responsive layouts,
+  and state what you normalized. When Figma is not connected, ask for frames exported at 3x and
+  treat them as screenshots.
+- **Research / brief only (no Figma or screenshots):** Some designers start from a short brief,
+  competitor references, or notes and ask you to research and design the first pass. Build a clean
+  working first round, name every assumption plainly, and refine it over rounds as they judge it on
+  the phone.
 - **A live website or app**: open it in the browser, take pictures, and read the computed styles
   (colours, fonts, sizes) instead of measuring.
 - **A code repository**: read it only. Never install, build or run it ([security.md](security.md)).

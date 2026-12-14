@@ -422,7 +422,7 @@ const layerStyle = computed(() => ({
   border-radius: var(--app-radius-card);
   border: 1px solid var(--app-color-border-subtle);
   overflow: hidden;
-  background: #cbe4f8;
+  background: var(--app-color-map-background-water);
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -444,32 +444,32 @@ const layerStyle = computed(() => ({
 .nw-lbl {
   font-family: var(--app-family-text);
   paint-order: stroke;
-  stroke: rgb(255 255 255 / 88%);
+  stroke: var(--app-color-map-border-label-halo);
   stroke-width: 3px;
   stroke-linejoin: round;
   pointer-events: none;
 }
 .nw-lbl--city {
-  fill: #2f3330;
+  fill: var(--app-color-map-text-city);
   font-size: 13px;
   font-weight: 700;
 }
 .nw-lbl--region {
-  fill: #555c57;
+  fill: var(--app-color-map-text-region);
   font-size: 11px;
   font-weight: 600;
 }
 .nw-lbl--peak {
-  fill: #4f6f52;
+  fill: var(--app-color-map-text-peak);
   font-size: 10.5px;
   font-weight: 600;
 }
 .nw-lbl--water {
-  fill: #4e7ca8;
+  fill: var(--app-color-map-text-water);
   font-size: 11.5px;
   font-style: italic;
   font-weight: 500;
-  stroke: rgb(203 228 248 / 80%);
+  stroke: var(--app-color-map-border-water-halo);
 }
 /* Farnest architectural flag-tag pin: rounded-rectangle tag with bottom pointer notch */
 .nw-price-pin {

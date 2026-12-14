@@ -158,7 +158,7 @@ test("refreshPage, runFromStart, previousStep, and both clearCache scopes obey Â
   assert.equal(studio.profile.value?.capabilities.verified, true);
   assert.equal(studio.scenePlan.value.pages["step-1"], "offline");
 
-  // Clear cache > interactions (default): clears activity & sessionState, keeps authored values & history.
+  // Clear cache > interactions (default): clears activity & sessionState, keeps authored values, history & conditions.
   studio.navigate("step-1");
   studio.clearCache("interactions");
   assert.equal(studio.route.value, "home");
@@ -166,14 +166,17 @@ test("refreshPage, runFromStart, previousStep, and both clearCache scopes obey Â
   assert.deepEqual(getDrafts(), []);
   assert.equal(studio.data.value.balance, 250);
   assert.deepEqual(studio.data.value.historyRecords, ["tx-1", "tx-2"]);
+  assert.equal(studio.scenePlan.value.pages["step-1"], "offline");
   assert.equal(studio.previousRoute.value, null);
 
-  // Clear cache > all: restores startingData + saved profile, keeps conditions and profile library.
+  // Clear cache > all: restores startingData + saved profile AND resets Journey/State switches to default.
+  studio.chooseJourney("failed", "page:step-1");
   studio.clearCache("all");
   assert.equal(studio.data.value.balance, 100);
   assert.deepEqual(studio.data.value.historyRecords, ["tx-1"]);
   assert.equal(studio.data.value.verified, true);
-  assert.equal(studio.scenePlan.value.pages["step-1"], "offline");
+  assert.equal(studio.scenePlan.value.pages["step-1"], undefined);
+  assert.equal(studio.scenePlan.value.journeys["page:step-1"], undefined);
   assert.equal(studio.previousRoute.value, null);
 
   studio.dispose();

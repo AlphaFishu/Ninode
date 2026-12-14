@@ -327,6 +327,16 @@ export interface SceneChoice {
   needs?(studio: StudioContext): TriggerNeed | null | undefined;
 }
 
+export type TriggerKind =
+  | "update"
+  | "next-page"
+  | "system-sheet"
+  | "timer"
+  | "external-return"
+  | "app-wide";
+
+export type ConditionMode = "outcome" | "context";
+
 export interface ScenarioBranch {
   id: string;
   label: string;
@@ -338,6 +348,16 @@ export interface ScenarioBranch {
    * Left out, the trigger updates the page you are on ("Page update trigger").
    */
   opensPage?: boolean;
+  /**
+   * Explicit trigger category for the Journey panel:
+   * - "update": live update on the current page
+   * - "next-page": moves the journey to another page
+   * - "system-sheet": system-triggered half-sheet, promo, notice or alarm (not user-opened filter pickers)
+   * - "timer": countdown expiry, hold timeout or lifecycle step progression
+   * - "external-return": return from a third-party/OS flow (3DS bank check, OAuth, in-app browser)
+   * - "app-wide": event that can fire from any screen (push tap, deep link, session expiry)
+   */
+  triggerKind?: TriggerKind;
   /** Condition groups only: true when this option is the one in effect (shows a check). */
   active?(studio: StudioContext): boolean;
   /**
@@ -372,10 +392,11 @@ export interface ScenarioBranchGroup {
   when?(studio: StudioContext): boolean;
   defaultPage?(studio: StudioContext): void;
   /**
-   * "trigger" (default): an outside event that moves the journey on; drawn with a connector arrow.
+   * "trigger" (default): an outside event that moves or updates the journey; drawn with a connector arrow.
    * "condition": a choice that changes how this page behaves and never leaves it; no arrow.
+   * "system-sheet" | "timer" | "external-return" | "app-wide": typed trigger group kinds.
    */
-  kind?: "trigger" | "condition";
+  kind?: "trigger" | "condition" | "system-sheet" | "timer" | "external-return" | "app-wide";
   branches: readonly ScenarioBranch[];
 }
 
@@ -388,6 +409,11 @@ export interface ScenarioModel {
    * `npm run check:packs` refuses a page that lists a set its code never acts on.
    */
   journeyScope(route: RouteId): string;
+  /**
+   * Optional list of all independent condition sets a page acts on (e.g. a screen with two
+   * separate actions such as Apply Promo and Pay). Falls back to `journeyScope(route)`.
+   */
+  journeyScopes?(route: RouteId): readonly string[];
   journeyChoices(scope: string): readonly SceneChoice[];
   /**
    * More condition sets on a page, beside its main one: each a scope of its own, answered by
@@ -395,10 +421,28 @@ export interface ScenarioModel {
    * scanner are two sets; one pick in each. The same rule: only sets this page acts on.
    */
   conditionSets?(scope: string): readonly string[];
+  /**
+   * Separates passive post-tap action outcomes ("outcome", default: takes effect only when the
+   * user taps an action) from live world/context switches ("context": changes the screen right
+   * away, such as camera target or travel-day mode).
+   */
+  conditionMode?(scope: string): ConditionMode;
   pageStates(route: RouteId): readonly SceneChoice[];
   sectionSlots(route: RouteId): readonly { slot: string; label: string }[];
   pageData(route: RouteId): { fields: readonly string[]; capabilities: readonly string[] };
-  branches: Record<RouteId, ScenarioBranchGroup>;
+  /** One or more trigger/condition groups per route (a page may declare several). */
+  branches: Record<RouteId, ScenarioBranchGroup | readonly ScenarioBranchGroup[]>;
+  /**
+   * Triggers that can fire from anywhere in the app (OS push tap, deep link, session expiry,
+   * background live update), shown on the Journey tab independently of the active route.
+   */
+  appTriggers?: readonly ScenarioBranchGroup[];
+  /**
+   * User-tappable picker/filter sheet previews (shown in Test > 2 State so they never occupy
+   * `branches[route]` or crowd out real Journey triggers). System-triggered half-sheets (promos,
+   * notices, alarms) stay in `branches` / `appTriggers` with kind "system-sheet".
+   */
+  sheetPreviews?: Record<RouteId, ScenarioBranchGroup>;
 }
 
 /* ----- Page references ----- */
@@ -527,6 +571,8 @@ export interface OperationOptions<TData extends BaseData, TInput, TResult> {
   pending?: (data: TData, input: TInput) => PendingRecord;
   onResult?: (outcome: OperationResult<TInput, TResult>) => void;
   latencyMs?: number;
+  /** Set true only for purely local actions that work while the simulated phone is offline. */
+  offlineOk?: boolean;
 }
 
 export type PageSurface = "none" | "section" | "list" | "sheet" | "page";

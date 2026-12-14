@@ -17,6 +17,7 @@ import { visibleProductPacks } from "../products";
 import { useWorkspaceNavigation } from "./workspace";
 import { workspaceDocuments } from "./workspaceDocuments";
 import { useProjects } from "./projects/useProjects";
+import { chartOf } from "./projects/flows";
 import { requestLanding } from "./projects/arrival";
 import { projectRedesignedRoutes } from "./projects/pages";
 import { copyPageReference } from "./pageReferences/copy";
@@ -87,8 +88,23 @@ async function openSampleFromStart(
   else void studio.switchProject(projectSlug);
 }
 const projects = useProjects(studio);
-
 provide("studioProjectFlowDoc", projects.projectFlowDoc);
+
+function allArrivalFlows() {
+  const master = scenariosOfPack(studio.pack).all;
+  const project = projects.projectFlowDoc.value.flows.map((flow) => chartOf(flow, "project:"));
+  return studio.projectId.value && !studio.originalOnly.value
+    ? [...project, ...master]
+    : [...master, ...project];
+}
+
+// Every way into a page — including direct URL hash jumps (`location.hash = '#/...'`) — obeys
+// the one-arrival rule (`openStep` -> `prepareArrival`) so a jump never lands on an empty screen.
+studio.setProjectHooks({
+  onHashNavigate: (route) => {
+    openStep(studio, route, { flows: allArrivalFlows() });
+  },
+});
 // Archived projects of this source, for the project menu's Archived list.
 provide("studioArchivedProjects", projects.archivedProjects);
 
@@ -422,7 +438,7 @@ function handleCacheConfirm(scope: CacheResetScope) {
 }
 
 async function handleCopyPageId() {
-  const refCode = studio.pageReference.value;
+  const refCode = studio.pageReferenceFull.value ?? studio.pageReference.value;
   if (!refCode) {
     studio.showStudioToast("This page has no page ID");
     return;
@@ -433,7 +449,7 @@ async function handleCopyPageId() {
 
 function handleOpenFromDocument(route: string) {
   const hashBefore = window.location.hash;
-  openStep(studio, route, { flows: scenariosOfPack(studio.pack).all });
+  openStep(studio, route, { flows: allArrivalFlows() });
   leaveForApp(hashBefore);
 }
 
@@ -442,7 +458,7 @@ function handleFinderSelect(route: string) {
     finderOpen.value = true;
     return;
   }
-  openStep(studio, route, { flows: scenariosOfPack(studio.pack).all });
+  openStep(studio, route, { flows: allArrivalFlows() });
   if (view.value !== "app") view.value = "app";
 }
 
@@ -801,6 +817,7 @@ onBeforeUnmount(() => {
                     <span
                       v-if="studio.pageReference.value"
                       class="studio-pageid-vertical"
+                      :title="studio.pageReferenceFull.value ?? studio.pageReference.value"
                     >
                       PAGE ID: {{ studio.pageReference.value }}
                     </span>
@@ -825,6 +842,7 @@ onBeforeUnmount(() => {
                     <span
                       v-if="studio.pageReference.value"
                       class="studio-pageid-vertical"
+                      :title="studio.pageReferenceFull.value ?? studio.pageReference.value"
                     >
                       PAGE ID: {{ studio.pageReference.value }}
                     </span>

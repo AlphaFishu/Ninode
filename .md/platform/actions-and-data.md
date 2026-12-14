@@ -26,16 +26,19 @@ nothing keeps a private copy of the truth.
 ## An action that waits: `runOperation`
 
 Anything a real app would send to a server (pay, book, send, save) runs through
-`runOperation({ scope, capture, canApply?, apply, pending?, onResult?, latencyMs? })`. The steps are
-fixed, so every product waits, fails and recovers the same way:
+`runOperation({ scope, capture, canApply?, apply, pending?, onResult?, latencyMs?, offlineOk? })`.
+The steps are fixed, so every product waits, fails and recovers the same way:
 
-1. **Capture first.** `capture()` reads every input before any wait, so what is submitted cannot
+1. **Offline gate.** Unless `offlineOk: true`, if `studio.os.isOffline` is true (Airplane Mode or
+   both Wi-Fi and Cellular off), the operation blocks cleanly with `{ outcome: "offline", status: "blocked", reason: "You are offline. Turn off Airplane Mode or reconnect to continue." }`
+   and mutates nothing (so even screens without custom offline checks show the real offline reason).
+2. **Capture first.** `capture()` reads every input before any wait, so what is submitted cannot
    change while waiting.
-2. **Wait.** `busy` is true for the delay: `latencyMs` if given, else the shared `latency` (600 ms
+3. **Wait.** `busy` is true for the delay: `latencyMs` if given, else the shared `latency` (600 ms
    by default, `config.ts`).
-3. **Stale work stops silently.** Every navigation, data edit and reset raises `requestEpoch`. If
+4. **Stale work stops silently.** Every navigation, data edit and reset raises `requestEpoch`. If
    it moved during the wait, the result is `cancelled`: no data change, no `onResult`.
-4. **The outcome is the one chosen in the workbench** for this `scope` (Test › 1 Journey, see
+5. **The outcome is the one chosen in the workbench** for this `scope` (Test › 1 Journey, see
    [../workbench/journey-state-data.md](../workbench/journey-state-data.md)), never random:
    - happy: `canApply(data, input)` is checked on the data as it is **now**; refused gives status
      `blocked` with its reason, else `apply` changes the data and the status is `applied`;
@@ -43,7 +46,19 @@ fixed, so every product waits, fails and recovers the same way:
      status `pending`. `resolvePending(id, succeeded)` finishes it later, once, from what was
      captured (a trigger such as "host accepts");
    - any other outcome: status `failed`, nothing changes.
-5. `onResult(outcome)` tells the page what happened; the page shows it.
+6. `onResult(outcome)` tells the page what happened; the page shows it.
+
+### Cancellable delays (`waitFor`) and transient cleanup (`clearTransientState`)
+
+- `waitFor(ms)` is the platform's epoch-bound timer for triggers and multi-step simulations (such as
+  a scanner reading a code). It resolves `true` when the delay finishes on the same `requestEpoch`,
+  or `false` immediately if navigation, a reset, a branch switch, or a force-quit bumps the epoch,
+  clearing its timer with zero leaks. Raw `setTimeout` / `setInterval` in product `scenarios.ts` is
+  refused by `npm run check:packs`.
+- `clearTransientState()` closes all open sheets (`closeAllSheets()`), bumps `requestEpoch` (cancelling
+  in-flight `runOperation` and `waitFor` timers), clears pending operations, dismisses app and studio
+  toasts, and calls `os.dismissTransient()`. It runs automatically on branch crossings, cache resets,
+  and OS force-quit ([cross-feature-invariants.md](cross-feature-invariants.md)).
 
 `beginFullscreenLoading()` raises the full-screen loader and returns the function that lowers it;
 `fullscreenLoading` is true while any is up. How loading should look: [../os-patterns/feedback.md](../os-patterns/feedback.md).

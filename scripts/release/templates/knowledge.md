@@ -13,6 +13,7 @@ Read the current task, then `AGENTS.md`, then this index, then only the shards t
 - [platform/design-system-adapter.md](platform/design-system-adapter.md) — How a design system plugs in: the adapter field by field, the parts the platform mounts, and how `foundations.json` becomes CSS.
 - [platform/conditions-and-presentation.md](platform/conditions-and-presentation.md) — Where a test choice is kept, what a page state does to the page, popups a page reports, and the two toasts.
 - [platform/os-screens.md](platform/os-screens.md) — The inside of the OS screens: status bar, home, the home bar's gestures, Settings screen by screen, app switcher, permission dialog, keyboard layouts.
+- [platform/cross-feature-invariants.md](platform/cross-feature-invariants.md) — Cross-feature "When X meets Y" rules across OS lifecycle (iOS/Android), offline gating, force-quit, branch RAM bounds, resets, Compare sandboxing, and async triggers.
 
 ## OS patterns
 - [os-patterns/README.md](os-patterns/README.md) — Behaviour the OS owns and the platform provides: read the pattern's shard before building it.

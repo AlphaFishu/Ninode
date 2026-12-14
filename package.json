@@ -1,6 +1,6 @@
 {
   "name": "ninode-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "Apache-2.0",
   "author": "Nino Ngamaharat (@AlphaFishu)",
@@ -20,6 +20,8 @@
     "check:ui-boundaries": "node scripts/check-ui-boundaries.mjs",
     "check:layers": "node scripts/check-layers.mjs",
     "check:packs": "node scripts/check-packs.mjs",
+    "check:conformance": "npm run check:layers && npm run check:ui-boundaries && npm run check:packs && npm run check:projects && node scripts/knowledge.mjs --check",
+    "check:responsive": "node scripts/check-responsive.mjs",
     "knowledge": "node scripts/knowledge.mjs",
     "page-ref": "node scripts/resolve-page-reference.mjs",
     "handoff": "node scripts/handoff.mjs",

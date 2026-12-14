@@ -4,9 +4,20 @@ Section 7 of the [design system guide](design-system-guide.md), kept on its own 
 sections 2 to 4 (colour layers, naming, writing a token) first.
 
 This guide is the standard for labelling what is brought in. Use it whenever a team hands over
-Figma variables, a tokens file, or another system's names, **unless the team has its own naming
-and wants to keep it** (see "A team with its own naming" below). It is written so that someone
-naming tokens for the first time can follow it line by line.
+Figma variables, messy Figma frames, screenshots, a tokens file, existing code, or just a brief —
+**unless the team has its own naming and wants to keep it** (see "A team with its own naming"
+below).
+
+## Flexible on input, strict on output (owner, 2026-12-14)
+
+There is no fixed token-importer script on purpose. Real designers bring completely different
+starting points — clean Figma Variables or DTCG JSON, messy copy-pasted Figma with detached hexes
+and zero variables, screenshots, Swift/Kotlin/Flutter/CSS code, or no design file at all — and
+expect to refine incomplete work over rounds. Read whatever material they actually gave you,
+consolidate near-duplicate colours into `palette` → `color` → `component` (keeping the standard
+`$value` / `$description` shape), say clearly what you inferred, and let `npm run check:conformance`
+validate the resulting `foundations.json` (required roles, 3-layer rules, dark-mode resolution, and
+WCAG contrast).
 
 ## Where each thing goes
 
@@ -16,7 +27,7 @@ naming tokens for the first time can follow it line by line.
 | Semantic or alias colours ("Tokens", "Semantic", `colorBgContainer`, `text/primary`) | `color` | Rename by section 3.1; keep what each one means. |
 | Component-specific colours (`button/primary/bg`, `$tag-background-gray`) | `component` | Only if one component alone uses it; otherwise it is a semantic token. |
 | A colour used straight from the primitives in a design | a new semantic token | Ask what it is for, then name that. Never leave a screen pointing at the palette. |
-| Light and dark modes | not stored yet | Bring in the light values; note the dark ones in the knowledge folder. |
+| Light and dark modes | `color` + `dark` | Bring light values into `color` and dark overrides into `dark` only when the app actually has a dark mode. |
 | Text styles, spacing, radius, shadows | `type`, `space`, `radius`, `shadow` | Map onto the contract's roles first ([design-contract.md](design-contract.md), section 5); add an own role only for what is left. |
 
 ## Labelling a colour, step by step
