@@ -70,9 +70,9 @@ Two finished sample apps come with the studio, both built in Ninode Studio scree
 **Meridian Air**, an airline app in English, French and Swiss German, and **Farnest**, a stay-booking
 app. Pick one on the start page and a short tutorial shows you around.
 
-## The missing layer between Figma and engineering
+## The missing layer between design and engineering
 
-Figma is where you design how an app looks. Engineering is where the production app is built. Between the two sits the part that usually gets lost in static handoffs: how the product actually behaves on a real phone. Ninode fills that gap so designers can shape the living logic of an app before engineering builds it.
+Figma files, PRDs and Confluence docs describe how an app should look and work on paper. Engineering is where the production app is built. Between the two sits the part that usually gets lost in static handoffs: how the product actually behaves on a real phone. Ninode fills that gap so designers can shape the living logic of an app before engineering builds it.
 
 - **Built-in agent harness with modular knowledge.** Instead of making designers engineer prompts or feed one giant rule file, Ninode organizes workflows into small, topic-focused knowledge shards. When you bring in messy Figma files, Confluence pages, docs or code, your agent splits and loads only the knowledge it needs for each task so rules stay sharp and don't drift.
 - **Clean logic separation with a human translation layer.** Under the hood, Ninode keeps OS behavior, your design system, app state and data, and your locked master vs. project branches cleanly apart. In the studio, all of that shows up as simple visual controls and plain language, so a non-technical designer can steer real app structure without touching git or code.
