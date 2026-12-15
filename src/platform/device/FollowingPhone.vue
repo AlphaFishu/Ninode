@@ -20,6 +20,8 @@ import { useStatusBarContrast } from "./useStatusBarContrast";
 
 defineOptions({ name: "FollowingPhone" });
 
+const props = withDefaults(defineProps<{ empty?: boolean }>(), { empty: false });
+
 const studio = useStudioContext();
 
 // What Master's page asks of the phone, kept here: its own top-bar settings and title.
@@ -150,7 +152,7 @@ const frameOuterW = computed(() => Math.round((device.value.w + inset.value.x * 
 const frameOuterH = computed(() => Math.round((device.value.h + inset.value.y * 2) * scale.value));
 
 const screen = computed(() => studio.masterScreen.value);
-const pageComponent = computed<Component | null>(() => screen.value.component);
+const pageComponent = computed<Component | null>(() => (props.empty ? null : screen.value.component));
 const chrome = computed<AppChrome>(() => ({ ...screen.value.chrome, ...(ownChrome.value ?? {}) }));
 const title = computed(() => ownTitle.value ?? screen.value.title);
 const isRoot = computed(() => studio.isRoot.value);
@@ -166,21 +168,22 @@ const activeTabId = computed(
   () => studio.allRoutes.value.find((r) => r.id === studio.route.value)?.tab ?? studio.route.value,
 );
 const showTabBar = computed(
-  () => Boolean(pageComponent.value) && tabItems.value.length > 1 && isRoot.value && Boolean(ds.value.chrome.TabBar),
+  () => !props.empty && Boolean(pageComponent.value) && tabItems.value.length > 1 && isRoot.value && Boolean(ds.value.chrome.TabBar),
 );
-const usePushedTop = computed(() => !isRoot.value && !chrome.value.scrollUnderStatus);
+const usePushedTop = computed(() => !props.empty && !isRoot.value && !chrome.value.scrollUnderStatus);
 const useSolidStatusCap = computed(
-  () => isRoot.value && (Boolean(chrome.value.stickyHeader) || Boolean(chrome.value.collapsingHeader)),
+  () => !props.empty && isRoot.value && (Boolean(chrome.value.stickyHeader) || Boolean(chrome.value.collapsingHeader)),
 );
 const isModalRoute = computed(() => !isRoot.value && chrome.value.presentation === "modal");
 
 const contrast = useStatusBarContrast(viewportRef);
 const statusBarLight = computed(() => {
+  if (props.empty) return false;
   if (contrast.under.value === "light") return false;
   if (contrast.under.value === "dark") return true;
   return Boolean(chrome.value.light);
 });
-const homeBarLight = computed(() => studio.appearance.value === "dark" || Boolean(chrome.value.lightIndicator));
+const homeBarLight = computed(() => !props.empty && (studio.appearance.value === "dark" || Boolean(chrome.value.lightIndicator)));
 
 // The scroll follows the phone you use: the same distance from the top.
 function followScroll(event: Event) {
@@ -236,7 +239,7 @@ onBeforeUnmount(() => document.removeEventListener("scroll", followScroll, true)
             :data-appearance="studio.appearance.value"
             :lang="studio.locale.value.lang"
             :style="{
-              background: chrome.background || undefined,
+              background: props.empty ? '#ffffff' : chrome.background || undefined,
               '--app-header-fill': chrome.headerBackground || undefined,
               '--app-safe-top': safeTop + 'px',
               '--app-safe-bottom': safeBottom + 'px',
@@ -285,10 +288,7 @@ onBeforeUnmount(() => document.removeEventListener("scroll", followScroll, true)
                       <div v-if="pageComponent" v-show="!policy.hidesContent" class="device-page-slot">
                         <component :is="pageComponent" :data="studio.data.value" />
                       </div>
-                      <div v-else class="following-none">
-                        <p>Master has no page here.</p>
-                        <p>This page is new in the project.</p>
-                      </div>
+                      <div v-else class="following-none" aria-hidden="true" />
                       <PageStateLayer v-if="pageComponent && policy.surface === 'page'" placement="page" />
                     </div>
                     <div v-show="!policy.hidesContent" class="device-page-bottom" data-page-bottom :style="{ '--app-bottom-inset': (showTabBar ? 0 : safeBottom) + 'px' }" />

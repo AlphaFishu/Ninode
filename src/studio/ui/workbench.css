@@ -383,6 +383,61 @@
     min-width: 0;
   }
 
+  .studio-compare-phone-wrap {
+    position: relative;
+  }
+
+  .studio-compare-phone-body {
+    transition: opacity 0.18s ease;
+  }
+
+  .studio-compare-phone-body--dimmed {
+    opacity: 0.4;
+  }
+
+  .studio-compare-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    cursor: default;
+  }
+
+  .studio-compare-overlay {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #18181b;
+    opacity: 0.85;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    color: #ffffff;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .studio-compare-overlay-title {
+    font-family: var(--studio-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .studio-compare-overlay-detail {
+    font-family: var(--studio-font-sans);
+    font-size: 11px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
   /* 24px tall (COMPARE_LABEL in previewScale.ts): the phones shrink to leave it. */
   .studio-compare-label {
     height: 24px;

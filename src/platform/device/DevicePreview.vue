@@ -156,10 +156,41 @@ const homeBarLight = computed(() => {
   return Boolean(chrome.value.lightIndicator);
 });
 
-// A project page standing in for a tab's home screen lights that tab.
+// A project page standing in for a tab's home screen lights that tab and keeps that tab bound to
+// the active A/B variant while switching between bottom tabs.
 const activeTabId = computed(
   () => studio.allRoutes.value.find((r) => r.id === activeBase.value.route)?.tab ?? activeBase.value.route,
 );
+const tabRouteMemory = new Map<string, string>();
+watch(
+  () => [studio.projectId.value, studio.originalOnly.value, studio.pack.id] as const,
+  () => {
+    tabRouteMemory.clear();
+  },
+);
+watch(
+  () => [studio.route.value, studio.allRoutes.value.length] as const,
+  ([routeId]) => {
+    if (studio.originalOnly.value) return;
+    const entry = studio.allRoutes.value.find((r) => r.id === routeId);
+    if (entry?.tab && studio.pack.rootScreens.some((s) => s.id === entry.tab)) {
+      tabRouteMemory.set(entry.tab, entry.id);
+    } else if (studio.pack.rootScreens.some((s) => s.id === routeId)) {
+      tabRouteMemory.set(routeId, routeId);
+    }
+  },
+  { immediate: true },
+);
+function selectTab(tabId: string) {
+  const remembered = tabRouteMemory.get(tabId);
+  const target =
+    remembered &&
+    !studio.originalOnly.value &&
+    studio.allRoutes.value.some((r) => r.id === remembered)
+      ? remembered
+      : tabId;
+  studio.navigate(target, false);
+}
 
 const tabItems = computed(() =>
   studio.pack.rootScreens.map((screen) => ({
@@ -1058,7 +1089,7 @@ function onExpandLeave(el: Element, done: () => void) {
                     :is="ds.chrome.TabBar"
                     :items="tabItems"
                     :active-id="activeTabId"
-                    @select="(id: string) => studio.navigate(id, false)"
+                    @select="selectTab"
                   />
                   <div
                     v-if="!studio.pageOwnsHomeIndicator.value"

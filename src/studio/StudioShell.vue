@@ -266,29 +266,15 @@ const scalePercent = computed(
   () => `${Math.round(studio.phoneScale.value * 100)}%`,
 );
 
-// Compare (owner, 2026-12-11): Master's phone beside the project's, following it, turned on by
-// "Show original" in the Journey pane. Looking only; kept in the address (compare=1) so a link
-// reopens the same comparison.
+// Compare (owner, 2026-12-11, updated 2026-12-15): Master's phone beside the project's, following
+// it, turned on by "Show original". Stays on across unchanged and project-only pages (dimmed with
+// a top toast on Master's phone) until the designer turns it off or clicks Master.
 if (
   typeof window !== "undefined" &&
   new URL(window.location.href).searchParams.get("compare") === "1"
 ) {
   studio.comparing.value = true;
 }
-// On a page Master does not have, the comparison ends there: Show original turns off and says why
-// (owner, 2026-12-11). Also on opening such a page with compare=1.
-watch(
-  () => studio.compareShown.value && !studio.masterScreen.value.component,
-  (lacking) => {
-    if (!lacking) return;
-    studio.comparing.value = false;
-    studio.showStudioToast("Flow ended: Master doesn't have this path", {
-      detail: "Show original is off. This page is new in the project.",
-      duration: 8000,
-    });
-  },
-  { immediate: true },
-);
 watch(studio.comparing, (on) => {
   const url = new URL(window.location.href);
   if (on) url.searchParams.set("compare", "1");
@@ -300,26 +286,29 @@ const isProjectNewRoute = computed(() => studio.route.value.startsWith("p."));
 const isProjectRedesignedRoute = computed(() =>
   projectRedesignedRoutes(studio.projectId.value).includes(studio.route.value),
 );
-
-// On a page the project did not change, both phones would be the same: Show original turns off and
-// a toast says why (owner, 2026-12-12: it showed two identical screens). A page Master lacks is
-// handled above.
-watch(
-  () =>
-    studio.compareShown.value &&
-    Boolean(studio.masterScreen.value.component) &&
-    !isProjectNewRoute.value &&
-    !isProjectRedesignedRoute.value,
-  (same) => {
-    if (!same) return;
-    studio.comparing.value = false;
-    studio.showStudioToast("Show original is off", {
-      detail: "This page is the same as the original, so there's nothing to compare.",
-      duration: 8000,
-    });
-  },
-  { immediate: true },
-);
+const compareMasterState = computed<"diff" | "same" | "new">(() => {
+  if (!studio.masterScreen.value.component || isProjectNewRoute.value) return "new";
+  if (!isProjectRedesignedRoute.value) return "same";
+  return "diff";
+});
+const compareMasterNotice = computed<{ title: string; detail: string } | null>(() => {
+  if (compareMasterState.value === "same") {
+    return { title: "No difference", detail: "Both screens are the same design" };
+  }
+  if (compareMasterState.value === "new") {
+    return {
+      title: "No Original Reference",
+      detail: "Tell your agent the comparison page ID if the mapping is incorrect.",
+    };
+  }
+  return null;
+});
+function onCompareMasterClick() {
+  studio.showStudioToast("Interact on the right phone", {
+    detail: "Master is view-only and follows your project on the right.",
+    duration: 3500,
+  });
+}
 
 const activeStateLabel = computed(() => {
   const id = studio.pageScene.value;
@@ -807,7 +796,34 @@ onBeforeUnmount(() => {
                     class="studio-compare-phone"
                   >
                     <span class="studio-compare-label">Master</span>
-                    <FollowingPhone />
+                    <div class="studio-compare-phone-wrap">
+                      <div
+                        class="studio-compare-phone-body"
+                        :class="{
+                          'studio-compare-phone-body--dimmed': compareMasterNotice !== null,
+                        }"
+                      >
+                        <FollowingPhone :empty="compareMasterState === 'new'" />
+                      </div>
+                      <div
+                        class="studio-compare-hit"
+                        aria-hidden="true"
+                        @click="onCompareMasterClick"
+                      />
+                      <div
+                        v-if="compareMasterNotice && studio.os.surface.value === 'app'"
+                        class="studio-compare-overlay"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <span class="studio-compare-overlay-title">{{
+                          compareMasterNotice.title
+                        }}</span>
+                        <span class="studio-compare-overlay-detail">{{
+                          compareMasterNotice.detail
+                        }}</span>
+                      </div>
+                    </div>
                   </div>
                   <div
                     v-if="!studio.compareShown.value"

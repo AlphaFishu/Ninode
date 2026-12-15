@@ -167,7 +167,16 @@ const allSlots = computed<MapSlot[]>(() => [
 // phone shows the project's pages, or the other way round (owner, 2026-12-12).
 const side = computed<Side>({
   get: () => (studio.projectId.value && studio.originalOnly.value ? "master" : "project"),
-  set: (to) => (studio.originalOnly.value = !!studio.projectId.value && to === "master"),
+  set: (to) => {
+    studio.originalOnly.value = !!studio.projectId.value && to === "master";
+    if (to === "master" && studio.comparing.value) {
+      studio.comparing.value = false;
+      studio.showStudioToast("Show original is off", {
+        detail: "You're viewing Master directly.",
+        duration: 4000,
+      });
+    }
+  },
 });
 /**
  * "Show original": Master's phone beside the project's, following it (owner, 2026-12-11: the one
