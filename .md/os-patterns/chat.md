@@ -24,7 +24,7 @@ marked with `data-scroll-anchor="end"` (`DevicePreview.vue` + `previewData.ts`):
 
 ## A screen does
 
-Reference: `samples/nestway/app/pages/MessageThreadPage.vue` (route `message-thread`).
+Reference: `samples/farnest/app/pages/MessageThreadPage.vue` (route `message-thread`).
 
 1. Route of its own; the inbox emits an action that pushes it.
 2. `usePageTitle(() => thread.contactName)`.

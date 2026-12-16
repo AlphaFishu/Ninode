@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "farnest-explore",
+      "title": "Explore, Search, Filters & Wishlists",
+      "record": "samples/farnest/knowledge/app/sources/features/explore.md",
+      "codePaths": [
+        "samples/farnest/app/pages/ExplorePage.vue",
+        "samples/farnest/app/pages/SearchPage.vue",
+        "samples/farnest/app/pages/WishlistsPage.vue"
+      ]
+    },
+    {
+      "id": "farnest-booking",
+      "title": "Listing Detail & Confirm and Pay",
+      "record": "samples/farnest/knowledge/app/sources/features/booking.md",
+      "codePaths": [
+        "samples/farnest/app/pages/ListingDetailPage.vue",
+        "samples/farnest/app/pages/ConfirmPayPage.vue",
+        "samples/farnest/app/pages/BookingConfirmedPage.vue"
+      ]
+    },
+    {
+      "id": "farnest-trips-inbox",
+      "title": "Trips, Host Messages & OS Alerts",
+      "record": "samples/farnest/knowledge/app/sources/features/trips-inbox.md",
+      "codePaths": [
+        "samples/farnest/app/pages/TripsPage.vue",
+        "samples/farnest/app/pages/MessagesPage.vue",
+        "samples/farnest/app/pages/MessageThreadPage.vue",
+        "samples/farnest/app/pages/ProfilePage.vue",
+        "samples/farnest/app/pages/NotificationsPage.vue"
+      ]
+    }
+  ]
+}

@@ -74,7 +74,7 @@ every other state draws `ErrorPresentation` with the state id as `kind`. Its ret
 
 The platform only stores the state and hands it over as `sectionScenes[slot]`. The page passes
 it to its own section wrapper and calls `setSectionScene(slot, "ready")` on retry
-(`samples/nestway/app/pages/TripsPage.vue`). The Sections control (`SectionStateControls.vue`)
+(`samples/farnest/app/pages/TripsPage.vue`). The Sections control (`SectionStateControls.vue`)
 offers `ready`, `loading`, `load-error`, `maintenance`.
 
 ## Resetting and restoring
@@ -106,7 +106,7 @@ tab bar. Navigation sets it back to false.
 ## A title from live data
 
 `setPageTitle(title)` puts a title in the top bar in place of the route's own (`routeTitle`).
-Pages use `usePageTitle(read)`, as `samples/nestway/app/pages/MessageThreadPage.vue` does with
+Pages use `usePageTitle(read)`, as `samples/farnest/app/pages/MessageThreadPage.vue` does with
 the host's name. An empty title falls back to the route's. The next navigation clears it; unmount
 does not, because the leaving page unmounts after the new one mounts.
 

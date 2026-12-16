@@ -13,7 +13,7 @@ Every shard separates four kinds of statement:
 ## Installed design systems
 
 - [starter/README.md](starter/README.md) — Neutral reference design system shipped with the studio.
-- [nestway-ui](../../samples/nestway/knowledge/design-system/README.md) — Nestway editorial travel design system (sample; lives with its Source in `samples/nestway/`).
+- [farnest-ui](../../samples/farnest/knowledge/design-system/README.md) — Farnest editorial travel design system (sample; lives with its Source in `samples/farnest/`).
 - [meridian-v2-ui](../../samples/meridian-v2/knowledge/design-system/README.md) — Meridian Air design system (sample; lives with its Source in `samples/meridian-v2/`).
 
 ## Recheck only when

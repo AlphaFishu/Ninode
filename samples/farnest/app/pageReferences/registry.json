@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "9177",
+      "entryCode": 1,
+      "route": "explore",
+      "flow": "root",
+      "file": "samples/farnest/app/pages/ExplorePage.vue"
+    },
+    {
+      "id": "919F",
+      "entryCode": 2,
+      "route": "wishlists",
+      "flow": "root",
+      "file": "samples/farnest/app/pages/WishlistsPage.vue"
+    },
+    {
+      "id": "C5A1",
+      "entryCode": 3,
+      "route": "trips",
+      "flow": "root",
+      "file": "samples/farnest/app/pages/TripsPage.vue"
+    },
+    {
+      "id": "FA7B",
+      "entryCode": 4,
+      "route": "messages",
+      "flow": "root",
+      "file": "samples/farnest/app/pages/MessagesPage.vue"
+    },
+    {
+      "id": "A52C",
+      "entryCode": 5,
+      "route": "profile",
+      "flow": "root",
+      "file": "samples/farnest/app/pages/ProfilePage.vue"
+    },
+    {
+      "id": "255F",
+      "entryCode": 6,
+      "route": "search",
+      "flow": "discovery",
+      "file": "samples/farnest/app/pages/SearchPage.vue"
+    },
+    {
+      "id": "034D",
+      "entryCode": 7,
+      "route": "listing-detail",
+      "flow": "booking",
+      "file": "samples/farnest/app/pages/ListingDetailPage.vue"
+    },
+    {
+      "id": "C1F7",
+      "entryCode": 8,
+      "route": "confirm-pay",
+      "flow": "booking",
+      "file": "samples/farnest/app/pages/ConfirmPayPage.vue"
+    },
+    {
+      "id": "3FEF",
+      "entryCode": 9,
+      "route": "booking-confirmed",
+      "flow": "booking",
+      "file": "samples/farnest/app/pages/BookingConfirmedPage.vue"
+    },
+    {
+      "id": "FFCD",
+      "entryCode": 10,
+      "route": "message-thread",
+      "flow": "messaging",
+      "file": "samples/farnest/app/pages/MessageThreadPage.vue"
+    },
+    {
+      "id": "05DD",
+      "entryCode": 11,
+      "route": "notifications",
+      "flow": "account",
+      "file": "samples/farnest/app/pages/NotificationsPage.vue"
+    }
+  ]
+}

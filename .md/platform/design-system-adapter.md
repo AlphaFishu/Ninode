@@ -10,7 +10,7 @@ What the platform takes from a design system and what it does with each part. Co
 ## How a design system is found and chosen
 
 - Each design system default-exports one adapter from `adapter.ts`, wrapped in
-  `defineDesignSystem(...)`. Worked example: `samples/nestway/design-system/adapter.ts`.
+  `defineDesignSystem(...)`. Worked example: `samples/farnest/design-system/adapter.ts`.
 - `src/design-systems/index.ts` loads every `adapter.ts` in three homes:
   `workspace/profiles/*/design-system/`, `src/design-systems/*/` and `samples/*/design-system/`.
   It keys them by the adapter's `id` (`designSystems`, `getDesignSystem(id)`).
@@ -55,7 +55,7 @@ What the platform takes from a design system and what it does with each part. Co
 (`PageStateLayer.vue`). Worked `ErrorPresentation` parts that read all four are
 `src/design-systems/starter/components/ErrorPresentation.vue` and the two samples'
 `samples/meridian-v2/design-system/components/ErrorPresentation.vue` and
-`samples/nestway/design-system/components/ErrorPresentation.vue`.
+`samples/farnest/design-system/components/ErrorPresentation.vue`.
 
 ## From `foundations.json` to CSS
 
@@ -95,7 +95,7 @@ What the platform takes from a design system and what it does with each part. Co
 `nav-back`, `nav-close`, `disclosure`, `check`, `info`, `warning`, `error`, `success`, `offline`,
 `maintenance`, `spinner`. A design system maps roles to an `IconSource` (an asset path or a
 component) and may add its own names. A part asks by role through the design system's own icon
-component, for example `samples/nestway/design-system/components/NestwayIcon.vue`, which falls
+component, for example `samples/farnest/design-system/components/FarnestIcon.vue`, which falls
 back to `info` for an unknown role.
 
 ## Text size

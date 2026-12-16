@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const SAMPLES = ["meridian-v2", "nestway"];
+const SAMPLES = ["meridian-v2", "farnest"];
 
 test("both samples keep their design system in the samples folder", () => {
   for (const id of SAMPLES) {

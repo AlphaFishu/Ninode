@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "a-b-booking",
+  "name": "A/B · Booking",
+  "product": "farnest",
+  "base": "farnest@1.0.0",
+  "createdAt": "2026-12-10T14:13:16.580Z",
+  "pages": [
+    {
+      "id": "explore",
+      "kind": "fork",
+      "file": "pages/forks/explore.vue",
+      "forkedFrom": {
+        "file": "samples/farnest/app/pages/ExplorePage.vue",
+        "masterVersion": "1.0.0",
+        "sha256": "ca1966e50ed1f5de14362535c074b3b53f27f825878835b7008734d9d8bee9c3"
+      }
+    },
+    {
+      "id": "listing-detail",
+      "kind": "fork",
+      "file": "pages/forks/listing-detail.vue",
+      "forkedFrom": {
+        "file": "samples/farnest/app/pages/ListingDetailPage.vue",
+        "masterVersion": "1.0.0",
+        "sha256": "381c127323be20072f26691001192f93a384be69fcfb76c8f76231e4f2e6fa2b"
+      }
+    },
+    {
+      "id": "confirm-pay",
+      "kind": "fork",
+      "file": "pages/forks/confirm-pay.vue",
+      "forkedFrom": {
+        "file": "samples/farnest/app/pages/ConfirmPayPage.vue",
+        "masterVersion": "1.0.0",
+        "sha256": "17af48cf086f2eb14bfc11764d1fa4187c68fb5e42e8b94f156f3db4aac44537"
+      }
+    },
+    {
+      "id": "p.a-b-booking.explore-photo-first",
+      "kind": "new",
+      "title": "Explore",
+      "file": "pages/new/explore-photo-first.vue",
+      "tab": "explore"
+    },
+    {
+      "id": "p.a-b-booking.listing-detail-photo-first",
+      "kind": "new",
+      "title": "Listing detail",
+      "file": "pages/new/listing-detail-photo-first.vue"
+    },
+    {
+      "id": "p.a-b-booking.confirm-and-pay-photo-first",
+      "kind": "new",
+      "title": "Confirm and pay",
+      "file": "pages/new/confirm-and-pay-photo-first.vue"
+    }
+  ]
+}

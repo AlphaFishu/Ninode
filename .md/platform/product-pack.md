@@ -5,7 +5,7 @@ What the platform does with each part of a product pack. Code: `app/types.ts` (`
 `device/DevicePreview.vue`, `src/products/index.ts`, `src/App.vue`, `scripts/check-packs.mjs`.
 
 A product is one object, `definePack({...})`, the default export of `pack.ts`. Examples:
-`samples/meridian-v2/app/pack.ts`, `samples/nestway/app/pack.ts`. Where a Source lives and the
+`samples/meridian-v2/app/pack.ts`, `samples/farnest/app/pack.ts`. Where a Source lives and the
 layer rule: [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
 ## How a pack is found and chosen

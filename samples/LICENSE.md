@@ -3,7 +3,7 @@
 Copyright © 2026 Nino Ngamaharat (@AlphaFishu), the author of Ninode Studio. Some rights reserved.
 
 This licence covers everything in this `samples/` folder: the sample apps **Meridian Air**
-(`samples/meridian-v2/`) and **Farnest** (`samples/nestway/`), with their screens, code, design
+(`samples/meridian-v2/`) and **Farnest** (`samples/farnest/`), with their screens, code, design
 systems, pictures, notes and example projects.
 
 They are licensed under **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0

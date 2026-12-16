@@ -25,7 +25,7 @@ Android (`OsHomeAndroid.vue`) shows the date (`dateText`) above the two tiles.
 A product gives its icon through `appIcon` on its pack (`app/types.ts`): `{ image, androidImage?,
 label? }`. `image` is a square full-bleed picture; the phone rounds it. Android uses `androidImage`
 when set, else `image`. `label` goes under the icon, else the pack's `name`. Without `appIcon` the
-tile shows the first letter of `name`. Example: `samples/nestway/app/pack.ts`. The switcher (24 px)
+tile shows the first letter of `name`. Example: `samples/farnest/app/pack.ts`. The switcher (24 px)
 and the banner (34 px) show the same picture through `OsAppIcon.vue`, in the iOS outline or the
 Android circle, and the letter when there is no `appIcon`.
 
