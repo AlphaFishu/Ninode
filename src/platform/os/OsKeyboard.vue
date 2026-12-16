@@ -102,6 +102,7 @@ function pressIosReturn() {
 const fieldText = ref("");
 let fieldRaf = 0;
 function liveFieldText() {
+  if (typeof document === "undefined") return "";
   const el = document.activeElement;
   return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
     ? el.value
@@ -114,7 +115,7 @@ function readField() {
 watch(
   () => kb.value.visible,
   (visible) => {
-    cancelAnimationFrame(fieldRaf);
+    if (typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(fieldRaf);
     if (visible && typeof requestAnimationFrame !== "undefined") readField();
   },
   { immediate: true },

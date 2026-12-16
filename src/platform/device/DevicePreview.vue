@@ -13,13 +13,8 @@ import {
   type Component,
 } from "vue";
 import { SheetPortalKey, useStudioContext } from "../app/context";
-import {
-  SCROLL_ANCHOR_ATTR,
-  SCROLL_PINNED_END_ATTR,
-  SCROLL_VIEWPORT_ATTR,
-} from "../app/AppBottomBar";
 import type { AppChrome } from "../app/types";
-import { closeTopSheet, sheetOpen } from "../app/sheetStack";
+import { sheetOpen } from "../app/sheetStack";
 import { resolvePagePolicy } from "../engine/presentation/pagePolicy";
 import PageStateLayer from "./PageStateLayer.vue";
 import OsStatusBar from "../os/OsStatusBar.vue";
@@ -38,6 +33,10 @@ import { navBarFor, sideButtonsFor, tabBarHeightFor } from "./phoneBody";
 import { usePhoneDragScroll } from "./usePhoneDragScroll";
 import { usePhoneKeyboard } from "./usePhoneKeyboard";
 import { useStatusBarContrast } from "./useStatusBarContrast";
+import { useTabRouteMemory } from "./useTabRouteMemory";
+import { useEdgeBackGesture } from "./useEdgeBackGesture";
+import { useEndAnchoredScroll } from "./useEndAnchoredScroll";
+import { useExpandPresentation } from "./useExpandPresentation";
 import EmptyPageNotice from "./EmptyPageNotice.vue";
 
 defineOptions({ name: "StudioDevicePreview" });
@@ -77,15 +76,6 @@ interface BaseScreenSnapshot {
   isRoot: boolean;
 }
 
-interface ExpandOriginMetrics {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-  radius: string;
-  label: string;
-}
-
 const isExpandOverlay = computed(
   () => !studio.isRoot.value && studio.routeChrome.value.presentation === "expand",
 );
@@ -94,7 +84,6 @@ const scrollViewportRef = computed<HTMLElement | null>(() =>
     ? overlayScrollViewportRef.value
     : baseScrollViewportRef.value,
 );
-const capturedExpandOrigin = ref<ExpandOriginMetrics | null>(null);
 const baseSnapshot = shallowRef<BaseScreenSnapshot | null>(null);
 
 provide(SheetPortalKey, sheetHostRef);
@@ -156,41 +145,10 @@ const homeBarLight = computed(() => {
   return Boolean(chrome.value.lightIndicator);
 });
 
-// A project page standing in for a tab's home screen lights that tab and keeps that tab bound to
-// the active A/B variant while switching between bottom tabs.
-const activeTabId = computed(
-  () => studio.allRoutes.value.find((r) => r.id === activeBase.value.route)?.tab ?? activeBase.value.route,
+const { activeTabId, selectTab } = useTabRouteMemory(
+  studio,
+  computed(() => activeBase.value.route),
 );
-const tabRouteMemory = new Map<string, string>();
-watch(
-  () => [studio.projectId.value, studio.originalOnly.value, studio.pack.id] as const,
-  () => {
-    tabRouteMemory.clear();
-  },
-);
-watch(
-  () => [studio.route.value, studio.allRoutes.value.length] as const,
-  ([routeId]) => {
-    if (studio.originalOnly.value) return;
-    const entry = studio.allRoutes.value.find((r) => r.id === routeId);
-    if (entry?.tab && studio.pack.rootScreens.some((s) => s.id === entry.tab)) {
-      tabRouteMemory.set(entry.tab, entry.id);
-    } else if (studio.pack.rootScreens.some((s) => s.id === routeId)) {
-      tabRouteMemory.set(routeId, routeId);
-    }
-  },
-  { immediate: true },
-);
-function selectTab(tabId: string) {
-  const remembered = tabRouteMemory.get(tabId);
-  const target =
-    remembered &&
-    !studio.originalOnly.value &&
-    studio.allRoutes.value.some((r) => r.id === remembered)
-      ? remembered
-      : tabId;
-  studio.navigate(target, false);
-}
 
 const tabItems = computed(() =>
   studio.pack.rootScreens.map((screen) => ({
@@ -205,196 +163,38 @@ const { isDragging, onPointerDown, onClickCapture } = usePhoneDragScroll(
   studio,
 );
 const kb = usePhoneKeyboard(viewportRef, studio);
+const { edgeBack, tryStartEdgeBack, onEdgePointerMove, onEdgePointerUp } = useEdgeBackGesture(
+  studio,
+  viewportRef,
+  chrome,
+);
+const {
+  isEndAnchored,
+  anchorViewportToEnd,
+  onBaseScreenAfterEnter,
+  onScreenFormSubmit,
+  handleViewportScroll,
+  dispose: disposeEndAnchor,
+} = useEndAnchoredScroll(scrollViewportRef);
+const { captureOriginFromClick, onExpandEnter, onExpandLeave } = useExpandPresentation(
+  studio,
+  viewportRef,
+  safeTop,
+);
 
-// System Edge-Swipe Back Gesture (Android 15: left or right edge; iOS 18: left edge)
-const edgeBack = ref<{
-  side: "left" | "right";
-  progress: number;
-  y: number;
-} | null>(null);
-let edgeStart: { side: "left" | "right"; x: number; y: number } | null = null;
-
-function canNavigateBack(): boolean {
-  if (osSurface.value === "settings") {
-    return (
-      studio.os.settingsStack.value.length > 1 ||
-      studio.os.returnedFromApp.value
-    );
-  }
-  if (osSurface.value === "app") {
-    // Android: back closes an open sheet or modal. iOS: sheets, vertical modals, and expand
-    // search overlays dismiss via drag-down or their close button, not a left-edge swipe.
-    if (sheetOpen.value) return studio.os.platform.value === "android";
-    if (
-      (chrome.value.presentation === "modal" || chrome.value.presentation === "expand") &&
-      studio.os.platform.value === "ios"
-    ) {
-      return false;
-    }
-    return studio.history.value.length > 1;
-  }
-  return false;
-}
-
-function performSystemBack() {
-  if (osSurface.value === "settings") {
-    if (!studio.os.popSettingsRoute()) {
-      if (studio.os.returnedFromApp.value) studio.os.openApp();
-      else studio.os.goHome();
-    }
-    return;
-  }
-  if (osSurface.value === "app") {
-    if (closeTopSheet()) return;
-    studio.back();
-  }
-}
-
-function onViewportPointerDown(event: PointerEvent) {
-  kb.dismissOnOutsideTap(event);
-  const vp = viewportRef.value;
-  if (vp && event.button === 0 && canNavigateBack()) {
-    const rect = vp.getBoundingClientRect();
-    const scale = studio.phoneScale.value || 1;
-    const localX = (event.clientX - rect.left) / scale;
-    const localY = (event.clientY - rect.top) / scale;
-    const edgeZone = 18;
-    if (localY > 56 && localY < studio.device.value.h - 40) {
-      if (localX <= edgeZone) {
-        edgeStart = { side: "left", x: event.clientX, y: localY };
-        return;
-      }
-      if (
-        studio.os.platform.value === "android" &&
-        localX >= studio.device.value.w - edgeZone
-      ) {
-        edgeStart = { side: "right", x: event.clientX, y: localY };
-        return;
-      }
-    }
-  }
-  onPointerDown(event);
-}
-
-function onEdgePointerMove(event: PointerEvent) {
-  if (!edgeStart) return;
-  const scale = studio.phoneScale.value || 1;
-  const rawDx = (event.clientX - edgeStart.x) / scale;
-  const inward = edgeStart.side === "left" ? rawDx : -rawDx;
-  if (inward > 4) {
-    edgeBack.value = {
-      side: edgeStart.side,
-      progress: Math.min(1, inward / 56),
-      y: edgeStart.y,
-    };
-  } else {
-    edgeBack.value = null;
-  }
-}
-
-function onEdgePointerUp() {
-  if (!edgeStart) return;
-  const armed = Boolean(edgeBack.value && edgeBack.value.progress >= 0.85);
-  edgeStart = null;
-  edgeBack.value = null;
-  if (armed) performSystemBack();
-}
-
-// End-anchored screens (data-scroll-anchor="end", e.g. chat threads) open on their newest item
-// and stay pinned to the end across layout, bottom-bar, keyboard, and send updates. If the user
-// scrolls up to read older history, incoming growth leaves them there; submitting a form (sending)
-// re-pins to the end (iOS Messages / Android Messages behaviour).
-let pinnedToEnd = false;
-let programmaticScrollUntil = 0;
-let observedSlotEl: HTMLElement | null = null;
 let baseScrollViewportKey: string | null = null;
 let basePageBottomKey: string | null = null;
 
-function isEndAnchored(el: HTMLElement | null): boolean {
-  return Boolean(el?.querySelector(`[${SCROLL_ANCHOR_ATTR}="end"]`));
-}
-
-function setPinnedEndState(el: HTMLElement | null, pinned: boolean) {
-  pinnedToEnd = pinned;
-  if (!el) return;
-  if (pinned && isEndAnchored(el)) el.setAttribute(SCROLL_PINNED_END_ATTR, "true");
-  else el.removeAttribute(SCROLL_PINNED_END_ATTR);
-}
-
-function snapViewportToEnd(el: HTMLElement | null) {
-  if (!el || !pinnedToEnd) return;
-  programmaticScrollUntil = performance.now() + 80;
-  el.scrollTop = el.scrollHeight;
-}
-
-function anchorViewportToEnd(el: HTMLElement | null) {
-  if (!el) return;
-  setPinnedEndState(el, true);
-  snapViewportToEnd(el);
-  void nextTick(() => {
-    if (scrollViewportRef.value !== el || !pinnedToEnd) return;
-    snapViewportToEnd(el);
-    requestAnimationFrame(() => {
-      if (scrollViewportRef.value !== el || !pinnedToEnd) return;
-      snapViewportToEnd(el);
-    });
-  });
-}
-
-const viewportResize =
-  typeof ResizeObserver === "undefined"
-    ? null
-    : new ResizeObserver(() => {
-        const el = scrollViewportRef.value;
-        if (el && pinnedToEnd) snapViewportToEnd(el);
-      });
-
-watch(scrollViewportRef, (el, old) => {
-  if (old) {
-    viewportResize?.unobserve(old);
-    old.removeAttribute(SCROLL_PINNED_END_ATTR);
-  }
-  if (observedSlotEl) {
-    viewportResize?.unobserve(observedSlotEl);
-    observedSlotEl = null;
-  }
-  if (el) {
-    viewportResize?.observe(el);
-    const slot = el.querySelector<HTMLElement>(".device-page-slot");
-    if (slot) {
-      viewportResize?.observe(slot);
-      observedSlotEl = slot;
-    }
-    if (isEndAnchored(el)) {
-      anchorViewportToEnd(el);
-      return;
-    }
-  }
-  setPinnedEndState(el, false);
-});
-
-function onBaseScreenAfterEnter() {
-  const el = scrollViewportRef.value;
-  if (el && isEndAnchored(el) && pinnedToEnd) {
-    anchorViewportToEnd(el);
-  }
-}
-
-function onScreenFormSubmit(event: Event) {
-  const layer = event.currentTarget as HTMLElement | null;
-  const vp = layer?.querySelector<HTMLElement>(`[${SCROLL_VIEWPORT_ATTR}]`) ?? null;
-  if (vp && isEndAnchored(vp)) {
-    anchorViewportToEnd(vp);
-  }
+function onViewportPointerDown(event: PointerEvent) {
+  kb.dismissOnOutsideTap(event);
+  if (tryStartEdgeBack(event)) return;
+  onPointerDown(event);
 }
 
 function onViewportScroll(event: Event) {
   const el = event.target as HTMLElement | null;
   if (!el) return;
-  if (performance.now() > programmaticScrollUntil) {
-    const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
-    setPinnedEndState(el, atEnd);
-  }
+  handleViewportScroll(el);
   const threshold = chrome.value.headerCollapseAt ?? 48;
   scrolledPastHeader.value = el.scrollTop >= threshold;
   headerCollapseProgress.value =
@@ -570,7 +370,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("pointerup", onEdgePointerUp);
   window.removeEventListener("pointercancel", onEdgePointerUp);
   studio.setPreviewViewport(null);
-  viewportResize?.disconnect();
+  disposeEndAnchor();
   toastChromeResize?.disconnect();
 });
 
@@ -721,162 +521,9 @@ watch(
   { immediate: true },
 );
 
-function measureOriginElement(el: HTMLElement): ExpandOriginMetrics | null {
-  const vp = viewportRef.value;
-  if (!vp) return null;
-  const scale = studio.phoneScale.value || 1;
-  const vpRect = vp.getBoundingClientRect();
-  const rect = el.getBoundingClientRect();
-  if (rect.width < 10 || rect.height < 10) return null;
-  const label =
-    el.getAttribute("data-expand-label")?.trim() ||
-    el.querySelector("strong")?.textContent?.trim() ||
-    "Search";
-  return {
-    top: (rect.top - vpRect.top) / scale,
-    left: (rect.left - vpRect.left) / scale,
-    width: rect.width / scale,
-    height: rect.height / scale,
-    radius: getComputedStyle(el).borderRadius || "28px",
-    label,
-  };
-}
-
-function resolveExpandOrigin(): ExpandOriginMetrics {
-  const liveEl = viewportRef.value?.querySelector<HTMLElement>(
-    ".device-base-layer [data-expand-origin]",
-  );
-  if (liveEl) {
-    const measured = measureOriginElement(liveEl);
-    if (measured) return measured;
-  }
-  if (capturedExpandOrigin.value) return capturedExpandOrigin.value;
-  return {
-    top: safeTop.value + 10,
-    left: 20,
-    width: studio.device.value.w - 40,
-    height: 54,
-    radius: "28px",
-    label: "Search",
-  };
-}
-
 function handleViewportClickCapture(event: MouseEvent) {
-  const target = event.target as HTMLElement | null;
-  const originEl = target?.closest<HTMLElement>("[data-expand-origin]");
-  if (originEl) {
-    const measured = measureOriginElement(originEl);
-    if (measured) capturedExpandOrigin.value = measured;
-  }
+  captureOriginFromClick(event);
   onClickCapture(event);
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
-// Expand presentation. The page's card ([data-expand-target]) is laid out once at full size; its
-// first row ([data-expand-anchor]) copies the tapped bar. The card's visible frame (a clip) grows
-// from the bar's outline to the whole card while the card slides from the bar to its place, so the
-// bar itself appears to grow; nothing reflows. Order (open): backdrop frosts, card grows, content
-// fades up, bottom bar rises. Close runs it backwards and clears the frost last.
-const EXPAND_CURVE = "cubic-bezier(0.2, 0.85, 0.25, 1)";
-const EXPAND_IN = "cubic-bezier(0.4, 0, 1, 1)";
-
-function expandGeometry(overlayEl: HTMLElement) {
-  const vp = viewportRef.value;
-  const card = overlayEl.querySelector<HTMLElement>("[data-expand-target]");
-  if (!vp || !card || prefersReducedMotion() || typeof card.animate !== "function") return null;
-  const anchor = overlayEl.querySelector<HTMLElement>("[data-expand-anchor]") ?? card;
-  const scale = studio.phoneScale.value || 1;
-  const vpRect = vp.getBoundingClientRect();
-  const c = card.getBoundingClientRect();
-  const a = anchor.getBoundingClientRect();
-  const origin = resolveExpandOrigin();
-  const aTop = (a.top - c.top) / scale;
-  const aLeft = (a.left - c.left) / scale;
-  const w = card.offsetWidth;
-  const h = card.offsetHeight;
-  const dx = origin.left - ((c.left - vpRect.left) / scale + aLeft);
-  const dy = origin.top - ((c.top - vpRect.top) / scale + aTop);
-  const fromR = parseFloat(origin.radius) || 0;
-  const toR = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
-  const SHADOW = 32; // the open clip reaches past the card so its shadow is never cut
-  const bar: Keyframe = {
-    transform: `translate(${dx}px, ${dy}px)`,
-    clipPath: `inset(${aTop}px ${w - aLeft - origin.width}px ${h - aTop - origin.height}px ${aLeft}px round ${fromR}px)`,
-  };
-  const full: Keyframe = {
-    transform: "translate(0px, 0px)",
-    clipPath: `inset(-${SHADOW}px round ${toR + SHADOW}px)`,
-  };
-  return {
-    card,
-    bar,
-    full,
-    scrim: overlayEl.querySelector<HTMLElement>(".device-expand-scrim"),
-    fades: Array.from(overlayEl.querySelectorAll<HTMLElement>("[data-expand-fade]")),
-    bottom: overlayEl.querySelector<HTMLElement>("[data-page-bottom]"),
-    focus: overlayEl.querySelector<HTMLElement>("[data-expand-autofocus]"),
-  };
-}
-
-function onExpandEnter(el: Element, done: () => void) {
-  const g = expandGeometry(el as HTMLElement);
-  if (!g) {
-    done();
-    return;
-  }
-  g.scrim?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
-  for (const f of g.fades) {
-    f.animate(
-      [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
-      { duration: 260, delay: 150, easing: EXPAND_CURVE, fill: "backwards" },
-    );
-  }
-  g.bottom?.animate(
-    [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
-    { duration: 340, delay: 120, easing: EXPAND_CURVE, fill: "backwards" },
-  );
-  g.card
-    .animate([g.bar, g.full], { duration: 420, easing: EXPAND_CURVE })
-    .finished.catch(() => {})
-    .finally(() => {
-      done();
-      // Search starts typing, like tapping a search field on the phone.
-      g.focus?.focus({ preventScroll: true });
-    });
-}
-
-function onExpandLeave(el: Element, done: () => void) {
-  const g = expandGeometry(el as HTMLElement);
-  if (!g) {
-    done();
-    return;
-  }
-  for (const f of g.fades) {
-    f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EXPAND_IN, fill: "forwards" });
-  }
-  g.bottom?.animate(
-    [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(24px)" }],
-    { duration: 200, easing: EXPAND_IN, fill: "forwards" },
-  );
-  // Shrinks back into the bar and eases off as it lands; the frost clears alongside, so the real
-  // bar is sharp underneath when the card hands over to it in a short fade (no hard swap).
-  const SHRINK = 380;
-  const shrink = g.card.animate([g.full, g.bar], { duration: SHRINK, delay: 40, easing: EXPAND_CURVE, fill: "forwards" });
-  g.card.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], {
-    duration: SHRINK + 60,
-    delay: 40,
-    fill: "forwards",
-  });
-  g.scrim?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 80, easing: "ease-out", fill: "forwards" });
-  shrink.finished
-    .catch(() => {})
-    .then(() => setTimeout(done, 60));
 }
 </script>
 

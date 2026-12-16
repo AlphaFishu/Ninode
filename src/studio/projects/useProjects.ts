@@ -41,19 +41,8 @@ export function useProjects(studio: StudioContext) {
   let applyingRemote = false;
 
   // Register project new pages of every project once at setup.
-  const registerRoute = (
-    studio as unknown as {
-      __registerProjectRoute?: (entry: {
-        id: string;
-        title: string;
-        component: unknown;
-        tab?: string;
-      }) => boolean;
-    }
-  ).__registerProjectRoute;
-
   for (const page of projectPagesIndex.newPages.values()) {
-    registerRoute?.({
+    studio.registerProjectRoute({
       id: page.id,
       title: page.name
         .split("-")
@@ -350,7 +339,7 @@ export function useProjects(studio: StudioContext) {
         if (page.kind === "new" && (page.title || page.tab)) {
           const discovered = projectPagesIndex.newPages.get(page.id);
           if (discovered) {
-            registerRoute?.({
+            studio.registerProjectRoute({
               id: page.id,
               title: page.title ?? studio.studioText(studio.allRoutes.value.find((r) => r.id === page.id)?.title ?? page.id),
               component: discovered.component,

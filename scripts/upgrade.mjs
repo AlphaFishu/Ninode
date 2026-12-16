@@ -447,8 +447,10 @@ export function upgradeValidate(
     throw new Error(`Candidate knowledge check failed:\n- ${knowledgeCheck.errors.join("\n- ")}`);
   }
 
+  const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
   const runCmd = (cmd, args) => {
-    const res = spawnSync(cmd, args, { cwd: absCandidate, encoding: "utf8" });
+    const bin = cmd === "npm" ? npmBin : cmd;
+    const res = spawnSync(bin, args, { cwd: absCandidate, encoding: "utf8" });
     if (res.status !== 0) {
       throw new Error(
         `Candidate command failed (${cmd} ${args.join(" ")}):\n${res.stderr || res.stdout}`,

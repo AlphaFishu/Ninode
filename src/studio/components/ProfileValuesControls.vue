@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useStudioContext } from "../../platform/app/context";
 import { UiField } from "../ui";
-import { setAtPath } from "./dataPath";
+import { readAtPath, setAtPath } from "./dataPath";
 
 defineOptions({ name: "StudioProfileValuesControls" });
 
@@ -14,14 +14,8 @@ const fields = computed(() => {
   return studio.pack.data.fields.filter((f) => wanted.has(f.key));
 });
 
-function readPath(dotted: string): unknown {
-  return dotted.split(".").reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === "object" && key in (acc as Record<string, unknown>)) {
-      return (acc as Record<string, unknown>)[key];
-    }
-    return undefined;
-  }, studio.data.value as unknown as Record<string, unknown>);
-}
+const readPath = (dotted: string) =>
+  readAtPath(studio.data.value as unknown as Record<string, unknown>, dotted);
 
 function writePath(dotted: string, raw: string, kind: string) {
   const value =

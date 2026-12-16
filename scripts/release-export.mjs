@@ -1,7 +1,11 @@
 import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkLayers } from "./check-layers.mjs";
+import { checkUiBoundaries } from "./check-ui-boundaries.mjs";
+import { checkKnowledge } from "./knowledge.mjs";
 import {
   collectReleaseFiles,
   collectRouteInventory,
@@ -18,12 +22,32 @@ const TEMPLATE_OVERRIDES = [
   ["scripts/release/templates/knowledge.md", ".md/README.md"],
 ];
 
-export function exportProdRelease(rootDir, destDir, { refresh = false } = {}) {
+/** Static quality gates enforced before any release export writes to disk. */
+export function runReleaseStaticGates(rootDir) {
+  const layers = checkLayers(rootDir);
+  if (!layers.ok) {
+    throw new Error(`Release blocked by layer check:\n- ${layers.problems.join("\n- ")}`);
+  }
+  const ui = checkUiBoundaries(rootDir);
+  if (!ui.ok) {
+    throw new Error(`Release blocked by UI boundary check:\n- ${ui.errors.join("\n- ")}`);
+  }
+  const knowledge = checkKnowledge(rootDir);
+  if (!knowledge.ok) {
+    throw new Error(`Release blocked by knowledge check:\n- ${knowledge.errors.join("\n- ")}`);
+  }
+}
+
+export function exportProdRelease(rootDir, destDir, { refresh = false, skipChecks = false } = {}) {
   if (!destDir) throw new Error("Destination folder (--to <fresh-folder>) is required.");
   const absRoot = fs.realpathSync(rootDir);
   const absDest = path.resolve(destDir);
   if (absDest === absRoot || absDest.startsWith(absRoot + path.sep)) {
     throw new Error("Release destination must be outside the source workspace.");
+  }
+
+  if (!skipChecks) {
+    runReleaseStaticGates(absRoot);
   }
 
   const destStat = fs.lstatSync(absDest, { throwIfNoEntry: false });
@@ -156,12 +180,21 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = process.argv.slice(2);
   let toDir = "";
   let refresh = false;
+  let skipChecks = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--to") toDir = args[++i];
     else if (args[i] === "--refresh") refresh = true;
+    else if (args[i] === "--skip-checks") skipChecks = true;
   }
   try {
-    const res = exportProdRelease(rootDir, toDir, { refresh });
+    if (!skipChecks) {
+      const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
+      const checkRes = spawnSync(npmBin, ["run", "check"], { cwd: rootDir, stdio: "inherit" });
+      if (checkRes.status !== 0) {
+        throw new Error("Release blocked: `npm run check` failed. Fix errors before exporting.");
+      }
+    }
+    const res = exportProdRelease(rootDir, toDir, { refresh, skipChecks });
     console.log(
       `Exported Prod release v${res.manifest.version} (${res.fileCount} files) -> ${res.destDir}`,
     );

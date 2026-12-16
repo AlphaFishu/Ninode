@@ -66,6 +66,7 @@ const follower = Object.assign(Object.create(studio) as StudioContext, {
   os: readonlyOs,
   setPageChrome: (chrome: Partial<AppChrome> | null) => (ownChrome.value = chrome),
   setPageTitle: (title: string | null) => (ownTitle.value = title),
+  registerProjectRoute: () => false,
   publishPagePresentation: noop,
   setPreviewViewport: noop,
   dispatchAction: noop,

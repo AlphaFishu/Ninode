@@ -3,8 +3,9 @@
 The phone you see and touch in the studio. Code: `device/DevicePreview.vue` with
 `device-preview.css`, `device/PageStateLayer.vue`, `device/previewScale.ts`,
 `device/usePhoneScale.ts`, `device/usePhoneDragScroll.ts`, `device/usePhoneKeyboard.ts`,
-`device/useStatusBarContrast.ts`, `device/phoneBody.ts`, `device/device-screen.css`,
-`device/FollowingPhone.vue`, `app/devices.ts`.
+`device/useStatusBarContrast.ts`, `device/useTabRouteMemory.ts`, `device/useEdgeBackGesture.ts`,
+`device/useEndAnchoredScroll.ts`, `device/useExpandPresentation.ts`, `device/phoneBody.ts`,
+`device/device-screen.css`, `device/FollowingPhone.vue`, `app/devices.ts`.
 
 ## One phone draws everything
 
@@ -96,9 +97,11 @@ version of the page on screen, which follows the phone you use and is never tapp
   conditions, device, platform, text size, language and appearance are the same by construction.
   The scroll is copied across (same distance from the top).
 - Its page is `masterScreen` (the engine): Master's page for the route, its top-bar settings and
-  title. A project page standing in for a tab (`tab`) compares with that tab's Master page; any
-  other page the project added has none: there the studio turns Show original off and says why in a toast
-  (owner, 2026-12-11). Anything that measures "the phone" (console arrows, trigger checks) takes the
+  title. On unchanged or project-only pages, Show original stays on while the Master phone dims to
+  40% with a centered Studio overlay (`No difference` on unchanged pages, or a plain white empty
+  screen with `No Original Reference` on project-only pages), returning to 100% on modified pages;
+  clicking Master in the Map panel turns Show original off with a toast (owner, 2026-12-15).
+  Anything that measures "the phone" (console arrows, trigger checks) takes the
   project's phone, `.device-canvas:not(.device-canvas--following) .device-frame`, never Master's.
 - Master's page runs against a copy of the studio whose page-facing calls stay in that phone
   (`setPageChrome`, `setPageTitle`, `publishPagePresentation`, `navigate`, `back`, `showToast`…).

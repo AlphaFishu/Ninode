@@ -5,6 +5,7 @@ import type {
   DesignSystemAdapter,
   DeviceDef,
   LocaleDef,
+  Localized,
   OperationOptions,
   OperationResult,
   PendingOperation,
@@ -213,11 +214,16 @@ export interface StudioContext<TData extends BaseData = BaseData> {
   switchProject: (slug: string | null) => Promise<void>;
   saveProject: () => Promise<boolean>;
   storageNotice: Ref<StorageFailure | null>;
+  registerProjectRoute: (route: {
+    id: RouteId;
+    title: Localized;
+    component: Component;
+    tab?: RouteId;
+  }) => boolean;
   setProjectHooks: (hooks: {
     switchProject?: (slug: string | null) => Promise<void>;
     saveProject?: () => Promise<boolean>;
     resolveOverride?: (route: RouteId) => Component | null;
-    registerProjectRoute?: (route: { id: RouteId; title: string; component: Component }) => boolean;
     onDataChanged?: () => void;
     /** The condition sets a page a project adds acts on; null for every other page. */
     pageConditions?: (route: RouteId) => readonly string[] | null;

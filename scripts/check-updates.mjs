@@ -183,7 +183,7 @@ export async function checkForUpdates(rootDir, options = {}) {
 
   // One check at a time: the lock is taken before asking GitHub, so the studio page and
   // `npm run dev` starting together make one request, not two.
-  const release = claimUpdateLock(lockDir);
+  const release = claimDirectoryLock(lockDir);
   if (!release) {
     return cached
       ? { ...cached, fromCache: true }
@@ -205,24 +205,6 @@ function readCache(cacheFile) {
   } catch {
     return null;
   }
-}
-
-/** Locks left by a check that was stopped midway (Ctrl+C) are taken over after a minute. */
-const STALE_LOCK_MS = 60_000;
-
-function claimUpdateLock(lockDir) {
-  const release = claimDirectoryLock(lockDir);
-  if (release) return release;
-  const stat = fs.lstatSync(lockDir, { throwIfNoEntry: false });
-  if (stat?.isDirectory() && !stat.isSymbolicLink() && Date.now() - stat.mtimeMs > STALE_LOCK_MS) {
-    try {
-      fs.rmdirSync(lockDir);
-    } catch {
-      return null;
-    }
-    return claimDirectoryLock(lockDir);
-  }
-  return null;
 }
 
 async function checkAndRecord(config, cacheFile, cached, { now, today, installedVersion, fetcher = defaultGithubFetcher }) {

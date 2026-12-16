@@ -71,12 +71,78 @@ export function checkReleaseIndex(rootDir) {
   return { ok: errors.length === 0, errors, checked: expectedHashes.size };
 }
 
+const NO_REPLY_EMAIL = /@users\.noreply\.github\.com$/i;
+
+/**
+ * A release commit publishes its author, committer and tagger addresses with it, and a pushed
+ * address cannot be taken back (forks and clones keep it). So before a release is committed or
+ * pushed: the identity this folder would commit with, every commit not yet on its remote, and every
+ * annotated tag must carry a GitHub no-reply address, never a personal one from `~/.gitconfig`.
+ */
+export function checkReleaseIdentity(rootDir) {
+  const errors = [];
+  const personal = (email) => !NO_REPLY_EMAIL.test(email);
+  const emailOf = (ident) => ident.match(/<([^>]*)>/)?.[1] ?? "";
+  const fix =
+    'set it for this folder with `git config user.email "<id>+<login>@users.noreply.github.com"` (GitHub › Settings › Emails shows yours)';
+
+  for (const [who, key] of [
+    ["author", "GIT_AUTHOR_IDENT"],
+    ["committer", "GIT_COMMITTER_IDENT"],
+  ]) {
+    let email = "";
+    try {
+      email = emailOf(runGit(rootDir, ["var", key]).toString("utf8"));
+    } catch {
+      errors.push(`No ${who} identity is set for commits in this folder; ${fix}.`);
+      continue;
+    }
+    if (personal(email)) {
+      errors.push(`A commit made here would publish the ${who} address "${email}"; ${fix}.`);
+    }
+  }
+
+  // Commits waiting to be pushed (all of them when the folder has no remote branch yet).
+  let range = ["HEAD"];
+  try {
+    runGit(rootDir, ["rev-parse", "--verify", "--quiet", "@{upstream}"]);
+    range = ["@{upstream}..HEAD"];
+  } catch {
+    // No upstream: check every commit reachable from HEAD.
+  }
+  try {
+    const log = runGit(rootDir, ["log", "--format=%h%x09%ae%x09%ce", ...range]).toString("utf8");
+    for (const line of log.split("\n").filter(Boolean)) {
+      const [hash, author, committer] = line.split("\t");
+      for (const email of new Set([author, committer])) {
+        if (personal(email)) {
+          errors.push(`Commit ${hash} carries the address "${email}"; rewrite its author before pushing.`);
+        }
+      }
+    }
+  } catch {
+    // No commits yet.
+  }
+
+  const tags = runGit(rootDir, ["for-each-ref", "refs/tags", "--format=%(refname:short)%09%(taggeremail)"]).toString("utf8");
+  for (const line of tags.split("\n").filter(Boolean)) {
+    const [tag, raw = ""] = line.split("\t");
+    const email = raw.replace(/^<|>$/g, "");
+    if (email && personal(email)) {
+      errors.push(`Tag ${tag} carries the tagger address "${email}"; re-create it before pushing.`);
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const rootDir = fileURLToPath(new URL("..", import.meta.url));
   try {
     const res = checkReleaseIndex(rootDir);
-    if (!res.ok) {
-      for (const err of res.errors) console.error("RELEASE CHECK ERROR:", err);
+    const identity = checkReleaseIdentity(rootDir);
+    if (!res.ok || !identity.ok) {
+      for (const err of [...res.errors, ...identity.errors]) console.error("RELEASE CHECK ERROR:", err);
       process.exit(1);
     }
     console.log(`Release check passed (${res.checked} staged release file(s) verified).`);

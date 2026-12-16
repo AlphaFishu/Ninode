@@ -1,3 +1,5 @@
+export { readAtPath } from "../../platform/app/dataPath";
+
 /**
  * Writes `value` at a dotted path ("guest.name") inside the test data, making the objects on the
  * way. Shared by the Console's Data tab, the profile values and the Inspector.

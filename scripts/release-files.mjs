@@ -40,6 +40,7 @@ export const RELEASE_FILES = [
   "vite.config.ts",
   "tsconfig.json",
   "tsconfig.projects.json",
+  ".github/workflows/ci.yml",
 ];
 
 /**

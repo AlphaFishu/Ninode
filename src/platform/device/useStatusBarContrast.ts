@@ -27,7 +27,7 @@ export function useStatusBarContrast(viewport: Ref<HTMLElement | null>) {
   }
 
   function schedule() {
-    if (frame) return;
+    if (frame || typeof requestAnimationFrame !== "function") return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       under.value = read();
@@ -44,12 +44,12 @@ export function useStatusBarContrast(viewport: Ref<HTMLElement | null>) {
   // A page that mounts late (after a refresh the studio restores it a moment after the first
   // read) or swaps its content without scrolling: re-read when the screen's elements change
   // (owner, 2026-12-11: after a refresh the clock stayed dark on a photo until the first swipe).
-  const changes = new MutationObserver(schedule);
+  const changes = typeof MutationObserver === "undefined" ? null : new MutationObserver(schedule);
   watch(
     viewport,
     (screen) => {
-      changes.disconnect();
-      if (screen) changes.observe(screen, { childList: true, subtree: true });
+      changes?.disconnect();
+      if (screen) changes?.observe(screen, { childList: true, subtree: true });
       schedule();
     },
     { immediate: true },
@@ -59,9 +59,9 @@ export function useStatusBarContrast(viewport: Ref<HTMLElement | null>) {
     schedule();
   });
   onBeforeUnmount(() => {
-    changes.disconnect();
+    changes?.disconnect();
     for (const e of events) document.removeEventListener(e, onEvent, { capture: true });
-    if (frame) cancelAnimationFrame(frame);
+    if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
   });
 
   return { under, recheck: schedule };

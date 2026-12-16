@@ -111,3 +111,21 @@ test("a Source that says it is local only is left out of a release, with its pic
     fs.rmSync(ws, { recursive: true, force: true });
   }
 });
+
+test("release export refuses to write when static quality gates detect a layer violation", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ninode-release-gate-"));
+  const badRoot = path.join(tmp, "src-root");
+  const dest = path.join(tmp, "out");
+  try {
+    fs.mkdirSync(path.join(badRoot, "src/platform/device"), { recursive: true });
+    fs.writeFileSync(
+      path.join(badRoot, "src/platform/device/BadPlatform.ts"),
+      `import x from "/src/studio/StudioShell.vue"; void x;\n`,
+      "utf8",
+    );
+    assert.throws(() => exportProdRelease(badRoot, dest), /Release blocked by layer check/);
+    assert.equal(fs.existsSync(dest), false, "destination must not be created when quality gate fails");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

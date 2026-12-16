@@ -111,6 +111,7 @@ export default [
     rules: {
       ...correctnessRules,
       "no-undef": "error",
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
     },
   },
   {

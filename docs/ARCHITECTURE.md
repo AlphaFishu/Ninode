@@ -33,7 +33,9 @@ The line, enforced by `npm run check:layers` (`scripts/check-layers.mjs`):
    (`src/products/index.ts`, `src/design-systems/index.ts`) and never spell out one Source's
    name to treat it specially. What differs per app is declared by the Source (for example
    `ProductPack.appIcon`, `ProductPack.sample`, or `localOnly` for a Source kept for reference
-   that must never be part of a release).
+   that must never be part of a release). The sole documented exception is
+   `src/studio/projects/pages.ts`, which globs `*/projects/*/pages/*/*.vue` in dev so Vite can
+   discover project branch pages without virtual modules.
 3. The Platform does not import the Workbench. The scene planner and the page-reference format,
    which the engine needs, live in `src/platform/engine/` for that reason.
 

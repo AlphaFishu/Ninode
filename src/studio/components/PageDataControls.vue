@@ -4,7 +4,7 @@ import type { CapabilityDef, DataField } from "../../platform/app/types";
 import { useStudioContext } from "../../platform/app/context";
 import { UiCheckbox, UiField, UiSectionLabel, UiSegmented } from "../ui";
 import DataModuleReport from "./DataModuleReport.vue";
-import { setAtPath } from "./dataPath";
+import { readAtPath, setAtPath } from "./dataPath";
 
 defineOptions({ name: "StudioPageDataControls" });
 
@@ -32,14 +32,8 @@ const hasAny = computed(
   () => capabilities.value.length > 0 || fields.value.length > 0 || modules.value.length > 0,
 );
 
-function readPath(dotted: string): unknown {
-  return dotted.split(".").reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === "object" && key in (acc as Record<string, unknown>)) {
-      return (acc as Record<string, unknown>)[key];
-    }
-    return undefined;
-  }, studio.data.value as unknown as Record<string, unknown>);
-}
+const readPath = (dotted: string) =>
+  readAtPath(studio.data.value as unknown as Record<string, unknown>, dotted);
 
 function writePath(dotted: string, value: unknown) {
   studio.editPreviewData((current) => {

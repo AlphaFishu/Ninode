@@ -1,15 +1,34 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** Claim a short exclusive write on disk, including across processes. */
-export function claimDirectoryLock(directory) {
-  try {
-    fs.mkdirSync(directory);
-  } catch (error) {
-    if (error.code === "EEXIST") return null;
-    throw error;
+/** Lock directories left behind by a crashed/killed process are taken over after a minute. */
+export const STALE_LOCK_MS = 60_000;
+
+/** Claim a short exclusive write on disk, including across processes, reclaiming stale locks. */
+export function claimDirectoryLock(directory, { staleMs = STALE_LOCK_MS } = {}) {
+  const tryCreate = () => {
+    try {
+      fs.mkdirSync(directory);
+      return () => fs.rmdirSync(directory);
+    } catch (error) {
+      if (error.code === "EEXIST") return null;
+      throw error;
+    }
+  };
+
+  const first = tryCreate();
+  if (first) return first;
+
+  const stat = fs.lstatSync(directory, { throwIfNoEntry: false });
+  if (stat?.isDirectory() && !stat.isSymbolicLink() && Date.now() - stat.mtimeMs > staleMs) {
+    try {
+      fs.rmdirSync(directory);
+    } catch {
+      return null;
+    }
+    return tryCreate();
   }
-  return () => fs.rmdirSync(directory);
+  return null;
 }
 
 /** Write a complete document before replacing the previous file. */

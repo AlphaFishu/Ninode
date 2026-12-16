@@ -63,8 +63,7 @@ export function realDirChain(realRoot, segments, { create = false } = {}) {
  * The folders that hold projects, one project per sub-folder. A designer's project sits in the
  * folder of what it branches: workspace/profiles/<profile>/projects/<slug>/ for their own product,
  * workspace/author-samples/<sample>/projects/<slug>/ for one of the author's samples. A sample may
- * carry example projects, which ship with it: samples/<id>/projects/<slug>/. (Older layouts are
- * moved here by scripts/migrate-workspace.mjs.)
+ * carry example projects, which ship with it: samples/<id>/projects/<slug>/.
  */
 export function projectHomes(rootDir) {
   const realRoot = fs.realpathSync(rootDir);
@@ -185,13 +184,13 @@ export function readBoundedRegularFile(filePath, maxBytes = MAX_DOC_BYTES) {
   }
 }
 
-export function withDocumentLock(lockDir, fn) {
+export function withDocumentLock(lockDir, fn, { staleMs } = {}) {
   const deadline = Date.now() + 300;
-  let release = claimDirectoryLock(lockDir);
+  let release = claimDirectoryLock(lockDir, { staleMs });
   while (!release && Date.now() < deadline) {
     const wait = new Int32Array(new SharedArrayBuffer(4));
     Atomics.wait(wait, 0, 0, 10);
-    release = claimDirectoryLock(lockDir);
+    release = claimDirectoryLock(lockDir, { staleMs });
   }
   if (!release) {
     throw new ProjectError(409, "Document is currently locked by another write. Try again.");

@@ -108,7 +108,7 @@ export function isPrivateRequestUrl(rawUrl, rootDir) {
     if (parts.some((p) => p === ".." || p === ".git" || CREDENTIAL_SEGMENT.test(p))) return true;
     if (PRIVATE_TOP_SEGMENTS.has(parts[0])) return true;
     if (parts[0] === ".md" && (parts[1] === "owner" || parts[1] === "project")) return true;
-    // The old flat projects/ folder is moved into the workspace (scripts/migrate-workspace.mjs).
+    // Refuse the legacy top-level projects/ folder if one ever returns.
     if (parts[0] === "projects") return true;
     if (parts[0] === "workspace") {
       // Served, and nothing else: a profile's app, design system and pictures, and a project's

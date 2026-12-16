@@ -21,6 +21,7 @@ import {
   withProjectPages,
 } from "./pageReferences/model";
 import { closeAllSheets } from "../app/sheetStack";
+import { readAtPath } from "../app/dataPath";
 import type {
   AppChrome,
   BaseData,
@@ -383,7 +384,7 @@ export function usePrototypeStudio<TData extends BaseData>(
     if (pack.profile) {
       const record = data.value as unknown as Record<string, unknown>;
       for (const fieldKey of pack.profile.valueFields) {
-        const val = readPath(record, fieldKey);
+        const val = readAtPath(record, fieldKey);
         if (typeof val === "number" || typeof val === "string") {
           values[fieldKey] = val;
         }
@@ -869,6 +870,15 @@ export function usePrototypeStudio<TData extends BaseData>(
       return false;
     },
     storageNotice,
+    registerProjectRoute: (entry) => {
+      const ok = routeRegistry.registerProjectRoute(entry);
+      if (ok) {
+        routeListVersion.value += 1;
+        // The address may name this page: it was unknown when the router first read it.
+        router.syncFromHash();
+      }
+      return ok;
+    },
     setProjectHooks: (hooks) => {
       projectHooks = { ...projectHooks, ...hooks };
       overrideTick.value += 1;
@@ -904,18 +914,6 @@ export function usePrototypeStudio<TData extends BaseData>(
     },
   };
 
-  // Expose project route registration cleanly via internal helper symbol or method.
-  (ctx as unknown as { __registerProjectRoute: typeof routeRegistry.registerProjectRoute }).__registerProjectRoute =
-    (entry) => {
-      const ok = routeRegistry.registerProjectRoute(entry);
-      if (ok) {
-        routeListVersion.value += 1;
-        // The address may name this page: it was unknown when the router first read it.
-        router.syncFromHash();
-      }
-      return ok;
-    };
-
   if (pack.extend) {
     const extras = pack.extend(ctx as unknown as StudioContext);
     if (extras && typeof extras === "object") {
@@ -924,15 +922,6 @@ export function usePrototypeStudio<TData extends BaseData>(
   }
 
   return ctx;
-}
-
-function readPath(obj: Record<string, unknown>, dotted: string): unknown {
-  return dotted.split(".").reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === "object" && key in (acc as Record<string, unknown>)) {
-      return (acc as Record<string, unknown>)[key];
-    }
-    return undefined;
-  }, obj);
 }
 
 const clonePlain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
